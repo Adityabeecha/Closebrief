@@ -48,11 +48,22 @@ def validate(formula: str) -> list[str]:
 
 
 _ALLOWED_BINOPS = (ast.Add, ast.Sub, ast.Mult, ast.Div)
+_MAX_FORMULA_LEN = 4000
+_MAX_AST_DEPTH = 40
+
+
+def _check_depth(node: ast.AST, depth: int = 0) -> None:
+    if depth > _MAX_AST_DEPTH:
+        raise FormulaError(f"Formula is too deeply nested (max depth {_MAX_AST_DEPTH})")
+    for child in ast.iter_child_nodes(node):
+        _check_depth(child, depth + 1)
 
 
 def evaluate(formula: str, values: dict[str, float]) -> float | None:
     """Evaluate `formula` with metric values. Missing reference → FormulaError;
     division by zero or non-finite arithmetic → None."""
+    if len(formula or "") > _MAX_FORMULA_LEN:
+        raise FormulaError(f"Formula is too long (max {_MAX_FORMULA_LEN} characters)")
     tokens: dict[str, str] = {}   # var token -> metric name
 
     def _sub(m: re.Match) -> str:
@@ -63,8 +74,9 @@ def evaluate(formula: str, values: dict[str, float]) -> float | None:
     expr = _BRACKET.sub(_sub, formula or "")
     try:
         tree = ast.parse(expr, mode="eval")
-    except SyntaxError as e:
-        raise FormulaError(f"Invalid formula syntax: {e.msg}") from e
+    except (SyntaxError, RecursionError) as e:
+        raise FormulaError(f"Invalid formula syntax: {getattr(e, 'msg', 'too complex')}") from e
+    _check_depth(tree)
 
     def _ev(node):
         try:

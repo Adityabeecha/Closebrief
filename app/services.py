@@ -1,6 +1,7 @@
 """Cross-cutting request helpers shared by main and the feature routers: the
 bounded background pool, LLM-cost logging, and workspace budget enforcement."""
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -86,23 +87,27 @@ def enforce_daily_caps(conn, user) -> None:
                    "everything else still works.")
 
 
+_BUDGET_LOCK = threading.Lock()
+
+
 def enforce_budget(user=None) -> None:
     """Pre-flight spend limits before any LLM call: the visitor's and the overall
     daily caps, then the active workspace's monthly budget (no-op outside a
-    workspace scope: local-dev/tests/demo)."""
-    conn = _conn(reuse_active=True)
-    try:
-        enforce_daily_caps(conn, user)
-        ws = current_workspace()
-        if ws is None:
-            return
-        if billing.is_over_budget(conn, ws):
-            u = billing.usage(conn, ws)
-            raise HTTPException(
-                status_code=402,
-                detail=(f"Workspace monthly LLM budget reached "
-                        f"(${u['month_to_date_usd']:.2f} of ${u['monthly_budget_usd']:.2f}). "
-                        f"Raise the limit in workspace settings to continue."),
-            )
-    finally:
-        conn.close()
+    workspace scope: local-dev/tests/demo). Serialized to reduce TOCTOU races."""
+    with _BUDGET_LOCK:
+        conn = _conn(reuse_active=True)
+        try:
+            enforce_daily_caps(conn, user)
+            ws = current_workspace()
+            if ws is None:
+                return
+            if billing.is_over_budget(conn, ws):
+                u = billing.usage(conn, ws)
+                raise HTTPException(
+                    status_code=402,
+                    detail=(f"Workspace monthly LLM budget reached "
+                            f"(${u['month_to_date_usd']:.2f} of ${u['monthly_budget_usd']:.2f}). "
+                            f"Raise the limit in workspace settings to continue."),
+                )
+        finally:
+            conn.close()

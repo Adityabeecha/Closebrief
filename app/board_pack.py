@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import calendar
+import functools
 import html
 import re
 from datetime import datetime, timezone
@@ -128,6 +129,7 @@ def _sparkline(trend: list[dict], w: int = 132, h: int = 34) -> str:
 _ASSETS = Path(__file__).resolve().parent.parent / "ui" / "web"
 
 
+@functools.lru_cache(maxsize=1)
 def _assets_css():
     return "".join(
         f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{base64.b64encode((_ASSETS / 'vendor/fonts' / filename).read_bytes()).decode()}) format('woff2');font-weight:100 900}}"
@@ -141,7 +143,7 @@ body{font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#0b1220;backgrou
 .pack{max-width:900px;margin:auto;padding:48px;background:white}
 .masthead{display:flex;justify-content:space-between;gap:24px;padding-bottom:40px;border-bottom:1px solid #e6e9ef;margin-bottom:32px}
 .brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800}.brand svg{width:48px;height:48px}.brand span{font-weight:500}
-h1{font-size:38px;letter-spacing:-.035em;line-height:1.1;margin:36px 0 16px}.sub,.meta,.foot{color:#596579;font-size:12px}.meta{text-align:right}.summary{display:flex;gap:16px;margin-bottom:40px}.tile{flex:1;border:1px solid #e6e9ef;border-radius:12px;padding:16px}.k,.section-label{font-size:12px;font-weight:700;color:#344054}.v,.kpi-val,.chip,.meta,.foot,mark,.pill{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums}.v{font-size:24px}.n{font-size:12px;color:#596579}.kpi{border:1px solid #e6e9ef;border-radius:16px;padding:28px;margin:24px 0;break-inside:avoid}.kpi-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kpi-name{font-size:28px;font-weight:750;letter-spacing:-.03em}.cat{font-size:12px;color:#596579}.anom{font-size:12px;color:#c8281c;background:#fdeeed;border-radius:999px;padding:4px 10px}.kpi-val{font-size:36px;margin:24px 0 12px}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{padding:5px 10px;border-radius:8px;font-size:14px}.lbl{font-family:'Schibsted Grotesk',sans-serif;margin-right:6px}.good,mark,.pill{color:#067647;background:#e8f8ef}.bad{color:#c8281c;background:#fdeeed}.flat{color:#344054;background:#f1f4f8}.narr{font-size:18px;line-height:1.75;margin:24px 0;max-width:40em}.muted{color:#596579}mark{padding:1px 4px;border-radius:4px}.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px}.spark{margin-top:12px}.foot{border-top:1px solid #e6e9ef;padding-top:20px;display:flex;justify-content:space-between}
+h1{font-size:38px;letter-spacing:-.035em;line-height:1.1;margin:36px 0 16px}.sub,.meta,.foot{color:#596579;font-size:12px}.meta{text-align:right}.summary{display:flex;gap:16px;margin-bottom:40px}.tile{flex:1;border:1px solid #e6e9ef;border-radius:12px;padding:16px}.k,.section-label{font-size:12px;font-weight:700;color:#344054}.v,.kpi-val,.chip,.meta,.foot,mark,.pill{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums}.v{font-size:24px}.n{font-size:12px;color:#596579}.kpi{border:1px solid #e6e9ef;border-radius:16px;padding:28px;margin:24px 0;break-inside:avoid}.kpi-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kpi-name{font-size:28px;font-weight:750;letter-spacing:-.03em}.cat{font-size:12px;color:#596579}.anom{font-size:12px;color:#c8281c;background:#fdeeed;border-radius:999px;padding:4px 10px}.kpi-val{font-size:36px;margin:24px 0 12px}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{padding:5px 10px;border-radius:8px;font-size:14px}.lbl{font-family:'Schibsted Grotesk',sans-serif;margin-right:6px}.good,mark,.pill.passed{color:#067647;background:#e8f8ef}.bad,.pill.failed{color:#c8281c;background:#fdeeed}.flat,.pill.pending{color:#344054;background:#f1f4f8}.narr{font-size:18px;line-height:1.75;margin:24px 0;max-width:40em}.muted{color:#596579}mark{padding:1px 4px;border-radius:4px}.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px}.spark{margin-top:12px}.foot{border-top:1px solid #e6e9ef;padding-top:20px;display:flex;justify-content:space-between}
 @media print{@page{size:A4 portrait;margin:18mm}body{background:white}.pack{padding:0;max-width:none}.masthead{min-height:205mm;break-after:page;display:block}.meta{text-align:left;margin-top:40px}.kpi{break-before:page;break-inside:avoid;margin:0;border:0;padding:0}.no-print{display:none}}
 """
 
@@ -174,13 +176,22 @@ def collect_facts(conn, dataset_id: int, period: str, trend_window: int = 12) ->
     (no request/user needed) — value, deltas, latest narrative, and a trend series
     for the sparkline. Shared by the /board-pack endpoint's scheduler counterpart
     so on-demand and scheduled packs render identically. Movers first."""
+    ds_meta = conn.execute("SELECT currency FROM datasets WHERE id = ?", (dataset_id,)).fetchone()
+    currency = (ds_meta["currency"] if ds_meta and ds_meta["currency"] else "USD")
     rows = conn.execute(
-        """SELECT m.id AS metric_id, m.name AS metric, m.category, m.unit, m.direction_good,
+        """SELECT m.id AS metric_id,
+                  COALESCE(k.display_name, m.name) AS metric,
+                  COALESCE(k.category, m.category) AS category,
+                  COALESCE(k.unit, m.unit) AS unit,
+                  COALESCE(k.direction_good, m.direction_good) AS direction_good,
                   cf.value, cf.prior_value, cf.mom_pct, cf.yoy_pct,
                   cf.budget_var_abs, cf.budget_var_pct, cf.is_anomaly
-           FROM metrics m JOIN computed_facts cf ON cf.metric_id = m.id AND cf.period = ?
+           FROM metrics m
+           JOIN computed_facts cf ON cf.metric_id = m.id AND cf.period = ?
+           LEFT JOIN kpi_configs k ON k.dataset_id = m.dataset_id AND k.source_metric = m.name
            WHERE m.dataset_id = ?
-           ORDER BY ABS(COALESCE(cf.budget_var_abs, 0)) DESC, m.name""",
+             AND (NOT EXISTS (SELECT 1 FROM kpi_configs WHERE dataset_id = m.dataset_id) OR k.id IS NOT NULL)
+           ORDER BY ABS(COALESCE(cf.budget_var_abs, 0)) DESC, COALESCE(k.display_name, m.name)""",
         (period, dataset_id),
     ).fetchall()
     out = []
@@ -201,7 +212,8 @@ def collect_facts(conn, dataset_id: int, period: str, trend_window: int = 12) ->
         ]
         out.append({
             "metric": r["metric"], "category": r["category"], "period": period,
-            "value": r["value"], "unit": r["unit"], "direction_good": r["direction_good"],
+            "value": r["value"], "unit": r["unit"], "currency": currency,
+            "direction_good": r["direction_good"],
             "has_data": r["value"] is not None, "is_anomaly": bool(r["is_anomaly"]),
             "narrative": rep["narrative"] if rep else None,
             "faithfulness": rep["faithfulness"] if rep else None,
@@ -289,9 +301,11 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
         checked_text, _checked, _total = _checked_narrative(narrative or "", f)
         # One verdict everywhere: the same figure check as the KPI page and the digest (it
         # also accepts figures from the cited notes and the department breakdown).
-        verdict = "Numbers match the data" if f.get("faithfulness") == "passed" else (
-            "A number doesn't match the data" if f.get("faithfulness") == "failed" else "Not checked")
-        pill = f'<span class="pill">{verdict}</span>' if narrative else ''
+        faith = f.get("faithfulness")
+        verdict = "Numbers match the data" if faith == "passed" else (
+            "A number doesn't match the data" if faith == "failed" else "Not checked")
+        pill_cls = "passed" if faith == "passed" else ("failed" if faith == "failed" else "pending")
+        pill = f'<span class="pill {pill_cls}">{verdict}</span>' if narrative else ''
         narr = (f'<div class="narr">{checked_text}</div>{pill}' if narrative
                 else '<div class="narr muted">Commentary not approved yet. Only approved commentary goes in the pack.</div>')
         anom = '<span class="anom">Anomaly</span>' if f.get("is_anomaly") else ""

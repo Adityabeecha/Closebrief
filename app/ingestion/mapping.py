@@ -263,6 +263,7 @@ def _duplicate_source_rows(df: pd.DataFrame, mapping: MappingSpec) -> set[int]:
     columns = [mapping.id_col, *mapping.dimension_cols]
     if mapping.layout == "long":
         columns += [mapping.metric_col, mapping.value_col, *mapping.value_cols,
+                    mapping.debit_col, mapping.credit_col,
                     mapping.budget_col, mapping.forecast_col, mapping.quantity_col, mapping.price_col,
                     mapping.budget_quantity_col, mapping.budget_price_col]
         if not mapping.period_literal:
@@ -460,12 +461,13 @@ def normalize(df: pd.DataFrame, mapping: MappingSpec) -> pd.DataFrame:
     # rows happened to be empty. store_normalized reads this via out.attrs.
     all_metrics = sorted(str(m) for m in out["metric"].dropna().unique())
 
-    # Identical lines are certainly one line exported twice only when they also
-    # share a row ID. Without an ID column, two identical rows can be two real
-    # sales of the same amount: they're kept (and added), and reported so the
-    # user can check for a double export, rather than silently understating.
-    identical_kept = set() if mapping.id_col else set(duplicate_rows)
-    if not mapping.id_col:
+    # Identical lines are certainly one line exported twice only when they share
+    # a unique transaction row ID. In trial-balance / GL imports (`account_map`),
+    # `id_col` is an account code, not a unique transaction ID, so identical-amount
+    # postings on the same account/period must be kept and summed.
+    has_unique_row_id = bool(mapping.id_col) and not bool(mapping.account_map)
+    identical_kept = set() if has_unique_row_id else set(duplicate_rows)
+    if not has_unique_row_id:
         duplicate_rows = set()
 
     def _examples(rows: set[int]) -> list[dict]:

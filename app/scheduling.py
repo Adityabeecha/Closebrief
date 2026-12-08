@@ -164,8 +164,14 @@ def _latest_period(conn, dataset_id: int) -> str | None:
 
 
 def _resolve_dataset(conn, job: dict) -> int | None:
+    if job["dataset_id"] is not None:
+        return job["dataset_id"]
+    from app.config import auth_active
+    if auth_active():
+        # Never fall back to an arbitrary tenant's active dataset in multi-tenant mode.
+        return None
     from app.datasets import active_dataset_id
-    return job["dataset_id"] if job["dataset_id"] is not None else active_dataset_id(conn)
+    return active_dataset_id(conn)
 
 
 def _dataset_workspace(conn, dataset_id: int | None) -> int | None:
@@ -204,6 +210,7 @@ def _run_board_pack_job(conn, job: dict) -> dict:
     """Assemble the board pack for the latest period and email it to the job's
     configured recipients. Deterministic — no LLM call."""
     from app.board_pack import build_board_pack_html, collect_facts
+    from app.ingestion.scale import ensure_units_confirmed
     from app.notifications.channels import EmailChannel, NotificationError
 
     recipients = job["config"].get("recipients") or []
@@ -215,6 +222,10 @@ def _run_board_pack_job(conn, job: dict) -> dict:
     period = _latest_period(conn, ds)
     if not period:
         return {"skipped": "no data"}
+    try:
+        ensure_units_confirmed(conn, ds)
+    except Exception as exc:  # noqa: BLE001
+        return {"skipped": f"units unconfirmed: {getattr(exc, 'detail', exc)}", "period": period}
     row = conn.execute("SELECT name FROM datasets WHERE id = ?", (ds,)).fetchone()
     ds_name = row["name"] if row else "Dataset"
     facts = collect_facts(conn, ds, period)
@@ -264,9 +275,13 @@ def _anomaly_narrative(conn, ds: int, metric: str, period: str, llm_client) -> s
     if llm_client is None:
         return ""
     try:
-        from app.digest.digest import _load_facts_for_period
-        facts = {f.metric: f for f in _load_facts_for_period(conn, period, dataset_id=ds)}
-        fact = facts.get(metric)
+        mrow = conn.execute(
+            "SELECT id FROM metrics WHERE dataset_id = ? AND name = ?", (ds, metric)
+        ).fetchone()
+        if mrow is None:
+            return ""
+        from app.routers.facts import _fact_by_metric_id
+        fact = _fact_by_metric_id(conn, int(mrow["id"]), period)
         if fact is None:
             return ""
         from app.generation.generate import generate_insight
@@ -353,6 +368,10 @@ def run_due_jobs(conn, now: datetime | None = None, llm_client=None) -> dict:
             else:
                 result = {"skipped": f"unknown kind {job['kind']}"}
         except Exception as e:  # noqa: BLE001 - one job's failure must not abort the tick
+            try:
+                conn.rollback()
+            except Exception:  # noqa: BLE001
+                pass
             result = {"error": str(e)}
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         status, detail = _status_of(result)

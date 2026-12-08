@@ -34,13 +34,25 @@ def clean_terms(terms) -> list[str]:
     return out[:MAX_TERMS]
 
 
+def _alpha_label(index: int) -> str:
+    """0 -> 'A', 25 -> 'Z', 26 -> 'AA'. Contains no digits so placeholders never
+    collide with the numeric faithfulness guard or regex extractors."""
+    chars: list[str] = []
+    n = index + 1
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        chars.append(chr(ord("A") + rem))
+    return "".join(reversed(chars))
+
+
 class Redactor:
-    """Swap hidden words for placeholders and back. Longest terms first, whole words,
-    case-insensitive; the same word always gets the same placeholder."""
+    """Swap hidden words for non-numeric placeholders and back. Longest terms
+    first, whole words, case-insensitive; the same word always gets the same
+    placeholder."""
 
     def __init__(self, terms: list[str]):
         self.terms = sorted(clean_terms(terms), key=len, reverse=True)
-        self.forward = {t.lower(): f"[Name {i + 1}]" for i, t in enumerate(self.terms)}
+        self.forward = {t.lower(): f"[Name {_alpha_label(i)}]" for i, t in enumerate(self.terms)}
         self.back = {v: t for t, v in zip(self.terms, self.forward.values())}
         self._re = (re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in self.terms) + r")(?!\w)", re.I)
                     if self.terms else None)
@@ -56,6 +68,23 @@ class Redactor:
         for placeholder, term in self.back.items():
             text = text.replace(placeholder, term)
         return text
+
+
+def active_redactor() -> Redactor:
+    """Load the active workspace's Redactor safely (empty when unscoped)."""
+    try:
+        from app.datasets import current_workspace
+        ws = current_workspace()
+        if ws is None:
+            return Redactor([])
+        from app.db import get_connection
+        conn = get_connection(reuse_active=True)
+        try:
+            return Redactor(load_terms(conn, ws))
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - never break offline/unit calls
+        return Redactor([])
 
 
 def export_workspace(conn, workspace_id) -> dict:

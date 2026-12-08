@@ -263,9 +263,16 @@ async def _security_headers(request, call_next):
     return response
 
 
+_MAX_BODY_BYTES = 10 * 1024 * 1024  # 10 MB hard cap before multipart/JSON spooling
+
+
 @app.middleware("http")
 async def _telemetry_middleware(request, call_next):
     import hashlib
+
+    cl = request.headers.get("content-length")
+    if cl and cl.isdigit() and int(cl) > _MAX_BODY_BYTES:
+        return JSONResponse(status_code=413, content={"detail": "Request body exceeds 10 MB limit"})
 
     path = request.url.path
     client_ip = request.client.host if request.client else "?"

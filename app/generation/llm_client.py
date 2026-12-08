@@ -27,22 +27,20 @@ class TokenUsage(BaseModel):
     cost_usd: float | None = None
 
 
-# USD per 1M tokens (input, output). Kept small and explicit; unknown models
-# fall back to cost_usd=None rather than guessing.
+# USD per 1M tokens (input, output). Unlisted models fall back to a conservative
+# non-zero rate so spend caps can never be bypassed with $0 accounting.
 _PRICES: dict[str, tuple[float, float]] = {
     "gpt-4o": (2.50, 10.00),
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-5.6-luna": (0.20, 1.20),
-    "claude-opus-4-8": (15.00, 75.00),
+    "claude-opus-4-8": (5.00, 25.00),
     "claude-3-5-sonnet-latest": (3.00, 15.00),
 }
+_DEFAULT_FALLBACK_PRICE: tuple[float, float] = (5.00, 15.00)
 
 
-def _cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float | None:
-    price = _PRICES.get(model)
-    if price is None:
-        return None
-    in_price, out_price = price
+def _cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float:
+    in_price, out_price = _PRICES.get(model, _DEFAULT_FALLBACK_PRICE)
     return round(prompt_tokens / 1e6 * in_price + completion_tokens / 1e6 * out_price, 6)
 
 
@@ -75,14 +73,19 @@ class OpenAILLMClient:
     ) -> tuple[GenerationResult, TokenUsage]:
         import openai
 
+        from app.privacy import active_redactor
+
+        redactor = active_redactor()
+        safe_system = redactor.hide(system_prompt)
+        safe_user = redactor.hide(user_prompt)
         try:
             completion = self._client.chat.completions.parse(
                 model=self._model,
                 temperature=0.2,
                 max_completion_tokens=600,
                 messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "system", "content": safe_system},
+                    {"role": "user", "content": safe_user},
                 ],
                 response_format=GenerationResult,
             )
@@ -92,6 +95,7 @@ class OpenAILLMClient:
         parsed = completion.choices[0].message.parsed
         if parsed is None:
             raise LLMGenerationError("LLM returned no parseable output")
+        parsed = parsed.model_copy(update={"narrative": redactor.show(parsed.narrative)})
         u = completion.usage
         pt = getattr(u, "prompt_tokens", 0) or 0
         ct = getattr(u, "completion_tokens", 0) or 0
@@ -117,14 +121,19 @@ class AnthropicLLMClient:
     ) -> tuple[GenerationResult, TokenUsage]:
         import anthropic
 
+        from app.privacy import active_redactor
+
+        redactor = active_redactor()
+        safe_system = redactor.hide(system_prompt)
+        safe_user = redactor.hide(user_prompt)
         try:
             # No temperature here: some newer Claude models reject sampling
             # parameters, and the structured output keeps the format stable.
             response = self._client.messages.parse(
                 model=self._model,
                 max_tokens=600,
-                system=system_prompt,
-                messages=[{"role": "user", "content": user_prompt}],
+                system=safe_system,
+                messages=[{"role": "user", "content": safe_user}],
                 output_format=GenerationResult,
             )
         except anthropic.APIError as exc:
@@ -132,11 +141,14 @@ class AnthropicLLMClient:
 
         if response.stop_reason == "refusal" or response.parsed_output is None:
             raise LLMGenerationError("LLM declined or returned no parseable output")
+        parsed = response.parsed_output.model_copy(
+            update={"narrative": redactor.show(response.parsed_output.narrative)}
+        )
         u = getattr(response, "usage", None)
         pt = getattr(u, "input_tokens", 0) or 0
         ct = getattr(u, "output_tokens", 0) or 0
         usage = TokenUsage(prompt_tokens=pt, completion_tokens=ct, cost_usd=_cost_usd(self._model, pt, ct))
-        return response.parsed_output, usage
+        return parsed, usage
 
 
 def get_llm_client() -> LLMClient:

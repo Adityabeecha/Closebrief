@@ -125,20 +125,24 @@ def forecast_narrative(payload: dict, user: CurrentUser = Depends(require_member
         raise HTTPException(status_code=422, detail="metric is required")
     horizon = max(1, min(12, int(payload.get("horizon", 3))))
     fc = _forecast_inputs(metric, horizon)
+    prompt_text = build_forecast_prompt(
+        metric, fc["unit"], fc["history"], fc["projections"], fc["mape"],
+        currency=fc["currency"],
+    )
     try:
-        result, usage = get_llm_client().generate_narrative(
-            FORECAST_SYSTEM_PROMPT,
-            build_forecast_prompt(metric, fc["unit"], fc["history"], fc["projections"], fc["mape"],
-                                  currency=fc["currency"]))
+        result, usage = get_llm_client().generate_narrative(FORECAST_SYSTEM_PROMPT, prompt_text)
     except LLMGenerationError as exc:
         raise HTTPException(status_code=503, detail=f"Forecast narrative unavailable: {exc}") from exc
+    from app.generation.guard import figures_not_in
+    unverified = figures_not_in(result.narrative or "", [prompt_text])
     log_llm_call("/forecast/narrative",
                  settings.openai_model if settings.llm_provider == "openai" else settings.anthropic_model,
                  usage.prompt_tokens, usage.completion_tokens, usage.cost_usd, None, user.id)
     return {"metric": metric, "currency": fc["currency"], "fiscal_year_start": fc["fiscal_year_start"],
             "data_changed_at": fc["data_changed_at"],
             "projections": fc["projections"], "mape": fc["mape"],
-            "narrative": result.narrative}
+            "narrative": result.narrative,
+            "faithfulness": "failed" if unverified else "passed"}
 
 
 @router.get("/insights/root-cause")
@@ -186,12 +190,15 @@ def root_cause_narrative(payload: dict, user: CurrentUser = Depends(require_memb
         conn.close()
     if rc is None:
         raise HTTPException(status_code=404, detail=f"No data for '{metric}' in {period}")
+    prompt_text = build_root_cause_prompt(rc)
     try:
-        result, usage = get_llm_client().generate_narrative(
-            ROOT_CAUSE_SYSTEM_PROMPT, build_root_cause_prompt(rc))
+        result, usage = get_llm_client().generate_narrative(ROOT_CAUSE_SYSTEM_PROMPT, prompt_text)
     except LLMGenerationError as exc:
         raise HTTPException(status_code=503, detail=f"Root-cause narrative unavailable: {exc}") from exc
+    from app.generation.guard import figures_not_in
+    unverified = figures_not_in(result.narrative or "", [prompt_text])
     log_llm_call("/insights/root-cause/narrative",
                  settings.openai_model if settings.llm_provider == "openai" else settings.anthropic_model,
                  usage.prompt_tokens, usage.completion_tokens, usage.cost_usd, None, user.id)
-    return {**rc, "narrative": result.narrative}
+    return {**rc, "narrative": result.narrative,
+            "faithfulness": "failed" if unverified else "passed"}

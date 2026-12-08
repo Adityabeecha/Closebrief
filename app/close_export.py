@@ -267,7 +267,10 @@ def content_disposition(name, period):
 def _timestamp(value):
     if not value:
         return value
-    dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return str(value)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc).strftime("%d %b %Y %H:%M UTC")

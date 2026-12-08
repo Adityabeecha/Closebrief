@@ -223,6 +223,7 @@ def delete_workspace_data(payload: dict, user: CurrentUser = Depends(require_ws_
     """Delete everything in this workspace: datasets, figures, commentary, notes, linked
     sources and uploads. The account, its members and the activity log stay. Requires
     {"confirm": "DELETE"}."""
+    from app.close_control import ensure_no_locked_closes
     from app.datasets import current_workspace
     from app.retention import clear_workspace_data
 
@@ -231,6 +232,9 @@ def delete_workspace_data(payload: dict, user: CurrentUser = Depends(require_ws_
     conn = get_connection()
     try:
         ws = current_workspace()
+        if ws is not None:
+            for r in conn.execute("SELECT id FROM datasets WHERE workspace_id = ?", (ws,)).fetchall():
+                ensure_no_locked_closes(conn, r["id"], "delete workspace data")
         deleted = clear_workspace_data(conn, ws) if ws is not None else 0
         audit.record(conn, "delete_all", "workspace", ws or 0, actor_id=user.id, actor_email=user.email,
                      summary={"datasets": deleted})

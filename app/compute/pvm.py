@@ -41,11 +41,21 @@ def decompose(items: list[PVMItem], tolerance: float = 0.01) -> VarianceBridge |
     total_budget = sum(i.budget_qty * i.budget_price for i in items)
     total_variance = total_actual - total_budget
 
-    volume = sum((i.actual_qty - i.budget_qty) * i.budget_price for i in items)
-    price = sum((i.actual_price - i.budget_price) * i.actual_qty for i in items)
-    # Everything not explained by pure volume (at budget price) or pure price
-    # (at actual qty) is mix: the qty x price interaction + composition shift.
-    mix = total_variance - volume - price
+    total_actual_qty = sum(i.actual_qty for i in items)
+    total_budget_qty = sum(i.budget_qty for i in items)
+
+    if len(items) > 1 and total_budget_qty > 0:
+        # Portfolio-level P/V/M: volume is priced at the weighted-average budget
+        # price so composition shifts across SKUs appear in `mix` rather than
+        # cancelling out inside `volume`.
+        avg_budget_price = total_budget / total_budget_qty
+        volume = (total_actual_qty - total_budget_qty) * avg_budget_price
+        mix = sum(i.actual_qty * (i.budget_price - avg_budget_price) for i in items)
+        price = sum((i.actual_price - i.budget_price) * i.actual_qty for i in items)
+    else:
+        volume = sum((i.actual_qty - i.budget_qty) * i.budget_price for i in items)
+        price = sum((i.actual_price - i.budget_price) * i.actual_qty for i in items)
+        mix = total_variance - volume - price
 
     reconciles = abs((volume + price + mix) - total_variance) <= max(
         tolerance, abs(total_variance) * 1e-9

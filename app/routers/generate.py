@@ -292,9 +292,18 @@ def ask_endpoint(payload: dict, user: CurrentUser = Depends(require_member)) -> 
     if len(question) > 500:
         raise HTTPException(status_code=422, detail="Question too long (max 500 chars)")
     # Conversation memory (Phase 3): prior [{question, answer}] turns in this
-    # thread, so follow-ups resolve against the chat. Client-managed and capped.
-    history = payload.get("history")
-    history = history[-6:] if isinstance(history, list) else None
+    # thread, strictly bounded in count and character length to prevent token DoS.
+    raw_history = payload.get("history")
+    history = None
+    if isinstance(raw_history, list):
+        history = [
+            {
+                "question": str(turn.get("question") or "")[:500],
+                "answer": str(turn.get("answer") or "")[:1500],
+            }
+            for turn in raw_history[-6:]
+            if isinstance(turn, dict) and (turn.get("question") or turn.get("answer"))
+        ] or None
 
     conn = get_connection()
     try:
@@ -355,10 +364,20 @@ def digest_preview(period: str, top_n: int = 5, _: CurrentUser = Depends(require
 @router.post("/digest/send", response_model=DigestOutput)
 def digest_send(period: str, top_n: int = 5, user: CurrentUser = Depends(require_write)) -> DigestOutput:
     """Send the close's digest to the configured channels. Refused until every
-    KPI in the close is approved, so leadership never receives unreviewed text."""
+    KPI in the close is approved and units are confirmed, so leadership never
+    receives unreviewed text or unscaled figures."""
+    if top_n < 1 or top_n > 50:
+        raise HTTPException(status_code=422, detail="top_n must be between 1 and 50")
+    from app.close_control import locked_months
+    from app.ingestion.scale import ensure_units_confirmed
+
     conn = get_connection()
     try:
         ds = active_dataset_id(conn)
+        if ds is not None:
+            ensure_units_confirmed(conn, ds)
+            if period in locked_months(conn, ds):
+                raise HTTPException(status_code=409, detail="This close is locked. Unlock it to re-send the digest.")
         digest = build_approved_digest(conn, period, dataset_id=ds, top_n=top_n)
         if not digest.total_kpis:
             raise HTTPException(status_code=409, detail="This close has no KPIs to send.")

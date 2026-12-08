@@ -16,7 +16,7 @@ from app.datasets import (
 )
 from app.db import get_connection
 from app.deps import shared_cache, shared_vector_store
-from app.generation.guard import direction_problems, figures_not_in
+from app.generation.guard import check_faithfulness, direction_problems, figures_not_in
 from app.generation.llm_client import get_llm_client
 from app.routes_common import _ALERT_LATENCIES, _LATENCIES
 from app.schemas import (
@@ -229,25 +229,43 @@ def feedback_endpoint(fb: FeedbackIn, user: CurrentUser = Depends(require_write)
             if have == 0 and exists["narrative"]:
                 review.add_version(conn, fb.report_id, exists["narrative"], None, "original", commit=False)
             review.add_version(conn, fb.report_id, fb.edited_text, user.id, user.email, commit=False)
-            # An edit keeps "Figures checked" only if every figure in it was in the checked
-            # draft or a note it cited; a new number flags the draft. An approved draft that
-            # is edited goes back for approval.
-            cited = [int(x["id"]) for x in json.loads(exists["sources"] or "[]") if str(x.get("id", "")).isdigit()]
-            bodies = [r["body"] for r in conn.execute(
-                f"SELECT body FROM context_documents WHERE id IN ({','.join('?' * len(cited))})", tuple(cited)
-            ).fetchall()] if cited else []
-            unverified = figures_not_in(fb.edited_text, [exists["narrative"], *bodies])
-            # The same numbers can still be turned around ("falling below plan" on an
-            # overspend): the edit's rise/fall wording is checked against the computed figures.
+            # Parse cited note IDs ("ctx_001" or "1"), scoped to the active workspace.
+            cited = []
+            for x in json.loads(exists["sources"] or "[]"):
+                raw_id = str(x.get("id", "")).removeprefix("ctx_")
+                if raw_id.isdigit():
+                    cited.append(int(raw_id))
+            ctx_rows = conn.execute(
+                f"SELECT id, type, title, body FROM context_documents "
+                f"WHERE id IN ({','.join('?' * len(cited))}) AND {_scope_pred()}",
+                tuple(cited),
+            ).fetchall() if cited else []
+            bodies = [r["body"] for r in ctx_rows]
             from app.routers.facts import _fact_by_metric_id
+            from app.schemas import ContextSnippet
             fact = _fact_by_metric_id(conn, exists["metric_id"], exists["period"])
             wrong_way = direction_problems(fb.edited_text, fact) if fact is not None else []
+            if fact is not None:
+                snippets = [
+                    ContextSnippet(id=f"ctx_{r['id']:03d}", type=r["type"] or "note",
+                                   title=r["title"] or "", body=r["body"] or "")
+                    for r in ctx_rows
+                ]
+                passed, unverified_tokens = check_faithfulness(fb.edited_text, fact, snippets)
+                unverified = [] if passed else unverified_tokens
+                new_faithfulness = "passed" if (passed and not wrong_way) else "failed"
+            else:
+                refs = ([exists["narrative"]] if exists["faithfulness"] == "passed" else []) + bodies
+                unverified = figures_not_in(fb.edited_text, refs)
+                new_faithfulness = "failed" if (unverified or wrong_way) else exists["faithfulness"]
             conn.execute(
-                "UPDATE generated_reports SET faithfulness = ?, review_status = ? WHERE id = ?",
-                ("failed" if unverified or wrong_way else exists["faithfulness"],
+                "UPDATE generated_reports SET narrative = ?, faithfulness = ?, review_status = ? WHERE id = ?",
+                (fb.edited_text, new_faithfulness,
                  None if exists["review_status"] == "approved" else exists["review_status"], fb.report_id),
             )
         conn.commit()
+        if fb.action == "edited" and fb.edited_text:
+            shared_cache().bump_namespace()
         audit.record(conn, fb.action, "report", fb.report_id, actor_id=user.id,
                      actor_email=user.email, summary={"edited": bool(fb.edited_text)})
         out = {"feedback_id": int(cur.lastrowid)}

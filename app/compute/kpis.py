@@ -258,6 +258,8 @@ def compute_and_store(
             trend=excluded.trend, is_anomaly=excluded.is_anomaly,
             anomaly_basis=excluded.anomaly_basis, anomaly_z=excluded.anomaly_z
         """
+    from app.close_control import locked_months
+    locked = locked_months(conn, dataset_id) if dataset_id is not None else set()
     rows = [
         (
             int(f["metric_id"]),
@@ -276,11 +278,14 @@ def compute_and_store(
             _db_num(f["anomaly_z"]),
         )
         for _, f in facts.iterrows()
+        # Never overwrite computed_facts of an already-computed locked month.
+        if not (f["period"] in locked and (int(f["metric_id"]), f["period"]) in before)
     ]
-    conn.executemany(sql, rows)
+    if rows:
+        conn.executemany(sql, rows)
     changed = [
         key for key in ((int(f["metric_id"]), f["period"]) for _, f in facts.iterrows())
-        if key in before and _figures_differ(before[key], tuple(facts_row(facts, key)))
+        if key[1] not in locked and key in before and _figures_differ(before[key], tuple(facts_row(facts, key)))
     ]
     reset_changed_commentary(conn, changed)
     conn.commit()
