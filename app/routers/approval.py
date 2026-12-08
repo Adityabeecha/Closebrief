@@ -137,7 +137,8 @@ def approval_page(t: str) -> HTMLResponse:
     conn = get_connection()
     try:
         ensure_not_revoked(conn, claims)
-        name = conn.execute("SELECT name FROM datasets WHERE id = ?", (claims["ds"],)).fetchone()
+        ds_row = conn.execute("SELECT name, currency FROM datasets WHERE id = ?", (claims["ds"],)).fetchone()
+        ds_currency = (ds_row["currency"] if ds_row and ds_row["currency"] else "USD")
         drafts = _drafts(conn, claims)
         from app.close_control import locked_months
         locked = claims["p"] in locked_months(conn, claims["ds"])
@@ -149,28 +150,35 @@ def approval_page(t: str) -> HTMLResponse:
     items = "".join(
         f'''<article data-metric="{e(d["metric"])}" data-failed="{int(d["faithfulness"] == "failed")}"><h3>{e(d["metric"])}<span class="st {e(d["review_status"] or "pending")}">
         {"Approved" if d["review_status"] == "approved" else "Changes requested" if d["review_status"] == "changes_requested" else "Waiting for you"}</span></h3>
-        <p class="fig">{e(_fmt(d["value"], d["unit"]))}{f" · {d['budget_var_pct']:+.1f}% vs plan" if d["budget_var_pct"] is not None and d["unit"] != "%" else ""}
+        <p class="fig">{e(_fmt(d["value"], d["unit"], ds_currency))}{f" · {d['budget_var_pct']:+.1f}% vs plan" if d["budget_var_pct"] is not None and d["unit"] != "%" else ""}
         {" · Numbers match the data" if d["faithfulness"] == "passed" else " · A number doesn't match the data"}</p>
         <p>{e(d["narrative"] or "")}</p>
         {act}</article>'''
         for d in drafts) or "<p>No commentary has been drafted for this close yet.</p>"
-    title = f"{e(name['name'] if name else 'Close')} · {e(claims['p'])}"
+    title = f"{e(ds_row['name'] if ds_row else 'Close')} · {e(claims['p'])}"
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Approve commentary · {title}</title>
-<style>body{{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;color:#1d2420;background:#fbfbf8}}
-h1{{font-size:22px;margin:0 0 4px}}.sub{{color:#5c665f;margin:0 0 20px}}article{{background:#fff;border:1px solid #e3e6e1;border-radius:12px;padding:14px 16px;margin-bottom:12px}}
-h3{{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px}}.st{{font-size:12px;font-weight:600;color:#7a5a00}}.st.approved{{color:#1f7a45}}
-.fig{{color:#5c665f;font-size:13px;margin:0 0 8px}}.act{{display:flex;gap:8px}}button{{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #1f7a45;background:#1f7a45;color:#fff;cursor:pointer}}
-button.ghost{{background:#fff;color:#1f7a45}}label{{display:block;margin:0 0 16px;font-size:14px}}input{{font:inherit;padding:7px;border:1px solid #ccc;border-radius:8px;width:260px}}</style></head>
+<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+<link rel="stylesheet" href="/theme.css">
+<style>body{{font-family:var(--font-sans,system-ui,-apple-system,sans-serif);max-width:760px;margin:0 auto;padding:28px 16px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd)}}
+h1{{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);margin:0 0 20px;font-size:14px}}article{{background:var(--surface,#fff);border:1px solid var(--border,#e6e9ef);border-radius:12px;padding:16px 18px;margin-bottom:12px}}
+h3{{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}}.st{{font-size:12px;font-weight:600;color:#a1450a}}.st.approved{{color:#047857}}.st.err{{color:#c8281c}}
+.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;color:var(--text-3,#596579);font-size:13px;margin:0 0 10px}}.act{{display:flex;gap:8px;margin-top:12px}}button{{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;cursor:pointer}}
+button.ghost{{background:transparent;color:#047857}}button:disabled{{opacity:.5;cursor:not-allowed}}label{{display:block;margin:0 0 16px;font-size:14px;font-weight:600}}input{{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--border,#d0d5dd);border-radius:8px;width:280px;max-width:100%;margin-left:8px}}</style></head>
 <body><h1>Approve commentary</h1><p class="sub">{title} · shared by {e(str(claims.get('by') or ''))}. Figures are computed in code; check the words.</p>
-{'<p class="sub" style="color:#7a5a00"><b>This close is locked.</b> Its commentary is final, so it can only be read here.</p>' if locked else '<label>Your name <input id="who" placeholder="e.g. Priya, FP&amp;A manager" autocomplete="name"></label>'}{items}
+{'<p class="sub" style="color:#a1450a"><b>This close is locked.</b> Its commentary is final, so it can only be read here.</p>' if locked else '<label>Your name <input id="who" placeholder="e.g. Priya, FP&amp;A manager" autocomplete="name"></label>'}{items}
 <script>const T={json.dumps(t)};
-async function decide(btn,action){{const who=document.getElementById('who').value.trim();if(!who){{alert('Add your name first');return;}}
- const art0=btn.closest('article');let note=null;if(action==='changes_requested'){{note=prompt('What should change?');if(!note)return;}}
- else if(art0.dataset.failed==='1'){{note=prompt("A number in this draft doesn't match the data. Why is it right?");if(!note)return;}}
- const art=btn.closest('article');btn.disabled=true;
- const r=await fetch('/approve',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{t:T,name:who,metric:art.dataset.metric,action,note}})}});
- const st=art.querySelector('.st');if(r.ok){{st.textContent=action==='approved'?'Approved':'Changes requested';st.className='st '+action;}}else{{st.textContent=(await r.json()).detail||'Failed';}}btn.disabled=false;}}</script></body></html>"""
+async function decide(btn,action){{const who=document.getElementById('who').value.trim();const art=btn.closest('article');const st=art.querySelector('.st');
+ if(!who){{st.textContent='Enter your name above first';st.className='st err';document.getElementById('who').focus();return;}}
+ let note=null;if(action==='changes_requested'){{note=prompt('What should change?');if(!note)return;}}
+ else if(art.dataset.failed==='1'){{note=prompt("A number in this draft doesn't match the data. Why is it right?");if(!note)return;}}
+ btn.disabled=true;
+ try{{
+  const r=await fetch('/approve',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{t:T,name:who,metric:art.dataset.metric,action,note}})}});
+  if(r.ok){{st.textContent=action==='approved'?'Approved':'Changes requested';st.className='st '+action;}}
+  else{{let msg='Failed';try{{msg=(await r.json()).detail||msg;}}catch{{}}st.textContent=msg;st.className='st err';}}
+ }}catch{{st.textContent='Network error — please try again';st.className='st err';}}
+ finally{{btn.disabled=false;}}}}</script></body></html>"""
     return HTMLResponse(page, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
@@ -209,7 +217,7 @@ def approval_decision(payload: dict) -> dict:
     return {"metric": draft["metric"], "review_status": action}
 
 
-def _fmt(v, unit) -> str:
+def _fmt(v, unit, currency: str = "USD") -> str:
     if v is None:
         return "–"
     u = (unit or "USD").lower()
@@ -219,6 +227,8 @@ def _fmt(v, unit) -> str:
         return f"{v:,.0f}"
     if u == "days":
         return f"{v:.0f} days"
+    from app.currency import symbol
+    mark = symbol(currency or "USD")
     a = abs(v)
-    s = f"${a / 1e9:.2f}B" if a >= 1e9 else f"${a / 1e6:.2f}M" if a >= 1e6 else f"${a / 1e3:.0f}K" if a >= 1e3 else f"${a:,.0f}"
+    s = f"{mark}{a / 1e9:.2f}B" if a >= 1e9 else f"{mark}{a / 1e6:.2f}M" if a >= 1e6 else f"{mark}{a / 1e3:.0f}K" if a >= 1e3 else f"{mark}{a:,.0f}"
     return ("-" if v < 0 else "") + s

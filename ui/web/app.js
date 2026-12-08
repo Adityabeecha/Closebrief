@@ -729,9 +729,14 @@ async function route(){
 }
 // Set once the app has loaded its periods (every boot path: auth, demo, local dev);
 // cleared when the login gate shows, so a hash reset on sign-out doesn't route.
-let routerReady=false;
-window.addEventListener("popstate",()=>importRouteChanged());
-window.addEventListener("hashchange",()=>importRouteChanged());
+let routerReady=false,_lastRouteHash=null;
+function _onHashNav(){
+  if(location.hash===_lastRouteHash)return;
+  _lastRouteHash=location.hash;
+  importRouteChanged();
+}
+window.addEventListener("popstate",_onHashNav);
+window.addEventListener("hashchange",_onHashNav);
 // nav() takes a close tab ("kpis"), a place ("analyze") or an older view name ("dashboard", "import").
 function resolveNav(t){
   if(t==="detail")return {tab:"kpis",detail:true};
@@ -1083,6 +1088,7 @@ async function fetchBoardPack(){
   headers["X-Closebrief-Client"]="1";
   if(demoSession)headers["X-Closebrief-Demo"]="1";
   if(activeWorkspaceId!=null)headers["X-Workspace-Id"]=String(activeWorkspaceId);
+  if(activeDatasetId!=null)headers["X-Dataset-Id"]=String(activeDatasetId);
   const r=await fetch(`/board-pack?period=${encodeURIComponent(currentPeriod)}`,{headers});
   if(!r.ok){let d=r.statusText;try{d=(await r.json()).detail||d;}catch{}throw new Error(d);}
   return r.text();
@@ -1144,7 +1150,27 @@ function exitDemo(signup){
 }
 async function boot(){
   let cfg;
-  try{cfg=await fetch("/auth/config").then(r=>r.json());}catch{cfg={auth_enabled:false};}
+  try{
+    const r=await fetch("/auth/config");
+    if(r&&r.ok===false)throw new Error(`HTTP ${r.status}`);
+    cfg=await r.json();
+  }catch{
+    // Cold-start retry once after 2s before showing a clean Retry message.
+    try{
+      await new Promise(res=>setTimeout(res,2000));
+      const r2=await fetch("/auth/config");
+      if(r2&&r2.ok===false)throw new Error(`HTTP ${r2.status}`);
+      cfg=await r2.json();
+    }catch{
+      if(typeof showLogin==="function")showLogin();
+      const err=$("lg-err");
+      if(err){
+        err.innerHTML='Could not reach the server (it may still be waking up). <button class="linkbtn" onclick="location.reload()">Retry</button>';
+        err.style.display="block";
+      }
+      return;
+    }
+  }
   appCfg=cfg;
   initSentry(cfg);
   if(cfg.demo_enabled){const b=$("lg-demo");if(b)b.style.display="";const n=$("lg-demo-note");if(n)n.style.display="";}
@@ -1780,9 +1806,10 @@ function setAdvanced(on){
 /* ---------- privacy and data: hidden words, export, delete ---------- */
 async function loadPrivacy(){
   try{const r=await api("/workspace/privacy");$("pv-terms").value=(r.hidden_terms||[]).join("\n");}
-  catch(e){$("pv-terms").value="";}
+  catch(e){$("pv-terms").value="";toast("Couldn't load privacy settings: "+errMsg(e));}
   try{const st=await api("/workspace/style");$("hs-fav").checked=!!st.favourable_wording;$("hs-fwd").checked=st.forward_looking!==false;
-    $("hs-max").value=String(st.max_sentences||3);$("hs-instr").value=st.instruction||"";}catch{}
+    $("hs-max").value=String(st.max_sentences||3);$("hs-instr").value=st.instruction||"";}
+  catch(e){toast("Couldn't load house style: "+errMsg(e));}
 }
 async function saveStyle(){
   try{await api("/workspace/style",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
@@ -2908,7 +2935,10 @@ async function renderGroundedNarrative(reportId){
   // Hover shows where each number comes from without a click; a click opens the full panel.
   const traced=s=>[...(s.facts||[]).map(f=>`${G_FIELD[f.field]||f.field} = ${gFmtVal(f.value,f.is_percent)} (computed)`),
     ...(s.context_ids||[]).map(id=>`cited note ${id}`),...(s.kind==="numeric-unverified"?["a figure not traced to the computed facts: check it"]:[])];
-  el.innerHTML=sents.map(s=>{const t=traced(s);return `<span class="gsent ${s.kind}" data-i="${s.idx}" role="button" tabindex="0" title="${esc(t.length?"From: "+t.join("; "):"A general statement, no figure to trace")}" onclick="showSentenceGrounding(${s.idx})">${esc(s.text)}</span>`;}).join(" ")
+  const markFigs=(text,kind)=>kind==="verified"
+    ?esc(text).replace(/([+\-\u2212]?(?:(?:CA|AU|NZ|HK|US|SG|A|C|S)\$|[$€£₹¥])?\d[\d,]*(?:\.\d+)?(?:\s*(?:million|billion|thousand|[MBK])\b)?%?)/gi,'<mark class="fig-mark">$1</mark>')
+    :esc(text);
+  el.innerHTML=sents.map(s=>{const t=traced(s);return `<span class="gsent ${s.kind}" data-i="${s.idx}" role="button" tabindex="0" title="${esc(t.length?"From: "+t.join("; "):"A general statement, no figure to trace")}" onclick="showSentenceGrounding(${s.idx})">${markFigs(s.text,s.kind)}</span>`;}).join(" ")
     +`<div class="g-legend"><span style="color:var(--mut2)">Underlines:</span>
         ${sents.some(x=>x.kind==="verified")?'<span><i style="border-color:var(--green2)"></i>traces to a figure</span>':""}
         ${sents.some(x=>x.kind==="context")?'<span><i style="border-color:var(--accent)"></i>cites a source</span>':""}
@@ -3341,7 +3371,7 @@ async function loadContext(){
 // A close's notes: dated in its period, or undated (definitions and policies apply to every close).
 function ctxInClose(d){return !d.effective_date||!currentPeriod||String(d.effective_date).startsWith(currentPeriod.slice(0,granularity==="year"?4:7));}
 const ctxWhen=(d,style)=>d.effective_date?(/^\d{4}-\d{2}$/.test(d.effective_date)?fmtPeriod(d.effective_date,style):fmtDate(d.effective_date)):"Every close";
-let ctxScope="all",ctxDocs=[],ctxSel=null,ctxComposing=false;
+let ctxScope="all",ctxDocs=[],ctxSel=null,ctxComposing=false,ctxEditingId=null;
 function renderContextList(){
   const scoped=ctxScope==="close"&&!!currentPeriod;
   $("ctx-scope").innerHTML=currentPeriod
@@ -3361,25 +3391,47 @@ function renderContextList(){
 }
 function paintContextDetail(){
   const d=ctxDocs.find(x=>x.id===ctxSel),view=$("ctx-view"),form=$("ctx-form");
-  form.style.display=!d&&canReview()?"":"none";
-  if(!d){view.style.display="none";return;}
+  const showForm=(!d||ctxEditingId!=null)&&canReview();
+  form.style.display=showForm?"":"none";
+  if(!d||ctxEditingId!=null){view.style.display="none";return;}
   view.style.display="";
-  view.innerHTML=`<span class="ctx-type">${esc(d.type.replace("_"," "))}</span><h2>${esc(d.title)}</h2><p class="ctx-body">${esc(d.body)}</p>
+  view.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="ctx-type">${esc(d.type.replace("_"," "))}</span>`
+    +(canReview()?`<button class="btn sm write-only ctx-lockable" onclick="ctxEdit(${esc(d.id)})">Edit note</button>`:"")
+    +`</div><h2>${esc(d.title)}</h2><p class="ctx-body">${esc(d.body)}</p>
     <dl><dt>Feeds</dt><dd>${d.metric_tags.length?d.metric_tags.map(t=>`<span class="ctx-tag">${esc(t)}</span>`).join(" "):"Every KPI"}</dd>
-    <dt>Applies to</dt><dd>${esc(ctxWhen(d,"long"))}</dd>
+    <dt>Applies to</dt><dd>${esc(ctxWhen(d,"long"))}${d.effective_until==="ongoing"?" (ongoing)":d.effective_until?` to ${esc(fmtPeriod(d.effective_until))}`:""}</dd>
     <dt>Dataset</dt><dd>${d.dataset_id==null?"Every dataset":esc(datasetDisplayName((activeDatasetObj&&activeDatasetObj.name)||"This dataset"))}</dd></dl>`;
 }
-function ctxOpen(id){ctxSel=id;ctxComposing=false;renderContextList();}
+function ctxOpen(id){ctxSel=id;ctxComposing=false;ctxEditingId=null;renderContextList();}
 function ctxNew(){
-  ctxSel=null;ctxComposing=true;renderContextList();$("ctx-form").style.display="";$("c-title").focus();
+  ctxSel=null;ctxComposing=true;ctxEditingId=null;
+  ["c-title","c-body","c-tags","c-date","c-until"].forEach(id=>{if($(id))$(id).value="";});
+  renderContextList();$("ctx-form").style.display="";$("c-title").focus();
   if(currentPeriod&&granularity==="month"&&!$("c-date").value)$("c-date").value=currentPeriod;
+}
+function ctxEdit(id){
+  const d=ctxDocs.find(x=>x.id===id);if(!d)return;
+  ctxEditingId=d.id;ctxComposing=true;
+  if($("c-type"))$("c-type").value=d.type||"event_note";
+  if($("c-title"))$("c-title").value=d.title||"";
+  if($("c-body"))$("c-body").value=d.body||"";
+  if($("c-tags"))$("c-tags").value=(d.metric_tags||[]).join(", ");
+  if($("c-date"))$("c-date").value=d.effective_date||"";
+  if($("c-scope"))$("c-scope").value=d.dataset_id==null?"workspace":"dataset";
+  if($("c-until"))$("c-until").value=d.effective_until||"";
+  paintContextDetail();$("c-title").focus();
 }
 async function addContext(e){
   e.preventDefault();
   const tags=$("c-tags").value.split(",").map(s=>s.trim()).filter(Boolean);
-  await api("/context",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({type:$("c-type").value,title:$("c-title").value,body:$("c-body").value,metric_tags:tags,effective_date:$("c-date").value||null,scope:($("c-scope")&&$("c-scope").value)||"dataset",effective_until:($("c-until")&&$("c-until").value)||null})});
-  toast("Added to the context library");["c-title","c-body","c-tags","c-date","c-until"].forEach(id=>{if($(id))$(id).value="";});ctxComposing=false;ctxSel=null;loadContext();
+  const body={type:$("c-type").value,title:$("c-title").value,body:$("c-body").value,metric_tags:tags,effective_date:$("c-date").value||null,scope:($("c-scope")&&$("c-scope").value)||"dataset",effective_until:($("c-until")&&$("c-until").value)||null};
+  const isEdit=ctxEditingId!=null;
+  try{
+    const saved=await api(isEdit?`/context/${ctxEditingId}`:"/context",{method:isEdit?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    toast(isEdit?"Context note updated":"Added to the context library");
+    ["c-title","c-body","c-tags","c-date","c-until"].forEach(id=>{if($(id))$(id).value="";});
+    ctxComposing=false;ctxEditingId=null;ctxSel=saved&&saved.id?saved.id:null;loadContext();
+  }catch(err){toast("Couldn't save note: "+errMsg(err));}
 }
 // Paste an earnings release, MD&A or variance memo: the app proposes one note per KPI it
 // explains (tagged and dated), and the analyst keeps the ones they want.
