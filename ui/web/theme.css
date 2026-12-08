@@ -1,69 +1,64 @@
-/* Closebrief — a review instrument in two lightings.
-   Light ("Precision"): cool white, ink, slate, electric-blue selection.
-   Dark ("Night close"): warm charcoal, emerald action, amber and rose states.
-   Shared by the home page (/) and the app (/app). The theme follows the
-   visitor's system unless the app sets data-theme. */
+/* Closebrief — "Night Stone" brand system (02 Night Close × 01 Ledger Stone).
+   Default / Dark ("Night Close"): midnight navy, frost text, ice-blue secondary,
+   mint verified & primary action, amber review, coral exception.
+   Light ("Ledger Stone"): warm stone ground, crisp white paper sheets, ink text,
+   ledger green action, pencil-blue selection, faint halftone dot texture.
+   Shared by /, /app, /approve, /explain, /security, /privacy, and /terms. */
 
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url(/vendor/fonts/schibsted-grotesk.woff2) format('woff2')}
 @font-face{font-family:'Red Hat Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/vendor/fonts/redhat-mono.woff2) format('woff2')}
 
-:root{
+/* Default & Dark: 02 Night Close */
+:root,
+:root[data-theme="dark"]{
   --font-sans:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-mono:'Red Hat Mono',ui-monospace,Consolas,monospace;
 
   /* surfaces */
-  --bg:#fbfcfd;  --surface:#ffffff;  --surface-2:#f8fafc;  --surface-3:#f1f4f8;
-  --line:#e6e9ef; --line-strong:#cfd5df;
+  --bg:#04070d;        --surface:#0a101b;    --surface-2:#0d1524;  --surface-3:#131e33;
+  --line:#1a2538;      --line-strong:#283852;
   /* text */
-  --text:#0b1220; --text-2:#344054; --text-3:#596579;
-  /* primary action: the brand green */
-  --accent:#047857; --accent-hover:#065f46; --on-accent:#ffffff;
+  --text:#e8f1ff;      --text-2:#b8cde8;     --text-3:#7b8fa8;     --ice:#8cc8ff;
+  /* primary action: mint */
+  --accent:#2dd48f;    --accent-hover:#52e3a6; --on-accent:#04130d;
   /* states: each always paired with a word */
-  --verified:#067647;  --verified-wash:#e8f8ef;
-  --review:#a1450a;    --review-wash:#fff6e5;
-  --exception:#c8281c; --exception-hover:#a81f15; --exception-wash:#fdeeed; --on-exception:#ffffff;
-  --select:#2563eb;    --select-wash:#e8f0fe; --on-select:#ffffff;
+  --verified:#2dd48f;  --verified-wash:rgba(45,212,143,.14);
+  --review:#f5b749;    --review-wash:rgba(245,183,73,.14);
+  --exception:#ff6b6b; --exception-hover:#ff8a8a; --exception-wash:rgba(255,107,107,.14); --on-exception:#1c0507;
+  --select:#8cc8ff;    --select-wash:rgba(140,200,255,.14); --on-select:#04070d;
+  /* frost button (high-contrast Night Close CTA) */
+  --frost:#f2f8ff;     --frost-hover:#ffffff; --on-frost:#04070d;
+  /* subtle halftone dot texture */
+  --dot-grid:rgba(140,200,255,.09);
 
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
-  --shadow:0 1px 2px rgba(16,24,40,.05),0 12px 32px -18px rgba(16,24,40,.28);
-  --shadow-lg:0 2px 4px rgba(16,24,40,.04),0 40px 80px -30px rgba(16,24,40,.35);
-  --glow-a:rgba(37,99,235,.08); --glow-b:rgba(5,150,105,.08);
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 18px 44px -24px rgba(0,0,0,.85);
+  --shadow-lg:0 1px 0 rgba(0,0,0,.45),0 36px 84px -28px rgba(0,0,0,.92);
+  --glow-a:rgba(140,200,255,.12); --glow-b:rgba(45,212,143,.10);
   --ease:cubic-bezier(.2,.7,.2,1);
-  color-scheme:light;
-}
-
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#141311;  --surface:#1c1a17;  --surface-2:#191815;  --surface-3:#26231f;
-    --line:#2e2b27; --line-strong:#44403c;
-    --text:#f3efe8; --text-2:#d6d3d1; --text-3:#a8a29e;
-    --accent:#34d399; --accent-hover:#6ee7b7; --on-accent:#06120c;
-    --verified:#34d399;  --verified-wash:rgba(52,211,153,.14);
-    --review:#fbbf24;    --review-wash:rgba(251,191,36,.12);
-    --exception:#fb7185; --exception-hover:#fda4af; --exception-wash:rgba(251,113,133,.13); --on-exception:#1a060a;
-    --select:#8ab4ff;    --select-wash:rgba(138,180,255,.13); --on-select:#0b1220;
-    --shadow:0 1px 0 rgba(0,0,0,.35),0 18px 44px -24px rgba(0,0,0,.85);
-    --shadow-lg:0 1px 0 rgba(0,0,0,.4),0 40px 90px -30px rgba(0,0,0,.9);
-    --glow-a:rgba(52,211,153,.10); --glow-b:rgba(245,158,11,.06);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#141311;  --surface:#1c1a17;  --surface-2:#191815;  --surface-3:#26231f;
-  --line:#2e2b27; --line-strong:#44403c;
-  --text:#f3efe8; --text-2:#d6d3d1; --text-3:#a8a29e;
-  --accent:#34d399; --accent-hover:#6ee7b7; --on-accent:#06120c;
-  --verified:#34d399;  --verified-wash:rgba(52,211,153,.14);
-  --review:#fbbf24;    --review-wash:rgba(251,191,36,.12);
-  --exception:#fb7185; --exception-hover:#fda4af; --exception-wash:rgba(251,113,133,.13); --on-exception:#1a060a;
-  --select:#8ab4ff;    --select-wash:rgba(138,180,255,.13); --on-select:#0b1220;
-  --shadow:0 1px 0 rgba(0,0,0,.35),0 18px 44px -24px rgba(0,0,0,.85);
-  --shadow-lg:0 1px 0 rgba(0,0,0,.4),0 40px 90px -30px rgba(0,0,0,.9);
-  --glow-a:rgba(52,211,153,.10); --glow-b:rgba(245,158,11,.06);
   color-scheme:dark;
 }
 
-/* Earlier token names, kept so older component CSS resolves into this world. */
+/* Light: 01 Ledger Stone */
+:root[data-theme="light"]{
+  --bg:#ecebe8;        --surface:#ffffff;    --surface-2:#f4f3f0;  --surface-3:#e7e5df;
+  --line:#dcdad4;      --line-strong:#c4c1b8;
+  --text:#0a0a0a;      --text-2:#3f3e3a;     --text-3:#6a6861;     --ice:#0a7a4b;
+  --accent:#0a7a4b;    --accent-hover:#07613b; --on-accent:#ffffff;
+  --verified:#0a7a4b;  --verified-wash:#e5f5ec;
+  --review:#b45309;    --review-wash:#fef3c7;
+  --exception:#d42e1f; --exception-hover:#b32316; --exception-wash:#fdeceb; --on-exception:#ffffff;
+  --select:#3b5bff;    --select-wash:#e9edff; --on-select:#ffffff;
+  --frost:#0a0a0a;     --frost-hover:#222220; --on-frost:#ffffff;
+  --dot-grid:rgba(10,10,10,.07);
+
+  --shadow:0 1px 2px rgba(10,10,10,.05),0 12px 30px -18px rgba(10,10,10,.22);
+  --shadow-lg:0 2px 4px rgba(10,10,10,.04),0 36px 76px -28px rgba(10,10,10,.28);
+  --glow-a:rgba(59,91,255,.07); --glow-b:rgba(10,122,75,.07);
+  color-scheme:light;
+}
+
+/* Earlier token names, kept so existing component CSS resolves into Night Stone. */
 :root{
   --pad:var(--bg); --pad-deep:var(--surface-3); --sheet:var(--surface);
   --rule:var(--line); --rule-faint:var(--line); --rule-strong:var(--line-strong);
@@ -74,4 +69,16 @@
   --blue-pencil:var(--select);
   --radius:var(--r-md); --lift:var(--shadow);
 }
+
+/* Print / Save-as-PDF always renders in crisp Ledger Stone paper */
+@media print{
+  :root,:root[data-theme="dark"]{
+    --bg:#ffffff;--surface:#ffffff;--surface-2:#f8f7f4;--surface-3:#ecebe8;
+    --line:#dcdad4;--line-strong:#b8b4aa;--text:#0a0a0a;--text-2:#3f3e3a;--text-3:#6a6861;
+    --accent:#0a7a4b;--on-accent:#ffffff;--verified:#0a7a4b;--verified-wash:#e5f5ec;
+    --review:#b45309;--review-wash:#fef3c7;--exception:#d42e1f;--exception-wash:#fdeceb;
+    --select:#3b5bff;--select-wash:#e9edff;color-scheme:light;
+  }
+}
+
 ::selection{background:var(--select);color:var(--on-select)}

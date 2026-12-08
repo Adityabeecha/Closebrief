@@ -11,11 +11,15 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap=
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
-  const b=$("theme-btn");if(b)b.innerHTML=t==="dark"?SUN:MOON;
+  const b=$("theme-btn");
+  if(b){
+    b.innerHTML=t==="dark"?SUN:MOON;
+    b.title=t==="dark"?"Switch to Ledger Stone (light) (d)":"Switch to Night Close (dark) (d)";
+  }
 }
 function initTheme(){
   const saved=localStorage.getItem("cb-theme");
-  const t=saved||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+  const t=(saved==="light"||saved==="dark")?saved:"dark";
   applyTheme(t);
 }
 function toggleTheme(){

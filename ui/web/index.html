@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
 <meta name="twitter:title" content="Closebrief — Month-end close commentary">
 <meta name="twitter:description" content="Audit-ready variance commentary on your KPIs — deterministic numbers, AI-written prose, every figure verified.">
 
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <!-- Above-the-fold fonts: preload so first paint doesn't swap from the fallback. -->
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/redhat-mono.woff2" crossorigin>
@@ -40,9 +40,14 @@
     --wash:var(--pad); --pop:var(--ink); --pop-ink:var(--sheet);
   }
   html{transition:background-color .3s ease,color .2s ease}
-  /* Native controls (select dropdowns, date pickers, scrollbars) follow the theme. */
+  /* Native controls (select dropdowns, date pickers, scrollbars) follow Night Stone. */
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="dark"] select,:root[data-theme="dark"] option{background:var(--card);color:var(--ink)}
+  :root[data-theme="dark"] .side{background:var(--surface);border-right-color:var(--line)}
+  :root[data-theme="dark"] .ws-btn{background:var(--surface-2);border-color:var(--line-strong)}
+  :root[data-theme="dark"] .card,:root[data-theme="dark"] .plan-tier{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  :root[data-theme="light"] .side{background:var(--surface-2);border-right-color:var(--line)}
+  :root[data-theme="light"] .ws-btn{background:var(--surface);border-color:var(--line-strong)}
   html,body{min-width:0;max-width:100%}
   body{font-family:var(--font-sans);background:var(--pad);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
