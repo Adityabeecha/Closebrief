@@ -21,14 +21,20 @@ from app.generation.prompts import percent_kpi_points
 from app.schemas import ComputedFact, ContextSnippet
 
 _CURRENCY_SYMBOLS = "$\u20ac\u00a3\u20b9\u00a5"
+_CURRENCY_PREFIX_RE = re.compile(
+    r"^(?:[+\-\u2212])?(?:(?:CA|AU|NZ|HK|US|SG|A|C|S)\$|(?:USD|EUR|GBP|CHF|CAD|AUD|INR|JPY|SGD)\s*|[$\u20ac\u00a3\u20b9\u00a5])",
+    re.IGNORECASE,
+)
 
 
 def _has_currency(raw: str) -> bool:
-    return any(symbol in raw for symbol in _CURRENCY_SYMBOLS)
+    return any(sym in raw for sym in _CURRENCY_SYMBOLS) or bool(
+        re.match(r"^[+\-\u2212]?(?:USD|EUR|GBP|CHF|CAD|AUD|INR|JPY|SGD)\b", raw, re.I)
+    )
 
 
 _NUMBER_RE = re.compile(
-    r"(?<![A-Za-z0-9_])([+\-\u2212]?[$\u20ac\u00a3\u20b9\u00a5]?\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(million|billion|thousand|[mbk](?![A-Za-z]))?\s*(%|percent\b|per\s+cent\b)?",
+    r"(?<![A-Za-z0-9_])([+\-\u2212]?(?:(?:CA|AU|NZ|HK|US|SG|A|C|S)\$|(?:USD|EUR|GBP|CHF|CAD|AUD|INR|JPY|SGD)\s*|[$\u20ac\u00a3\u20b9\u00a5])?\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(million|billion|thousand|[mbk](?![A-Za-z]))?\s*(%|percent\b|per\s+cent\b)?",
     re.IGNORECASE,
 )
 
@@ -81,7 +87,13 @@ def _token(value: float, half_unit: float, cls: type = _Token, is_pct: bool = Fa
 def _normalize(raw: str, suffix: str, percent: str) -> tuple[float, bool] | None:
     suffix = suffix or ""
     percent = percent or ""
-    cleaned = raw.translate(str.maketrans("", "", _CURRENCY_SYMBOLS)).replace(",", "").replace("\u2212", "-")
+    cleaned = re.sub(
+        r"(?:(?:CA|AU|NZ|HK|US|SG|A|C|S)\$|(?:USD|EUR|GBP|CHF|CAD|AUD|INR|JPY|SGD)\s*)",
+        "",
+        raw,
+        flags=re.IGNORECASE,
+    )
+    cleaned = cleaned.translate(str.maketrans("", "", _CURRENCY_SYMBOLS)).replace(",", "").replace("\u2212", "-").strip()
     try:
         base = float(cleaned)
     except ValueError:
@@ -203,6 +215,10 @@ def _matches_any(candidate: float, allowed: set[float], tolerance_pct: float) ->
     is_pct = getattr(candidate, "is_pct", False)
     for value in allowed:
         if value is None:
+            continue
+        # An explicit negative figure in prose (e.g. "-$100K" or "-5%") must not
+        # match a strictly positive computed figure (blocks negative-level bypass).
+        if candidate < 0 and value > 0:
             continue
         # The UI's whole-thousand currency form ("$102K") rounds half-up to the
         # nearest $1K, so it matches exactly that rounding of a $1K–$1M value.

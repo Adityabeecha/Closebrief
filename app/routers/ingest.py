@@ -360,6 +360,16 @@ def configure_kpis(payload: KPIConfigPayload, _: CurrentUser = Depends(require_w
         if ds is None:
             raise HTTPException(status_code=409, detail="No active dataset — import data first")
         rescaled = False
+        from app.close_control import ensure_no_locked_closes
+        ds_row = conn.execute("SELECT amount_scale FROM datasets WHERE id = ?", (ds,)).fetchone()
+        ds_scale = int((ds_row and ds_row["amount_scale"]) or 1)
+        if ds_scale != 1:
+            existing_units = {
+                r["name"]: r["unit"]
+                for r in conn.execute("SELECT name, unit FROM metrics WHERE dataset_id = ?", (ds,)).fetchall()
+            }
+            if any(existing_units.get(k.source_metric) not in (None, k.unit) for k in payload.kpis):
+                ensure_no_locked_closes(conn, ds, "change KPI units on a scaled dataset")
         conn.execute("UPDATE datasets SET import_pending = ? WHERE id = ?", (False, ds))
         for kpi in payload.kpis:
             agg = getattr(kpi, "aggregation_type", None) or infer_aggregation_type(
@@ -456,9 +466,12 @@ def list_kpis(_: CurrentUser = Depends(require_read)) -> dict:
 @router.delete("/kpis/{kpi_id}", status_code=204)
 def delete_kpi(kpi_id: int, _: CurrentUser = Depends(require_write)) -> None:
     """Remove one KPI from the board (its data stays; it's just deselected)."""
+    from app.close_control import ensure_no_locked_closes
+
     conn = get_connection()
     try:
         ds = active_dataset_id(conn)
+        ensure_no_locked_closes(conn, ds, "remove a KPI")
         conn.execute("DELETE FROM kpi_configs WHERE id = ? AND dataset_id = ?", (kpi_id, ds))
         conn.commit()
     finally:

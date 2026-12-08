@@ -141,18 +141,24 @@ def eval_generation(cases: list[dict], tmp_dir: Path, k: int = 5, backend: str =
         else:
             faith_failures.append(f"{case['id']}: unverified numbers {unverified}")
 
-        # Groundedness (keyword overlap): any cause keyword used by the
-        # narrative must exist in a retrieved chunk; if the case has no
-        # context, the narrative must not claim causes from those keywords.
+        # Groundedness (non-vacuous): narrative must be non-empty; every cause
+        # keyword used must appear in a retrieved chunk; and when expected
+        # context docs + cause keywords exist, at least one grounded cause must
+        # actually be cited (so blank or off-topic text scores 0%, not 100%).
         keywords = [kw.lower() for kw in case.get("cause_keywords", [])]
-        narrative_l = (insight.narrative or "").lower()
+        narrative_l = (insight.narrative or "").strip().lower()
         chunk_text = " ".join(c.body.lower() + " " + c.title.lower() for c in chunks)
         used = [kw for kw in keywords if kw in narrative_l]
         ungrounded = [kw for kw in used if kw not in chunk_text]
-        if not ungrounded:
+        expects_cause = bool(case.get("expected_context_titles")) and bool(keywords)
+        if narrative_l and not ungrounded and (not expects_cause or bool(used)):
             grounded += 1
-        else:
+        elif not narrative_l:
+            ground_failures.append(f"{case['id']}: empty narrative")
+        elif ungrounded:
             ground_failures.append(f"{case['id']}: ungrounded causes {ungrounded}")
+        else:
+            ground_failures.append(f"{case['id']}: cited none of expected cause keywords {keywords}")
 
     faith_rate = faithful / gen_total if gen_total else 0.0
     ground_rate = grounded / gen_total if gen_total else 0.0

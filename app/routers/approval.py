@@ -197,8 +197,9 @@ def approval_decision(payload: dict) -> dict:
             review_svc.ensure_approvable(conn, draft["id"], note)
         review_svc.set_status(conn, draft["id"], action)
         if note:
-            conn.execute("INSERT INTO feedback (report_id, action, reason, user_email) VALUES (?, 'rejected', ?, ?)",
-                         (draft["id"], note, f"{who} (via link)"))
+            fb_action = "accepted" if action == "approved" else "rejected"
+            conn.execute("INSERT INTO feedback (report_id, action, reason, user_email) VALUES (?, ?, ?, ?)",
+                         (draft["id"], fb_action, note, f"{who} (via link)"))
             conn.commit()
         audit.record(conn, action, "report", draft["id"], actor_email=f"{who} (via approval link)",
                      summary={"note": note, "period": claims["p"], "link_sent_by": claims.get("by"),

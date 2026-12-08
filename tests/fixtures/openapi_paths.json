@@ -1292,7 +1292,7 @@
   "/digest/send": {
     "post": {
       "summary": "Digest Send",
-      "description": "Send the close's digest to the configured channels. Refused until every\nKPI in the close is approved, so leadership never receives unreviewed text.",
+      "description": "Send the close's digest to the configured channels. Refused until every\nKPI in the close is approved and units are confirmed, so leadership never\nreceives unreviewed text or unscaled figures.",
       "operationId": "digest_send_digest_send_post",
       "parameters": [
         {

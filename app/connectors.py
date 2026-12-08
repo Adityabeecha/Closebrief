@@ -54,10 +54,13 @@ def build_url(kind: str, config: dict) -> str:
             raise ValueError("csv_url connector needs a 'url'")
         return source_url(url)
     if kind == "google_sheets":
+        import re
         sheet_id = (config.get("sheet_id") or "").strip()
-        if not sheet_id:
-            raise ValueError("google_sheets connector needs a 'sheet_id'")
+        if not sheet_id or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", sheet_id):
+            raise ValueError("google_sheets connector needs a valid 'sheet_id'")
         gid = (config.get("gid") or "0").strip()
+        if not re.fullmatch(r"\d{1,20}", gid):
+            raise ValueError("google_sheets connector 'gid' must be numeric")
         return f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
     raise ValueError(f"Unknown connector kind: {kind}")
 

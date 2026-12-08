@@ -253,7 +253,7 @@ class EmailChannel(NotificationChannel):
         try:
             with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=12) as s:
                 if settings.smtp_starttls:
-                    s.starttls()
+                    s.starttls(context=ssl.create_default_context())
                 if settings.smtp_user:
                     s.login(settings.smtp_user, settings.smtp_pass)
                 s.sendmail(settings.smtp_from, recipients, msg.as_string())

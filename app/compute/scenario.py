@@ -15,9 +15,9 @@ def run_scenario(base_value: float, budget: float | None, *,
     factor = (1 + price_pct / 100) * (1 + volume_pct / 100) * (1 + mix_pct / 100)
     projected = base_value * factor
     impact_abs = projected - base_value
-    impact_pct = (impact_abs / base_value * 100) if base_value else None
+    impact_pct = (impact_abs / abs(base_value) * 100) if base_value else None
     vs_budget = (projected - budget) if budget is not None else None
-    vs_budget_pct = (vs_budget / budget * 100) if budget else None
+    vs_budget_pct = (vs_budget / abs(budget) * 100) if budget else None
     return {
         "base_value": round(base_value, 2),
         "projected_value": round(projected, 2),

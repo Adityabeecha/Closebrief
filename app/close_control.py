@@ -86,6 +86,20 @@ def note_months(effective_date, effective_until, kind=None):
     return start, start + (2 if kind == "event_note" else 0)
 
 
+def ensure_no_locked_closes(conn, dataset_id, action: str = "modify this dataset"):
+    """Refuse dataset-wide mutations (rescaling, currency/fiscal-year changes,
+    deletion, KPI removal) while any close in the dataset is locked."""
+    if dataset_id is None:
+        return
+    locked = sorted(locked_months(conn, dataset_id))
+    if locked:
+        periods = ", ".join(locked[:3]) + (f" and {len(locked) - 3} more" if len(locked) > 3 else "")
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot {action} while locked closes exist ({periods}). Unlock them first.",
+        )
+
+
 def ensure_note_unlocked(conn, dataset_ids, effective_date, effective_until, kind=None):
     """Refuse a note change that would rewrite the reasons for a locked close."""
     start, end = note_months(effective_date, effective_until, kind)

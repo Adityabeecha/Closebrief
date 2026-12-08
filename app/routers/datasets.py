@@ -107,8 +107,20 @@ def rename_dataset(dataset_id: int, payload: dict, user: CurrentUser = Depends(r
         raise HTTPException(status_code=422, detail=f"Unknown domain: {domain}")
     conn = get_connection()
     try:
-        if conn.execute(f"SELECT 1 FROM datasets WHERE id = ? AND {_scope_pred()}", (dataset_id,)).fetchone() is None:
+        from app.close_control import ensure_no_locked_closes
+
+        existing_ds = conn.execute(
+            f"SELECT amount_scale, currency, fiscal_year_start FROM datasets WHERE id = ? AND {_scope_pred()}",
+            (dataset_id,),
+        ).fetchone()
+        if existing_ds is None:
             raise HTTPException(status_code=404, detail=f"Dataset {dataset_id} not found")
+        if (
+            ("amount_scale" in payload and int(payload["amount_scale"]) != int(existing_ds["amount_scale"] or 1))
+            or ("currency" in payload and payload["currency"] != existing_ds["currency"])
+            or ("fiscal_year_start" in payload and int(payload["fiscal_year_start"]) != int(existing_ds["fiscal_year_start"] or 1))
+        ):
+            ensure_no_locked_closes(conn, dataset_id, "change dataset scale, currency, or fiscal year")
         if name:
             conn.execute("UPDATE datasets SET name = ? WHERE id = ?", (name.strip()[:120], dataset_id))
         if domain is not None:
@@ -152,8 +164,13 @@ def rename_dataset(dataset_id: int, payload: dict, user: CurrentUser = Depends(r
 
 @router.delete("/datasets/{dataset_id}", status_code=204)
 def remove_dataset(dataset_id: int, _: CurrentUser = Depends(require_write)) -> None:
+    from app.close_control import ensure_no_locked_closes
+
     conn = get_connection()
     try:
+        if conn.execute(f"SELECT 1 FROM datasets WHERE id = ? AND {_scope_pred()}", (dataset_id,)).fetchone() is None:
+            raise HTTPException(status_code=404, detail=f"Dataset {dataset_id} not found")
+        ensure_no_locked_closes(conn, dataset_id, "delete this dataset")
         ok = delete_dataset(conn, dataset_id)
     finally:
         conn.close()

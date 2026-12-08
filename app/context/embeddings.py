@@ -49,10 +49,29 @@ class OpenAIEmbedder:
         self._model = model or settings.openai_embedding_model
         self.dim = self._DIMS.get(self._model, 1536)
 
+    _PRICES_PER_1M = {
+        "text-embedding-3-small": 0.02,
+        "text-embedding-3-large": 0.13,
+        "text-embedding-ada-002": 0.10,
+    }
+
     def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
-        resp = self._client.embeddings.create(model=self._model, input=texts)
+        from app.privacy import active_redactor
+        redactor = active_redactor()
+        safe_texts = [redactor.hide(t) for t in texts]
+        resp = self._client.embeddings.create(model=self._model, input=safe_texts)
+        usage = getattr(resp, "usage", None)
+        prompt_tokens = getattr(usage, "prompt_tokens", 0) or getattr(usage, "total_tokens", 0) or 0
+        if prompt_tokens:
+            price = self._PRICES_PER_1M.get(self._model, 0.10)
+            cost = round(prompt_tokens / 1e6 * price, 6)
+            try:
+                from app.services import log_llm_call
+                log_llm_call("/embeddings", self._model, prompt_tokens, 0, cost, None)
+            except Exception:  # noqa: BLE001
+                pass
         vectors = np.array([d.embedding for d in resp.data], dtype=np.float32)
         return _l2_normalize(vectors)
 

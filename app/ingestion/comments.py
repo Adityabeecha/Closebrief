@@ -38,11 +38,16 @@ def comments_from_frame(df: pd.DataFrame, mapping) -> dict[tuple[str, str], str]
 
 
 def store_comment_notes(conn, store, dataset_id: int, comments: dict, filename: str) -> int:
-    """Replace this dataset's earlier import comments for the same KPI and period."""
+    """Replace this dataset's earlier import comments for the same KPI and period,
+    skipping any period that is currently close-locked."""
+    from app.close_control import locked_months
     from app.schemas import ContextDocIn
 
+    locked = locked_months(conn, dataset_id)
     added = 0
     for (metric, period), text in comments.items():
+        if period in locked:
+            continue
         title = f"{TITLE_PREFIX} {metric}, {period}"
         for r in conn.execute(
                 "SELECT id FROM context_documents WHERE dataset_id = ? AND title = ?", (dataset_id, title)).fetchall():
