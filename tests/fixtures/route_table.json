@@ -616,6 +616,16 @@
     ]
   ],
   [
+    "/insights/reclassifications",
+    [
+      "GET"
+    ],
+    true,
+    [
+      "require_read"
+    ]
+  ],
+  [
     "/insights/root-cause",
     [
       "GET"
@@ -676,7 +686,37 @@
   [
     "/kpis/derived",
     [
+      "GET"
+    ],
+    true,
+    [
+      "require_read"
+    ]
+  ],
+  [
+    "/kpis/derived",
+    [
       "POST"
+    ],
+    true,
+    [
+      "require_write"
+    ]
+  ],
+  [
+    "/kpis/derived/{derived_id}",
+    [
+      "DELETE"
+    ],
+    true,
+    [
+      "require_write"
+    ]
+  ],
+  [
+    "/kpis/derived/{derived_id}",
+    [
+      "PUT"
     ],
     true,
     [
@@ -1026,6 +1066,36 @@
     ]
   ],
   [
+    "/workspaces/invites",
+    [
+      "GET"
+    ],
+    true,
+    [
+      "require_ws_admin"
+    ]
+  ],
+  [
+    "/workspaces/invites",
+    [
+      "POST"
+    ],
+    true,
+    [
+      "require_ws_admin"
+    ]
+  ],
+  [
+    "/workspaces/invites/accept",
+    [
+      "POST"
+    ],
+    true,
+    [
+      "require_member"
+    ]
+  ],
+  [
     "/workspaces/{ws_id}/members",
     [
       "GET"
@@ -1033,6 +1103,16 @@
     true,
     [
       "get_current_user"
+    ]
+  ],
+  [
+    "/workspaces/{ws_id}/members/{member_id}",
+    [
+      "DELETE"
+    ],
+    true,
+    [
+      "require_ws_admin"
     ]
   ]
 ]

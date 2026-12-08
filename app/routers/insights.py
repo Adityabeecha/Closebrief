@@ -202,3 +202,22 @@ def root_cause_narrative(payload: dict, user: CurrentUser = Depends(require_memb
                  usage.prompt_tokens, usage.completion_tokens, usage.cost_usd, None, user.id)
     return {**rc, "narrative": result.narrative,
             "faithfulness": "failed" if unverified else "passed"}
+
+
+@router.get("/insights/reclassifications")
+def reclassifications(period: str, _: CurrentUser = Depends(require_read)) -> list[dict]:
+    """Detect likely GL account reclassifications (one line ending as another
+    starts at a comparable run-rate) for `period`. Deterministic, no LLM."""
+    period = (period or "").strip()
+    if not period:
+        raise HTTPException(status_code=422, detail="period is required")
+    from app.compute.reclass import detect_reclassifications
+
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            return []
+        return detect_reclassifications(conn, ds, period)
+    finally:
+        conn.close()

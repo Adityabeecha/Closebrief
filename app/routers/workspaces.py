@@ -154,6 +154,85 @@ def list_ws_members(ws_id: int, user: CurrentUser = Depends(get_current_user)) -
         conn.close()
 
 
+@router.delete("/workspaces/{ws_id}/members/{member_id}", status_code=204)
+def remove_ws_member(ws_id: int, member_id: str, user: CurrentUser = Depends(require_ws_admin)) -> None:
+    from app.datasets import current_workspace
+
+    active_ws = current_workspace()
+    if auth_active() and active_ws != ws_id:
+        raise HTTPException(status_code=403, detail="Switch to this workspace to manage its members")
+    conn = get_connection()
+    try:
+        try:
+            removed = workspaces.remove_member(conn, ws_id, member_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if not removed:
+            raise HTTPException(status_code=404, detail="Member not found")
+        audit.record(conn, "remove_member", "workspace", ws_id, actor_id=user.id,
+                     actor_email=user.email, summary={"removed_user_id": member_id})
+    finally:
+        conn.close()
+
+
+@router.post("/workspaces/invites", status_code=201)
+def create_ws_invite(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
+    from app.datasets import current_workspace
+
+    ws = current_workspace()
+    if ws is None:
+        raise HTTPException(status_code=409, detail="Sign in to a workspace to invite members.")
+    role = (payload or {}).get("role") or "analyst"
+    email = (payload or {}).get("email")
+    conn = get_connection()
+    try:
+        try:
+            inv = workspaces.create_invite(conn, ws, role=role, email=email)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        audit.record(conn, "invite", "workspace", ws, actor_id=user.id, actor_email=user.email,
+                     summary={"role": inv["role"], "email": inv["email"]})
+    finally:
+        conn.close()
+    base = (settings.app_base_url or "").rstrip("/")
+    return {**inv, "invite_url": f"{base}/app#invite={inv['token']}" if base else f"/app#invite={inv['token']}"}
+
+
+@router.get("/workspaces/invites")
+def list_ws_invites(_: CurrentUser = Depends(require_ws_admin)) -> list[dict]:
+    from app.datasets import current_workspace
+
+    ws = current_workspace()
+    if ws is None:
+        return []
+    conn = get_connection()
+    try:
+        return workspaces.list_invites(conn, ws)
+    finally:
+        conn.close()
+
+
+@router.post("/workspaces/invites/accept")
+def accept_ws_invite(payload: dict, user: CurrentUser = Depends(require_member)) -> dict:
+    token = str((payload or {}).get("token") or "").strip()
+    if not token:
+        raise HTTPException(status_code=422, detail="token is required")
+    conn = get_connection(unscoped=True)
+    try:
+        try:
+            res = workspaces.accept_invite(conn, token, user.id, user.email)
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        if res is None:
+            raise HTTPException(status_code=404, detail="Invite not found or already accepted")
+        audit.record(conn, "accept_invite", "workspace", res["workspace_id"],
+                     actor_id=user.id, actor_email=user.email,
+                     workspace_id=res["workspace_id"], summary={"role": res["role"]})
+        return res
+    finally:
+        conn.close()
+
+
 # ---- Real data: hidden words, export, delete ----
 
 @router.get("/workspace/privacy")

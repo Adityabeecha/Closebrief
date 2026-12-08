@@ -53,6 +53,65 @@ def create_derived_metric(conn: sqlite3.Connection, dataset_id: int, name: str, 
     return did
 
 
+def list_derived_metrics(conn, dataset_id: int) -> list[dict]:
+    rows = conn.execute(
+        """SELECT id, name, formula, unit, category, direction_good
+           FROM derived_metrics WHERE dataset_id = ? ORDER BY name""",
+        (dataset_id,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def update_derived_metric(conn, dataset_id: int, derived_id: int, *,
+                          formula: str | None = None, unit: str | None = None,
+                          category: str | None = None, direction_good: str | None = None) -> dict | None:
+    row = conn.execute(
+        "SELECT id, name, formula, unit, category, direction_good FROM derived_metrics WHERE id = ? AND dataset_id = ?",
+        (derived_id, dataset_id),
+    ).fetchone()
+    if row is None:
+        return None
+    new_formula = formula.strip() if formula is not None else row["formula"]
+    refs = validate(new_formula)
+    have = {r["name"] for r in conn.execute(
+        "SELECT name FROM metrics WHERE dataset_id = ?", (dataset_id,)).fetchall()}
+    missing = [r for r in refs if r not in have]
+    if missing:
+        raise FormulaError(f"Formula references unknown metric(s): {', '.join(missing)}")
+    new_unit = unit if unit is not None else row["unit"]
+    new_cat = category if category is not None else row["category"]
+    new_dir = direction_good if direction_good is not None else row["direction_good"]
+    conn.execute(
+        """UPDATE derived_metrics SET formula = ?, unit = ?, category = ?, direction_good = ?
+           WHERE id = ? AND dataset_id = ?""",
+        (new_formula, new_unit, new_cat, new_dir, derived_id, dataset_id),
+    )
+    conn.execute(
+        "UPDATE metrics SET unit = ?, category = ?, direction_good = ? WHERE dataset_id = ? AND name = ?",
+        (new_unit, new_cat, new_dir, dataset_id, row["name"]),
+    )
+    conn.execute(
+        "UPDATE kpi_configs SET unit = ?, category = ?, direction_good = ? WHERE dataset_id = ? AND source_metric = ?",
+        (new_unit, new_cat, new_dir, dataset_id, row["name"]),
+    )
+    conn.commit()
+    return {"id": derived_id, "name": row["name"], "formula": new_formula,
+            "unit": new_unit, "category": new_cat, "direction_good": new_dir}
+
+
+def delete_derived_metric(conn, dataset_id: int, derived_id: int) -> bool:
+    row = conn.execute(
+        "SELECT name FROM derived_metrics WHERE id = ? AND dataset_id = ?",
+        (derived_id, dataset_id),
+    ).fetchone()
+    if row is None:
+        return False
+    conn.execute("DELETE FROM derived_metrics WHERE id = ? AND dataset_id = ?", (derived_id, dataset_id))
+    conn.execute("DELETE FROM kpi_configs WHERE dataset_id = ? AND source_metric = ?", (dataset_id, row["name"]))
+    conn.commit()
+    return True
+
+
 def refresh(conn: sqlite3.Connection, dataset_id: int, *, actor_id=None, actor_email=None, report=None):
     """Recompute base facts, then (re)materialize derived metrics from them and
     recompute again so derived KPIs stay current after any base-data change
