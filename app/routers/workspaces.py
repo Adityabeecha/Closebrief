@@ -143,6 +143,17 @@ def list_workspaces(request: Request, user: CurrentUser = Depends(get_current_us
         conn.close()
 
 
+@router.get("/workspaces/portfolio")
+def workspace_portfolio(user: CurrentUser = Depends(require_member)) -> list[dict]:
+    """Multi-Client Close Command Center: status across all client workspaces
+    belonging to the signed-in user (Fractional CFO / CAS Partner view)."""
+    conn = get_connection(unscoped=True)
+    try:
+        return workspaces.portfolio_summary(conn, user.id)
+    finally:
+        conn.close()
+
+
 @router.get("/workspaces/{ws_id}/members")
 def list_ws_members(ws_id: int, user: CurrentUser = Depends(get_current_user)) -> list[dict]:
     conn = get_connection()

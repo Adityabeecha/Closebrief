@@ -289,6 +289,13 @@ def list_connectors_endpoint(_: CurrentUser = Depends(require_member)) -> list[d
         conn.close()
 
 
+@router.get("/connectors/erp/status")
+def erp_oauth_status(_: CurrentUser = Depends(require_ws_admin)) -> list[dict]:
+    """Read-only QuickBooks Online & Xero OAuth configuration status."""
+    from app.erp_oauth import provider_status
+    return provider_status()
+
+
 @router.post("/connectors", status_code=201)
 def create_connector_endpoint(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
     kind = (payload.get("kind") or "").strip()

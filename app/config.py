@@ -157,6 +157,12 @@ class Settings(BaseSettings):
     # /internal/scheduler/tick. Empty = scheduling disabled (endpoint returns 503).
     scheduler_token: str = ""
 
+    # --- Read-only ERP OAuth (Phase 7, optional — $0 developer sandboxes) ---
+    qbo_client_id: str = ""
+    qbo_client_secret: str = ""
+    xero_client_id: str = ""
+    xero_client_secret: str = ""
+
 
 settings = Settings()
 

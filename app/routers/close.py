@@ -423,7 +423,7 @@ def unlock(payload: CloseSelection, user: CurrentUser = Depends(require_write)):
 
 
 @router.get("/export.xlsx", response_class=Response, responses={200: {"content": {XLSX_TYPE: {"schema": {"type": "string", "format": "binary"}}}}})
-def export_close(period: str, granularity: str = "month", user: CurrentUser = Depends(require_read)):
+def export_close(period: str, granularity: str = "month", include_flux: bool = False, user: CurrentUser = Depends(require_read)):
     from app.routers.facts import build_facts
 
     conn = get_connection()
@@ -437,7 +437,7 @@ def export_close(period: str, granularity: str = "month", user: CurrentUser = De
         summary = next((s for s in _summaries(conn, ds, granularity) if s["period"] == period), None)
         name = conn.execute("SELECT name FROM datasets WHERE id=?", (ds,)).fetchone()["name"]
         content = build_close_workbook(conn, ds, name, period, granularity, covered, facts, summary,
-                                       _change_rows(conn, ds, covered)["changes"])
+                                       _change_rows(conn, ds, covered)["changes"], include_flux=include_flux)
         audit.record(conn, "export", "close", ds, actor_id=user.id, actor_email=user.email, summary={"period": period})
         return Response(content, media_type=XLSX_TYPE, headers={"Content-Disposition": content_disposition(name, period)})
     finally:

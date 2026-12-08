@@ -186,7 +186,48 @@ def _receipts(book, conn, ds):
     sheet.column_dimensions["C"].width = 45
 
 
-def build_close_workbook(conn, ds, name, period, granularity, covered, facts, summary, changes):
+def _flux_workpaper(book, facts, meta, summary):
+    """Auditor-ready Flux Analysis Workpaper sheet flagging material variances
+    against the dataset's configured materiality thresholds."""
+    pct_th = float(meta.get("reason_threshold_pct") or 10.0)
+    abs_th = float(meta.get("reason_threshold_abs") or 0.0)
+    locked_txt = f"Locked ({summary.get('locked_by') or 'System'})" if (summary or {}).get("locked") else "Open"
+    headers = [
+        "KPI", "Category", "Actual", "Plan", "Variance", "Variance %",
+        "Material?", "Review Status", "Figure Check", "Approved Commentary", "Close Lock",
+    ]
+    sheet = _sheet(book, "Flux workpaper", headers)
+    for f in facts:
+        if not f.get("has_data"):
+            continue
+        d = f.get("deltas") or {}
+        v_abs = d.get("budget_var_abs")
+        v_pct = d.get("budget_var_pct")
+        material = (
+            v_pct is not None
+            and abs(float(v_pct)) >= pct_th
+            and (v_abs is None or abs(float(v_abs)) >= abs_th)
+        )
+        status, check = _review(f)
+        narr = f.get("narrative") if f.get("review_status") == "approved" else ""
+        cells = _row(sheet, [
+            f["metric"], f.get("category") or "",
+            _number(f.get("value"), f.get("unit")),
+            _number((f.get("budget") if f.get("budget") is not None else None), f.get("unit")),
+            _number(v_abs, f.get("unit")),
+            _number(v_pct, relative=True),
+            "Yes" if material else "No",
+            status, check, narr or "", locked_txt,
+        ])
+        cells[2].number_format = _format(f.get("unit"), meta.get("currency"))
+        cells[3].number_format = _format(f.get("unit"), meta.get("currency"))
+        cells[4].number_format = _format(f.get("unit"), meta.get("currency"), variance=True)
+        cells[5].number_format = "0.0%"
+        cells[9].alignment = Alignment(wrap_text=True, vertical="top")
+    sheet.column_dimensions["J"].width = 55
+
+
+def build_close_workbook(conn, ds, name, period, granularity, covered, facts, summary, changes, *, include_flux: bool = False):
     meta = dataset_metadata(conn, ds)
     book = Workbook()
     book.remove(book.active)
@@ -227,6 +268,8 @@ def build_close_workbook(conn, ds, name, period, granularity, covered, facts, su
     confirmed = conn.execute("SELECT units_confirmed FROM datasets WHERE id = ?", (ds,)).fetchone()
     units_warning = units_unconfirmed(name, meta["amount_scale"], confirmed and confirmed["units_confirmed"])
     _kpis(book, facts, granularity, meta["currency"], units_warning=units_warning)
+    if include_flux:
+        _flux_workpaper(book, facts, meta, summary)
     _contributors(book, conn, facts, period, covered, meta["currency"])
     if changes:
         sheet = _sheet(book, "Changes", ["When", "KPI", "Month", "Field", "Old", "New", "Source", "Who"])

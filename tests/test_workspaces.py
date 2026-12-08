@@ -133,6 +133,7 @@ def test_only_frontend_used_workspace_endpoints_remain(client):
         ("/workspaces/invites", "GET"),
         ("/workspaces/invites", "POST"),
         ("/workspaces/invites/accept", "POST"),
+        ("/workspaces/portfolio", "GET"),
         ("/workspaces/{ws_id}/members", "GET"),
         ("/workspaces/{ws_id}/members/{member_id}", "DELETE"),
     }
