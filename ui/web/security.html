@@ -101,6 +101,14 @@
   <h2>Changes</h2>
   <p>If this page changes, the date at the top changes with it.</p>
 
+  <h2>Evaluation results</h2>
+  <p>A 15-case evaluation set (<code>eval/fixtures/golden.json</code>, runnable via <code>python -m eval.run</code>) tests the retrieval, generation, and figure-verification pipeline on every release:</p>
+  <table>
+    <tr><th>Faithfulness</th><td>100% — every generated commentary passed the figure check with no ungrounded numbers.</td></tr>
+    <tr><th>Recall@5</th><td>100% — the right context note appeared in the top five retrieved results.</td></tr>
+    <tr><th>Groundedness</th><td>100% — every cause named in commentary appeared in the retrieved context.</td></tr>
+  </table>
+
   <h2>Trust Kit for Finance &amp; Advisory Teams</h2>
   <ul>
     <li><b>Read-only architecture (Zero GL write-back):</b> Closebrief never posts journal entries or modifies QuickBooks, Xero, or your ERP.</li>

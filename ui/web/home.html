@@ -67,9 +67,9 @@
   .hero{position:relative;text-align:center;padding:52px 0 0;isolation:isolate}
   .hero:before{content:"";position:absolute;inset:-100px 0 0;z-index:-1;pointer-events:none;
     background:radial-gradient(760px 420px at 72% 8%,var(--glow-a),transparent 62%),radial-gradient(620px 380px at 14% 70%,var(--glow-b),transparent 62%)}
-  h1{font-size:clamp(44px,5vw,64px);line-height:1.02;letter-spacing:-.04em;font-weight:750;max-width:19ch;margin:0 auto;text-wrap:balance}
+  h1{font-size:clamp(36px,4.2vw,54px);line-height:1.04;letter-spacing:-.035em;font-weight:750;max-width:24ch;margin:0 auto;text-wrap:balance}
   h1 em{font-style:normal;color:var(--accent)}
-  .lede{font-size:clamp(18px,1.5vw,20px);color:var(--text-2);max-width:52em;margin:18px auto 0;text-wrap:balance}
+  .lede{font-size:clamp(17px,1.4vw,19px);color:var(--text-2);max-width:58ch;margin:16px auto 0;text-wrap:balance}
   .ctas{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:26px;flex-wrap:wrap}
   .trust-strip{display:flex;gap:10px 22px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--text-3)}
   .trust-strip span{display:inline-flex;align-items:center;gap:6px}
@@ -77,16 +77,16 @@
 
   /* ---- interactive working-paper preview ---- */
   .stage{margin:34px auto 0;max-width:1040px;text-align:left}
-  .wp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden}
+  .wp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
   .wp-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--surface-2)}
   .wp-kpi{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
   .wp-kpi b{font-size:18px;letter-spacing:-.015em}
   .wp-kpi .wp-fig{font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--text)}
   .wp-kpi .wp-var{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--exception);background:var(--exception-wash);padding:2px 9px;border-radius:var(--r-pill)}
-  .wp-tabs{display:flex;gap:6px;flex-wrap:wrap}
-  .wp-tab{border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:var(--r-pill);cursor:pointer;transition:background-color .14s,color .14s,border-color .14s}
-  .wp-tab:hover{background:var(--surface-3);color:var(--text)}
-  .wp-tab[aria-selected="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .wp-tabs{display:inline-flex;gap:2px;flex-wrap:wrap;background:var(--surface-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px}
+  .wp-tab{border:1px solid transparent;background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:650;padding:6px 12px;border-radius:var(--r-pill);cursor:pointer;transition:background-color .14s,color .14s,border-color .14s}
+  .wp-tab:hover{color:var(--text)}
+  .wp-tab[aria-selected="true"]{background:var(--surface);color:var(--text);border-color:var(--line-strong);box-shadow:0 1px 2px rgba(16,24,40,.06)}
   .wp-body{padding:24px 26px}
   .wp-pane[hidden]{display:none}
   .wp-prose{font-size:18px;line-height:1.72;color:var(--text);max-width:65ch}
@@ -164,15 +164,16 @@
 
   /* ---- pricing ---- */
   .price-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
-  .cadence{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface);padding:3px}
-  .cadence button{border:0;background:none;color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:var(--r-pill);cursor:pointer}
-  .cadence button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
-  .price-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;align-items:stretch}
-  .tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;position:relative}
-  .tier.featured{border:2px solid var(--accent)}
-  .tier-badge{position:absolute;top:-12px;left:20px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:var(--r-pill)}
+  .cadence{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface-3);padding:3px}
+  .cadence button{border:1px solid transparent;background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:var(--r-pill);cursor:pointer}
+  .cadence button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px;align-items:stretch}
+  .tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+  .tier.featured{border:1.5px solid var(--accent);background:var(--surface)}
+  .tier-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .tier-badge{background:var(--verified-wash);color:var(--verified);font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:var(--r-pill)}
   .tier h3{font-size:18px;font-weight:750;letter-spacing:-.02em}
-  .tier-scope{font-size:13px;color:var(--text-3);min-height:38px}
+  .tier-scope{font-size:13px;color:var(--text-3);min-height:22px}
   .tier-price{display:flex;align-items:baseline;gap:6px}
   .tier-price b{font-family:var(--font-mono);font-size:32px;font-weight:700;letter-spacing:-.03em}
   .tier-price span{font-size:14px;color:var(--text-3)}
@@ -181,25 +182,26 @@
   .tier li{display:flex;align-items:flex-start;gap:8px}
   .tier li svg{width:15px;height:15px;color:var(--verified);margin-top:3px;flex:none}
   .tier .btn{width:100%;margin-top:10px}
-  .price-note{margin-top:18px;font-size:15px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 18px}
+  .free-strip{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .free-strip-info{flex:1;min-width:260px}
+  .free-strip-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .free-strip-head h3{font-size:18px;font-weight:750;letter-spacing:-.02em}
+  .free-strip-head b{font-family:var(--font-mono);font-size:18px;color:var(--accent)}
+  .free-strip-pts{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--text-2);list-style:none}
+  .free-strip-pts li{display:inline-flex;align-items:center;gap:6px}
+  .free-strip-pts svg{width:15px;height:15px;color:var(--verified);flex:none}
+  .price-note{margin-top:16px;font-size:15px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 18px}
 
-  /* ---- dark-surface security band ---- */
-  .sec-band{margin-top:96px;background:#141311;color:#f3efe8;padding:64px 0;border-top:1px solid #2e2b27;border-bottom:1px solid #2e2b27}
-  .sec-band h2{color:#f3efe8;max-width:22ch}
-  .sec-band .lead{color:#d6d3d1}
+  /* ---- security band (calm native surface in both light & dark modes) ---- */
+  .sec-band{margin-top:96px;background:var(--surface-2);color:var(--text);padding:64px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-band h2{color:var(--text);max-width:22ch}
+  .sec-band .lead{color:var(--text-2)}
   .sec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
-  .sec-card{background:#1c1a17;border:1px solid #2e2b27;border-radius:var(--r-md);padding:18px}
-  .sec-card b{display:block;font-size:16px;color:#f3efe8;margin-bottom:6px}
-  .sec-card p{font-size:14px;color:#a8a29e;line-height:1.55}
-  .sec-link{display:inline-flex;align-items:center;gap:6px;margin-top:22px;color:#34d399;font-weight:700;font-size:15px;text-decoration:none}
+  .sec-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px}
+  .sec-card b{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
+  .sec-card p{font-size:14px;color:var(--text-2);line-height:1.55}
+  .sec-link{display:inline-flex;align-items:center;gap:6px;margin-top:22px;color:var(--accent);font-weight:700;font-size:15px;text-decoration:none}
   .sec-link:hover{text-decoration:underline}
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]) .sec-band{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
-    :root:not([data-theme="light"]) .sec-band h2,:root:not([data-theme="light"]) .sec-card b{color:var(--text)}
-    :root:not([data-theme="light"]) .sec-band .lead,:root:not([data-theme="light"]) .sec-card p{color:var(--text-2)}
-    :root:not([data-theme="light"]) .sec-card{background:var(--surface);border-color:var(--line)}
-    :root:not([data-theme="light"]) .sec-link{color:var(--accent)}
-  }
 
   /* ---- evaluation table ---- */
   .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:8px;overflow:hidden}
@@ -471,21 +473,7 @@
 
       <div class="price-grid">
         <article class="tier">
-          <h3>Free (Sandbox)</h3>
-          <p class="tier-scope">1 workspace · CSV, Excel &amp; Google Sheets</p>
-          <div class="tier-price"><b>$0</b><span>forever</span></div>
-          <div class="tier-bill">No credit card required</div>
-          <ul>
-            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>CSV, Excel &amp; Google Sheets upload</li>
-            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Deterministic KPI &amp; PVM math engine</li>
-            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Verified figure guard &amp; trace</li>
-            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Accountless /approve links</li>
-          </ul>
-          <a class="btn md ghost" href="/app">Start free</a>
-        </article>
-
-        <article class="tier">
-          <h3>Pro (In-House SMB)</h3>
+          <div class="tier-top"><h3>Pro (In-House SMB)</h3></div>
           <p class="tier-scope">1 workspace · Unlimited closes</p>
           <div class="tier-price"><b data-mo="$79" data-yr="$67">$67</b><span>/mo</span></div>
           <div class="tier-bill" data-mo="Billed monthly" data-yr="$804 billed annually"></div>
@@ -499,7 +487,7 @@
         </article>
 
         <article class="tier">
-          <h3>Team (Multi-Entity)</h3>
+          <div class="tier-top"><h3>Team (Multi-Entity)</h3></div>
           <p class="tier-scope">3 entities (+$49/extra) · 5 seats</p>
           <div class="tier-price"><b data-mo="$199" data-yr="$169">$169</b><span>/mo</span></div>
           <div class="tier-bill" data-mo="Billed monthly" data-yr="$2,028 billed annually"></div>
@@ -513,8 +501,7 @@
         </article>
 
         <article class="tier featured">
-          <span class="tier-badge">Best for CAS Firms</span>
-          <h3>Fractional CFO / CAS Partner</h3>
+          <div class="tier-top"><h3>Fractional CFO / CAS Partner</h3><span class="tier-badge">Best for CAS Firms</span></div>
           <p class="tier-scope">10 client workspaces (+$19/extra) · Unlimited viewers</p>
           <div class="tier-price"><b data-mo="$249" data-yr="$212">$212</b><span>/mo</span></div>
           <div class="tier-bill" data-mo="Billed monthly" data-yr="$2,544 billed annually"></div>
@@ -528,11 +515,24 @@
         </article>
       </div>
 
+      <div class="free-strip" aria-label="Free sandbox tier">
+        <div class="free-strip-info">
+          <div class="free-strip-head"><h3>Free (Sandbox)</h3><b>$0 forever</b><span style="font-size:13px;color:var(--text-3)">1 workspace · No credit card required</span></div>
+          <ul class="free-strip-pts">
+            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>CSV, Excel &amp; Google Sheets upload</li>
+            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Deterministic KPI &amp; PVM math engine</li>
+            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Verified figure guard &amp; trace</li>
+            <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Accountless /approve links</li>
+          </ul>
+        </div>
+        <a class="btn md ghost" href="/app">Start free</a>
+      </div>
+
       <p class="price-note">Start on Free with your own CSV today. When you're ready to connect QuickBooks/Xero or white-label client packs, we activate your workspace within 12 hours via invoice—no long-term lock-in.</p>
     </div>
   </section>
 
-  <!-- Security & Governance Contrast Band -->
+  <!-- Security & Governance Band -->
   <section class="sec-band" id="security" aria-labelledby="sec-title">
     <div class="wrap">
       <h2 id="sec-title">Security &amp; governance built for finance reviews.</h2>
@@ -543,27 +543,7 @@
         <div class="sec-card"><b>Postgres RLS &amp; Hash-Chained Audit</b><p>Workspaces are tenant-isolated in the database, and every edit, approval, and close lock is hash-chained.</p></div>
         <div class="sec-card"><b>Read-Only ERP Scopes</b><p>Zero write-back permissions are requested from Intuit QuickBooks or Xero. Your general ledger is never modified.</p></div>
       </div>
-      <a class="sec-link" href="/security"><span>Read our 1-page Security &amp; Data Architecture Brief</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
-  </section>
-
-  <!-- Evaluation Proof -->
-  <section class="s" id="evidence" aria-labelledby="evi-title">
-    <div class="wrap">
-      <h2 id="evi-title">Checked against a test set.</h2>
-      <p class="lead">A 15-case evaluation set runs through the real retrieval, generation, and figure-checking pipeline on every release.</p>
-      <div class="panel" style="margin-top:24px">
-        <table class="ctl">
-          <caption class="vh">Evaluation results</caption>
-          <thead><tr><th scope="col">Control</th><th scope="col">What it tests</th><th scope="col" class="r">Result</th></tr></thead>
-          <tbody>
-            <tr><td><b>Figure accuracy (Faithfulness)</b></td><td>Every generated commentary passed the figure check: no number outside computed facts or cited notes.</td><td class="r res">100%<span class="pill p-ok"><i></i>Pass</span></td></tr>
-            <tr><td><b>Context retrieval (Recall@5)</b></td><td>For every case that needs context, the right note appeared in the top five retrieved results.</td><td class="r res">100%<span class="pill p-ok"><i></i>Pass</span></td></tr>
-            <tr><td><b>Cited causes (Groundedness)</b></td><td>Every cause named in the commentary appeared in the context it retrieved.</td><td class="r res">100%<span class="pill p-ok"><i></i>Pass</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">From the project's golden set (<code>eval/fixtures/golden.json</code>). Re-run with <code>python -m eval.run</code>.</p>
+      <a class="sec-link" href="/security"><span>Read our 1-page Security &amp; Evaluation Brief</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </section>
 
@@ -596,15 +576,15 @@
       </div>
       <div class="foot-col">
         <b>Security &amp; Trust</b>
-        <a href="/security">Security architecture</a>
+        <a href="/security">Security &amp; evaluation</a>
         <a href="/privacy">Privacy policy</a>
         <a href="/terms">Terms of service</a>
       </div>
       <div class="foot-col">
-        <b>Company</b>
+        <b>Contact</b>
         <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a>
-        <a href="https://github.com/Adityabeecha/Closebrief" target="_blank" rel="noopener">Source code on GitHub</a>
-        <a href="https://github.com/Adityabeecha/Closebrief/issues" target="_blank" rel="noopener">Support &amp; feedback</a>
+        <a href="#pricing">Activate paid workspace</a>
+        <a href="/app">Sign in</a>
       </div>
     </div>
     <div class="foot-bottom">
