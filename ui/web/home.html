@@ -148,6 +148,11 @@
   .wp-kv b{font-family:var(--font-mono);font-size:12.5px}
   .wp-kv b.bad{color:var(--exception)}
   .wp-kv b.ok{color:var(--verified)}
+  .tour-bar{margin-top:16px;padding:16px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+  .tour-bar summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text-2)}
+  .tour-bar summary::-webkit-details-marker{display:none}
+  .tour-bar summary span:last-child{color:var(--ice)}
+  .tour-bar video{display:block;width:100%;margin-top:14px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:#000}
 
   /* ---- 01 dotted-texture Rejected vs Verified comparison ---- */
   .dot-panel{padding:28px;border-radius:var(--r-lg);border:1px solid var(--line);background-color:var(--surface-2);background-image:radial-gradient(var(--dot-grid) 1.2px,transparent 1.2px);background-size:14px 14px}
@@ -429,6 +434,16 @@
           </aside>
         </div>
       </div>
+
+      <details class="tour-bar">
+        <summary>
+          <span>▶ Watch the 34-second live product walkthrough</span>
+          <span>Toggle video ↓</span>
+        </summary>
+        <video controls playsinline preload="metadata" poster="/media/closebrief-tour.jpg" src="/media/closebrief-tour.mp4">
+          <source src="/media/closebrief-tour.mp4" type="video/mp4">
+        </video>
+      </details>
     </div>
   </section>
 
