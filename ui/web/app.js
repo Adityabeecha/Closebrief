@@ -1152,17 +1152,17 @@ async function boot(){
   let cfg;
   try{
     const r=await fetch("/auth/config");
-    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    if(r&&r.ok===false)throw new Error(`HTTP ${r.status}`);
     cfg=await r.json();
   }catch{
     // Cold-start retry once after 2s before showing a clean Retry message.
     try{
       await new Promise(res=>setTimeout(res,2000));
       const r2=await fetch("/auth/config");
-      if(!r2.ok)throw new Error(`HTTP ${r2.status}`);
+      if(r2&&r2.ok===false)throw new Error(`HTTP ${r2.status}`);
       cfg=await r2.json();
     }catch{
-      showLogin();
+      if(typeof showLogin==="function")showLogin();
       const err=$("lg-err");
       if(err){
         err.innerHTML='Could not reach the server (it may still be waking up). <button class="linkbtn" onclick="location.reload()">Retry</button>';
