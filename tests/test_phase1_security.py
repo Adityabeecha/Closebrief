@@ -3,6 +3,7 @@
 import time
 from pathlib import Path
 from unittest.mock import MagicMock
+from uuid import uuid4
 
 import jwt
 import pytest
@@ -78,7 +79,7 @@ def test_aud003_budget_label_rejects_html_xss(auth_client):
     from app.datasets import create_dataset
     from app.db import get_connection
 
-    hdr = _bearer("u1", "u1@co.com")
+    hdr = _bearer(str(uuid4()), "u1@co.com")
     # Trigger personal workspace creation
     assert auth_client.get("/me", headers=hdr).status_code == 200
     ws_id = auth_client.get("/workspaces", headers=hdr).json()["active_id"]
@@ -107,17 +108,18 @@ def test_aud004_aud025_ws_role_enforced_across_workspaces(auth_client):
     from app import workspaces
     from app.db import get_connection
 
-    owner_hdr = _bearer("owner-1", "owner@co.com")
-    member_hdr = _bearer("member-2", "member@co.com")
+    owner_id, member_id = str(uuid4()), str(uuid4())
+    owner_hdr = _bearer(owner_id, "owner@co.com")
+    member_hdr = _bearer(member_id, "member@co.com")
     # Bootstrap both users (owner is admin, member defaults to global analyst)
     assert auth_client.get("/me", headers=owner_hdr).status_code == 200
     assert auth_client.get("/me", headers=member_hdr).status_code == 200
 
-    # Create Workspace B owned by owner-1, invite member-2 as read-only executive
+    # Create Workspace B owned by owner_id, invite member_id as read-only executive
     conn = get_connection()
     try:
-        ws_b = workspaces.create_workspace(conn, "Shared Corp", "owner-1", "owner@co.com")
-        workspaces.add_member(conn, ws_b, "member-2", "member@co.com", "executive")
+        ws_b = workspaces.create_workspace(conn, "Shared Corp", owner_id, "owner@co.com")
+        workspaces.add_member(conn, ws_b, member_id, "member@co.com", "executive")
     finally:
         conn.close()
 
@@ -197,8 +199,8 @@ def test_aud013_grounding_cannot_read_other_workspace_context(auth_client):
     from app.datasets import create_dataset
     from app.db import get_connection
 
-    hdr_a = _bearer("u-a", "a@co.com")
-    hdr_b = _bearer("u-b", "b@co.com")
+    hdr_a = _bearer(str(uuid4()), "a@co.com")
+    hdr_b = _bearer(str(uuid4()), "b@co.com")
     assert auth_client.get("/me", headers=hdr_a).status_code == 200
     assert auth_client.get("/me", headers=hdr_b).status_code == 200
     ws_a = auth_client.get("/workspaces", headers=hdr_a).json()["active_id"]

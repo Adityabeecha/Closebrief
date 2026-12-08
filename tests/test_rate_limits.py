@@ -61,9 +61,9 @@ def test_bearer_tokens_on_api_routes_are_normalized_and_hashed(client, monkeypat
     from app.config import settings
 
     monkeypatch.setattr(settings, "trust_proxy_headers", True, raising=False)
-    assert client.get("/facts?period=2025-01", headers={"Authorization": "Bearer visitor-a"}).status_code == 200
+    assert client.get("/me", headers={"Authorization": "Bearer visitor-a"}).status_code == 200
     # Varying scheme case or extra whitespace hits the exact same normalized token bucket.
-    assert client.get("/facts?period=2025-01", headers={"Authorization": "bearer   visitor-a  "}).status_code == 429
+    assert client.get("/me", headers={"Authorization": "bearer   visitor-a  "}).status_code == 429
     assert "token:" + hashlib.sha256(b"visitor-a").hexdigest() in main._RATE_BUCKETS
     assert not any("visitor-a" in key for key in main._RATE_BUCKETS)
 
