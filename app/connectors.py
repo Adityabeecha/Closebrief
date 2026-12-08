@@ -118,9 +118,15 @@ def list_connectors(conn, workspace_id: int | None) -> list[dict]:
 
 def create_connector(conn, kind: str, name: str, config: dict, dataset_name: str,
                      workspace_id: int | None) -> int:
+    from app.notifications.channels import NotificationError, validate_url_syntax
+
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {KINDS}")
-    build_url(kind, config)   # validate config now, fail fast on a bad connector
+    url = build_url(kind, config)   # validate config now, fail fast on a bad connector
+    try:
+        validate_url_syntax(url)
+    except NotificationError as exc:
+        raise ValueError(str(exc)) from None
     cur = conn.execute(
         """INSERT INTO connectors (workspace_id, kind, name, config, dataset_name)
            VALUES (?, ?, ?, ?, ?)""",
@@ -206,7 +212,9 @@ def sync_connector(conn, connector_id: int, workspace_id: int | None, *, fetch=f
         try:
             canonical = normalize(df, MappingSpec(**mapping))
         except (MappingError, ValueError) as exc:
-            raise SyncError(f"{exc} Columns found: {', '.join(map(str, df.columns))[:300]}.") from None
+            # Never echo raw fetched columns/body content into HTTP responses,
+            # connectors.last_error, or audit_log (prevents SSRF data exfiltration).
+            raise SyncError(f"Could not map source columns: {exc}") from None
         # Operate in the connector's workspace so the dataset is tenant-scoped.
         set_workspace_scope(row["workspace_id"])
         ds = conn.execute(

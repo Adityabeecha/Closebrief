@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import http.client
 import ipaddress
 import json
 import smtplib
 import socket
+import ssl
 import urllib.error
 import urllib.request
 from email.mime.multipart import MIMEMultipart
@@ -30,43 +32,132 @@ class NotificationError(RuntimeError):
     pass
 
 
-def validate_public_url(url: str) -> str:
-    """Reject anything that isn't a plain http(s) URL resolving to a public IP —
-    blocks SSRF to loopback, private ranges, and the cloud metadata endpoint
-    (169.254.169.254). Operator-configured webhook/Slack URLs pass through here.
-    """
+_ALLOWED_PUBLIC_PORTS = {80, 443}
+
+
+def _check_ip_global(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, hostname: str) -> None:
+    """Reject any non-global address (including RFC 6598 CGNAT 100.64.0.0/10,
+    loopback, RFC 1918 private, link-local metadata, and IPv4-mapped IPv6)."""
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    if (not ip.is_global or ip.is_private or ip.is_loopback or ip.is_link_local
+            or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+        raise NotificationError(
+            f"Webhook host {hostname!r} resolves to a non-public address — blocked"
+        )
+
+
+def validate_url_syntax(url: str) -> tuple[str, str, int]:
+    """Syntactic URL & literal-IP guard (no DNS). Restricts to http(s) on ports 80/443."""
     try:
         parsed = urlparse(url)
         port = parsed.port
     except ValueError:
-        # URLs may contain webhook tokens; never echo them in validation errors.
         raise NotificationError("Invalid webhook URL or port") from None
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise NotificationError("Webhook URL must be an http(s) URL")
     if parsed.username is not None or parsed.password is not None:
         raise NotificationError("Webhook URL must not contain embedded credentials")
+    effective_port = port if port is not None else (443 if parsed.scheme == "https" else 80)
+    if effective_port not in _ALLOWED_PUBLIC_PORTS:
+        raise NotificationError("Webhook URL must use standard HTTP(S) port 80 or 443")
     try:
-        infos = socket.getaddrinfo(
-            parsed.hostname, port if port is not None else (443 if parsed.scheme == "https" else 80),
-            proto=socket.IPPROTO_TCP,
-        )
+        literal_ip = ipaddress.ip_address(parsed.hostname)
+    except ValueError:
+        literal_ip = None
+    if literal_ip is not None:
+        _check_ip_global(literal_ip, parsed.hostname)
+    return parsed.scheme, parsed.hostname, effective_port
+
+
+def _resolve_public_target(url: str) -> tuple[str, str, int, str]:
+    """Validate URL + resolve DNS once, returning (scheme, hostname, port, pinned_ip)."""
+    scheme, hostname, port = validate_url_syntax(url)
+    try:
+        infos = socket.getaddrinfo(hostname, port, proto=socket.IPPROTO_TCP)
     except OSError as exc:
-        raise NotificationError(f"Could not resolve host {parsed.hostname!r}") from exc
+        raise NotificationError(f"Could not resolve host {hostname!r}") from exc
     if not infos:
         raise NotificationError("Webhook host did not resolve to a public address")
+    pinned_ip = ""
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
-            raise NotificationError(
-                f"Webhook host {parsed.hostname!r} resolves to a non-public address — blocked"
-            )
+        ip_str = info[4][0]
+        ip = ipaddress.ip_address(ip_str)
+        _check_ip_global(ip, hostname)
+        if not pinned_ip:
+            pinned_ip = ip_str
+    return scheme, hostname, port, pinned_ip
+
+
+def validate_public_url(url: str) -> str:
+    """Reject anything that isn't a plain http(s) URL on port 80/443 resolving to a
+    globally routable public IP — blocks SSRF to loopback, private ranges, CGNAT
+    (100.64.0.0/10), and cloud metadata endpoints (169.254.169.254)."""
+    _resolve_public_target(url)
     return url
 
 
+def _make_pinned_http_conn_cls(pinned_ip: str, expected_host: str):
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self):
+            self.sock = socket.create_connection(
+                (pinned_ip, self.port), self.timeout, self.source_address
+            )
+            if self._tunnel_host:
+                self._tunnel()
+
+    return _PinnedHTTPConnection
+
+
+def _make_pinned_https_conn_cls(pinned_ip: str, expected_host: str):
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self):
+            raw_sock = socket.create_connection(
+                (pinned_ip, self.port), self.timeout, self.source_address
+            )
+            if self._tunnel_host:
+                self.sock = raw_sock
+                self._tunnel()
+            ctx = self._context if getattr(self, "_context", None) else ssl.create_default_context()
+            self.sock = ctx.wrap_socket(raw_sock, server_hostname=expected_host)
+
+    return _PinnedHTTPSConnection
+
+
+class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def __init__(self, pinned_ips: dict[str, str]):
+        super().__init__()
+        self._pinned_ips = pinned_ips
+
+    def http_open(self, req):
+        hostname = urlparse(req.full_url).hostname or ""
+        pinned_ip = self._pinned_ips.get(req.full_url)
+        if not pinned_ip:
+            _, hostname, _, pinned_ip = _resolve_public_target(req.full_url)
+        return self.do_open(_make_pinned_http_conn_cls(pinned_ip, hostname), req)
+
+
+class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def __init__(self, pinned_ips: dict[str, str]):
+        super().__init__(context=ssl.create_default_context())
+        self._pinned_ips = pinned_ips
+
+    def https_open(self, req):
+        hostname = urlparse(req.full_url).hostname or ""
+        pinned_ip = self._pinned_ips.get(req.full_url)
+        if not pinned_ip:
+            _, hostname, _, pinned_ip = _resolve_public_target(req.full_url)
+        return self.do_open(_make_pinned_https_conn_cls(pinned_ip, hostname), req)
+
+
 class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, pinned_ips: dict[str, str] | None = None):
+        super().__init__()
+        self._pinned_ips = pinned_ips if pinned_ips is not None else {}
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_public_url(newurl)
+        _, _, _, pinned_ip = _resolve_public_target(newurl)
+        self._pinned_ips[newurl] = pinned_ip
         cross_origin = (urlparse(req.full_url).scheme, urlparse(req.full_url).netloc) != (
             urlparse(newurl).scheme, urlparse(newurl).netloc)
         if cross_origin and req.get_method() not in ("GET", "HEAD"):
@@ -81,8 +172,14 @@ class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 
 def public_urlopen(req, timeout=10):
-    validate_public_url(req.full_url)
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _PublicRedirectHandler())
+    _, _, _, pinned_ip = _resolve_public_target(req.full_url)
+    pinned_ips = {req.full_url: pinned_ip}
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        _PinnedHTTPHandler(pinned_ips),
+        _PinnedHTTPSHandler(pinned_ips),
+        _PublicRedirectHandler(pinned_ips),
+    )
     return opener.open(req, timeout=timeout)
 
 

@@ -2,20 +2,25 @@ import os
 
 import pytest
 
-# Sentry initialises at import time in app.main from settings.sentry_dsn, so a
-# per-test fixture is too late to stop it. Blank the env var here — conftest is
-# imported before any test module imports app.main — so a populated .env never
-# makes the suite fire real Sentry network calls (slow + flaky). Env wins over .env.
+# Sentry, Postgres, and Redis initialise at import/startup time from settings,
+# so a per-test fixture alone is too late to stop a populated .env from leaking
+# live credentials into local test runs. Env vars win over .env.
 os.environ["SENTRY_DSN"] = ""
+os.environ["DATABASE_URL"] = ""
+os.environ["DATABASE_URL_DIRECT"] = ""
+os.environ["REDIS_URL"] = ""
 
 
 @pytest.fixture(autouse=True)
 def _auth_off_by_default(monkeypatch):
-    """Tests are hermetic w.r.t. auth: default it OFF so a populated .env
-    (SUPABASE_URL set for live dev) doesn't make TestClient calls 401.
-    Auth-specific tests re-enable it per case via their own fixture."""
+    """Tests are hermetic w.r.t. auth and external services: default them OFF
+    so a populated .env never makes TestClient calls 401 or hit live DB/Redis.
+    Auth-specific or Postgres tests re-enable them per case via their own fixture."""
     from app.config import settings
 
+    monkeypatch.setattr(settings, "database_url", "", raising=False)
+    monkeypatch.setattr(settings, "database_url_direct", "", raising=False)
+    monkeypatch.setattr(settings, "redis_url", "", raising=False)
     monkeypatch.setattr(settings, "supabase_url", "", raising=False)
     monkeypatch.setattr(settings, "supabase_jwt_secret", "", raising=False)
     # Same hermeticity for demo mode: a DEMO_MODE=true in .env would grant

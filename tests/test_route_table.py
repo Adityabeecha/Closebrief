@@ -11,7 +11,7 @@ from app.main import app
 FIXTURES = Path(__file__).parent / "fixtures"
 _DEPENDENCY_NAMES = {
     id(getattr(api, name)): name
-    for name in ("require_read", "require_write", "require_member", "require_admin", "get_current_user")
+    for name in ("require_read", "require_write", "require_member", "require_ws_admin", "require_admin", "get_current_user")
 }
 
 

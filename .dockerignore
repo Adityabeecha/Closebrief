@@ -9,6 +9,7 @@ __pycache__/
 graphify-out/
 data/*
 !data/sample_fpa.csv
+!data/sample_marketing.csv
 .env
 .env.*
 !.env.example

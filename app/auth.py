@@ -267,8 +267,26 @@ def get_current_user(request: Request) -> CurrentUser:
     return user
 
 
+def effective_workspace_role(request: Request, user: CurrentUser) -> str:
+    """Resolve the caller's effective role for workspace-scoped routes.
+
+    - viewer (demo/guest) stays 'viewer'; auth-off local dev stays 'admin'
+    - globally read-only 'executive' stays 'executive'
+    - otherwise enforce middleware-resolved request.state.ws_role so per-workspace
+      roles ('admin' | 'analyst' | 'executive') actually govern workspace access.
+    """
+    if user.role == "viewer" or not auth_active():
+        return user.role
+    if user.role == "executive":
+        return "executive"
+    ws_role = getattr(request.state, "ws_role", None)
+    if ws_role in ("admin", "analyst", "executive"):
+        return ws_role
+    return user.role
+
+
 def require_role(*roles: str):
-    """Dependency factory — 403 if the current user's role isn't allowed."""
+    """Dependency factory — 403 if the current user's global role isn't allowed."""
 
     def _dep(request: Request) -> CurrentUser:
         user = get_current_user(request)
@@ -276,6 +294,22 @@ def require_role(*roles: str):
             raise HTTPException(
                 status_code=403,
                 detail=f"Requires role {' or '.join(roles)}; you are '{user.role}'",
+            )
+        return user
+
+    return _dep
+
+
+def require_ws_role(*roles: str):
+    """Dependency factory — 403 if the caller's effective workspace role isn't allowed."""
+
+    def _dep(request: Request) -> CurrentUser:
+        user = get_current_user(request)
+        role = effective_workspace_role(request, user)
+        if role not in roles:
+            raise HTTPException(
+                status_code=403,
+                detail=f"Requires workspace role {' or '.join(roles)}; you are '{role}'",
             )
         return user
 

@@ -91,9 +91,18 @@ def rename_dataset(dataset_id: int, payload: dict, user: CurrentUser = Depends(r
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     if "amount_scale" in payload and payload["amount_scale"] not in (1, 1000, 1_000_000):
         raise HTTPException(status_code=422, detail="amount_scale must be 1, 1000 or 1000000")
+    import re
+    _safe_label_re = re.compile(r"^[\w\s\-/.()&+%]+$")
     for key in ("budget_label", "forecast_label"):
-        if key in payload and payload[key] is not None and (not isinstance(payload[key], str) or len(payload[key].strip()) > 40):
-            raise HTTPException(status_code=422, detail=f"{key} must be text of up to 40 characters")
+        if key in payload and payload[key] is not None:
+            if not isinstance(payload[key], str) or len(payload[key].strip()) > 40:
+                raise HTTPException(status_code=422, detail=f"{key} must be text of up to 40 characters")
+            cleaned_label = payload[key].strip()
+            if cleaned_label and not _safe_label_re.match(cleaned_label):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"{key} contains disallowed characters; use letters, numbers, spaces, or - / . ( ) & + %",
+                )
     if domain is not None and not registry.has(domain):
         raise HTTPException(status_code=422, detail=f"Unknown domain: {domain}")
     conn = get_connection()

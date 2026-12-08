@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     environment: str = APP_ENV
     trust_proxy_headers: bool = False
+    trust_cloudflare_header: bool = False
     sandbox_retention_days: int = 365  # workspaces unused for a year are deleted; 0 disables
 
     @field_validator("*", mode="before")
@@ -82,6 +83,24 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""       # public anon key (handed to the frontend)
     supabase_jwt_secret: str = ""     # HS256 shared secret (Settings -> API -> JWT)
     auth_enabled: bool = True         # False -> bypass auth even if supabase_url set
+
+    @field_validator("supabase_url", mode="after")
+    @classmethod
+    def _validate_supabase_url(cls, v: str) -> str:
+        if not v:
+            return ""
+        from urllib.parse import urlparse
+        parsed = urlparse(v)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(
+                "SUPABASE_URL must be a valid http(s) origin (e.g. https://<project>.supabase.co)"
+            )
+        if parsed.path.strip("/") or parsed.query or parsed.fragment:
+            raise ValueError(
+                "SUPABASE_URL must be the base project origin without a path "
+                "(remove trailing paths such as /rest/v1/ or /auth/v1/)"
+            )
+        return f"{parsed.scheme}://{parsed.netloc}"
 
     # --- Google Sign-In (v5.6, optional) ---
     # OAuth client id. Empty = Google sign-in disabled entirely (the frontend

@@ -2375,7 +2375,7 @@
   "/audit": {
     "get": {
       "summary": "Audit List",
-      "description": "The active workspace's audit trail (recent first). Admin-relevant but\nreadable by any member for transparency.",
+      "description": "The active workspace's audit trail (recent first). Admin-relevant but\nreadable by any signed-in workspace member for transparency.",
       "operationId": "audit_list_audit_get",
       "responses": {
         "200": {

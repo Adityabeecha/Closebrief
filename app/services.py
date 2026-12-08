@@ -10,6 +10,13 @@ from app import billing
 from app.config import settings
 from app.datasets import current_workspace
 from app.db import get_connection
+from app.db import get_connection as _db_get_connection
+
+
+def _conn(*, reuse_active: bool = False):
+    if reuse_active and get_connection is _db_get_connection:
+        return get_connection(reuse_active=True)
+    return get_connection()
 
 # Bounded pool for best-effort background work (notification fan-out, review
 # nudges) so a burst of events can't spawn unbounded daemon threads.
@@ -83,16 +90,12 @@ def enforce_budget(user=None) -> None:
     """Pre-flight spend limits before any LLM call: the visitor's and the overall
     daily caps, then the active workspace's monthly budget (no-op outside a
     workspace scope: local-dev/tests/demo)."""
-    conn = get_connection()
+    conn = _conn(reuse_active=True)
     try:
         enforce_daily_caps(conn, user)
-    finally:
-        conn.close()
-    ws = current_workspace()
-    if ws is None:
-        return
-    conn = get_connection()
-    try:
+        ws = current_workspace()
+        if ws is None:
+            return
         if billing.is_over_budget(conn, ws):
             u = billing.usage(conn, ws)
             raise HTTPException(

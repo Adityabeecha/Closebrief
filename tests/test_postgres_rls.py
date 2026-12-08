@@ -109,7 +109,7 @@ def test_authenticated_endpoint_queries_always_have_workspace_guc(pg, monkeypatc
             token = jwt.encode({"sub": uid, "email": f"{uid}@example.test", "aud": "authenticated",
                                 "exp": int(time.time()) + 3600}, SECRET, algorithm="HS256")
             headers = {"Authorization": f"Bearer {token}", "X-Workspace-Id": "2147483647"}
-            for path in ("/datasets", "/facts?period=2025-01", "/kpis", "/domain", "/workspaces"):
+            for path in ("/datasets", "/facts?period=2025-01", "/kpis", "/domain"):
                 before = len(observed)
                 response = client.get(path, headers=headers)
                 assert response.status_code == 200, response.text

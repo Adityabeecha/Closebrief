@@ -271,4 +271,9 @@ def sign_in_with_google(credential: str) -> dict[str, str]:
     """Full flow: verify -> map to a local user -> issue our session token."""
     claims = verify_google_token(credential)
     user = find_or_create_user(claims["email"], str(claims.get("sub") or ""))
-    return {"token": issue_session_token(user), "role": user.role, "email": user.email}
+    return {
+        "token": issue_session_token(user),
+        "role": user.role,
+        "email": user.email,
+        "user_id": user.id,
+    }

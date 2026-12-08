@@ -38,9 +38,9 @@ initTheme();
 const BRAND={green:"#047857",greenDark:"#34d399",red:"#c8281c"};
 function toggleExport(e){e.stopPropagation();$("export-menu").classList.toggle("open");}
 function reportDelta(label,v,downGood,text){
-  const p=text!==undefined?text:pct(v);if(p===null||v==null)return`<span class="rd flat">${label} –</span>`;
+  const p=text!==undefined?text:pct(v);if(p===null||v==null)return`<span class="rd flat">${esc(label)} –</span>`;
   const good=downGood?v<0:v>0,col=v===0?"#596579":good?"#067647":BRAND.red,bg=v===0?"#f1f4f8":good?"#e8f8ef":"#fdeeed";
-  return`<span class="rd" style="color:${col};background:${bg}">${label} ${p}</span>`;
+  return`<span class="rd" style="color:${col};background:${bg}">${esc(label)} ${esc(p)}</span>`;
 }
 function buildReportHTML(facts){
   const withData=facts.filter(f=>f.has_data);
@@ -952,7 +952,7 @@ function paintOverview(){
   $("ov-glance-title").textContent=`${granularity==="month"&&typeof datasetCadence!=="undefined"&&datasetCadence!=="month"&&/^\d{4}-\d{2}$/.test(currentPeriod||"")?cadenceName(currentPeriod):fmtPeriod(currentPeriod,"long")} at a glance`;
   $("ov-glance").innerHTML=movers.length?`<div class="glance">${movers.map(({f,v,plan})=>{
     const good=v===0?null:(f.direction_good==="down"?v<0:v>0);
-    return `<button data-act="metric" data-arg="${esc(f.metric)}"><span>${esc(f.metric)}</span><b>${fmt(f.value,f.unit)} <span class="${good===null?"":good?"c-ok":"c-exc"}">${deltaText(f,plan?"budget":"mom")||pct(v)}</span><span class="visually-hidden"> ${plan?(globalThis.vsPlan?vsPlan():"vs plan"):"vs prior period"}</span></b></button>`;}).join("")}</div>`
+    return `<button data-act="metric" data-arg="${esc(f.metric)}"><span>${esc(f.metric)}</span><b>${fmt(f.value,f.unit)} <span class="${good===null?"":good?"c-ok":"c-exc"}">${deltaText(f,plan?"budget":"mom")||pct(v)}</span><span class="visually-hidden"> ${esc(plan?(globalThis.vsPlan?vsPlan():"vs plan"):"vs prior period")}</span></b></button>`;}).join("")}</div>`
     :`<p class="mh-sub">No movements to show for this close.</p>`;
   if(allMovers>4)$("ov-glance").innerHTML+=`<button class="linkbtn glance-more" onclick="glanceAll=!glanceAll;paintOverview()">${glanceAll?"Show the top 4":`Show all ${allMovers}`}</button>`;
   if(movers.length&&movers.every(x=>!x.plan)){
@@ -2449,9 +2449,9 @@ async function loadCosts(){
 }
 
 function deltaChip(label,v,downGood,text){
-  const p=text!==undefined?text:pct(v);if(p===null||v==null)return`<span class="delta flat">${label} –</span>`;
+  const p=text!==undefined?text:pct(v);if(p===null||v==null)return`<span class="delta flat">${esc(label)} –</span>`;
   const good=downGood?v<0:v>0,cls=v===0?"flat":good?"good":"bad";
-  return`<span class="delta ${cls}">${label} ${p}</span>`;
+  return`<span class="delta ${cls}">${esc(label)} ${esc(p)}</span>`;
 }
 function narrativeBlock(f,q,i){
   if(generatingSet.has(f.metric))
@@ -2627,7 +2627,7 @@ function queueRow(f,i,q){
   return `<div class="qi ${g}${sel?" on":""}" data-i="${i}"${tip?` title="${esc(tip)}"`:""} onclick="openDetail(${i})" onkeydown="cardKey(event,${i})" tabindex="0" role="link"${sel?' aria-current="true"':""} aria-label="${esc(f.metric)}, ${esc(f.unavailable?"no value":fmt(f.value,f.unit))}, ${esc(state)}">
     <i class="dot" aria-hidden="true"></i><span class="qn">${hl(f.metric,q)}</span>
     <span class="qv nbi-num ${tone}">${v==null?"–":deltaText(f,plan!=null?"budget":"mom")||pct(v)}</span>
-    <span class="qsub"><span class="nbi-num">${f.unavailable?"—":fmt(f.value,f.unit)}</span> · ${vLabel} · ${esc(state)}</span></div>`;
+    <span class="qsub"><span class="nbi-num">${f.unavailable?"—":fmt(f.value,f.unit)}</span> · ${esc(vLabel)} · ${esc(state)}</span></div>`;
 }
 function markQueueSelection(){
   document.querySelectorAll("#cards .qi[data-i]").forEach(el=>{
@@ -2844,7 +2844,7 @@ function openDetail(i,{fromRoute=false}={}){
     [capFirst((globalThis.vsPlan?vsPlan():"vs plan")),deltaText(f,"budget")||"—"],
     ...(f.forecast!=null?[["Forecast",fmt(f.forecast,f.unit)],["Vs forecast",deltaText(f,"forecast")||"—"]]:[]),
     [capFirst(priorPeriodLabel()),deltaText(f,"mom")||"—"],["Vs last year",deltaText(f,"yoy")||"—"],...ytdFigs(f)]
-    .map(([k,val])=>`<div><dt>${k}</dt><dd class="nbi-num">${esc(val)}</dd></div>`).join("");
+    .map(([k,val])=>`<div><dt>${esc(k)}</dt><dd class="nbi-num">${esc(val)}</dd></div>`).join("");
   $("d-regen").textContent=f.narrative?"Regenerate":"Draft commentary";
   // Restore canvases (an earlier "no data" state may have replaced them with text).
   $("d-trend").innerHTML=trendTable(cd.trend||[],f.unit);
