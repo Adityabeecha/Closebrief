@@ -163,6 +163,10 @@ class Settings(BaseSettings):
     xero_client_id: str = ""
     xero_client_secret: str = ""
 
+    # --- Stripe Billing (Phase 8, optional — $0/mo fixed cost) ---
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+
 
 settings = Settings()
 

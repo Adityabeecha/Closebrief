@@ -246,6 +246,28 @@ def accept_ws_invite(payload: dict, user: CurrentUser = Depends(require_member))
 
 # ---- Real data: hidden words, export, delete ----
 
+@router.get("/workspace/plan")
+def get_workspace_plan(_: CurrentUser = Depends(require_member)) -> dict:
+    """Current workspace's plan, month-to-date AI usage, and 2026 plan catalog."""
+    from app import billing
+    from app.datasets import current_workspace
+
+    ws = current_workspace()
+    conn = get_connection()
+    try:
+        u = billing.usage(conn, ws) if ws is not None else {
+            "plan": "free", "month_to_date_usd": 0.0, "monthly_budget_usd": 5.0,
+            "remaining_usd": 5.0, "over_budget": False,
+        }
+    finally:
+        conn.close()
+    return {
+        **u,
+        "stripe_configured": billing.stripe_configured(),
+        "catalog": billing.PLAN_CATALOG,
+    }
+
+
 @router.get("/workspace/privacy")
 def get_privacy(_: CurrentUser = Depends(require_read)) -> dict:
     from app.datasets import current_workspace

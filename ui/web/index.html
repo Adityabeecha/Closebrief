@@ -1340,6 +1340,7 @@
           <button class="btn" onclick="copyCommentary()">Copy commentary</button>
           <button class="btn" onclick="exportWord()">Word</button>
           <button class="btn" onclick="exportExcel(this)">Excel (.xlsx)</button>
+          <button class="btn" onclick="exportExcel(this,true)">Flux workpaper (.xlsx)</button>
           <button class="btn" onclick="exportPPTX()">PowerPoint</button>
           <button class="btn" onclick="exportPDF()">Print / save as PDF</button>
           <button class="btn primary" onclick="printBoardPack()">Print board pack</button>
@@ -1764,7 +1765,13 @@
           <label class="lbl">At most <select id="hs-max"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> sentences</label>
         </div>
         <input id="hs-instr" maxlength="300" placeholder="Anything else, e.g. Use $M with one decimal; name the department first" style="width:100%;margin-top:10px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
-        <div style="text-align:right;margin-top:8px"><button class="btn primary write-only" onclick="saveStyle()">Save style</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px">
+          <input id="brand-name" maxlength="80" placeholder="White-label firm name (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
+          <input id="brand-accent" maxlength="7" placeholder="Brand hex accent, e.g. #1e3a8a" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
+          <input id="brand-logo-url" maxlength="300" placeholder="HTTPS logo URL (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
+          <input id="brand-footer" maxlength="140" placeholder="Board pack footer (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
+        </div>
+        <div style="text-align:right;margin-top:8px"><button class="btn primary write-only" onclick="saveStyle()">Save style &amp; branding</button></div>
       </div>
       <div class="panel" style="margin-bottom:16px">
         <h2>Words hidden from the AI</h2>
