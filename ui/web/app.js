@@ -169,6 +169,7 @@ function exportWord(){
   toast("Word file downloaded");
 }
 // The close as an Excel workbook, built on the server from the same figures as the screen.
+function exportFluxExcel(btn){return exportExcel(btn,true);}
 async function exportExcel(btn,includeFlux=false){
   const menu=$("export-menu");if(menu)menu.classList.remove("open");
   if(!currentPeriod){toast("Pick a close first");return;}

@@ -51,5 +51,5 @@ def test_phase8_frontend_hooks_present():
     js = Path("ui/web/app.js").read_text(encoding="utf-8")
     assert 'id="brand-name"' in html
     assert 'id="brand-accent"' in html
-    assert "exportExcel(this,true)" in html
+    assert "exportFluxExcel(this)" in html
     assert "async function requestExplainLink(" in js
