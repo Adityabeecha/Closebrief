@@ -15,11 +15,29 @@ from app.notifications.scheduler import list_configs as notif_list_configs
 router = APIRouter(tags=["notifications"])
 
 
+def _mask_url(url: str) -> str:
+    from urllib.parse import urlparse
+    if not isinstance(url, str) or not url.strip():
+        return ""
+    parsed = urlparse(url)
+    tail = url[-4:] if len(url) > 12 else ""
+    if parsed.scheme and parsed.netloc:
+        return f"{parsed.scheme}://{parsed.netloc}/…{tail}"
+    return "…" + tail
+
+
 @router.get("/notifications/configs")
 def list_notification_configs(_: CurrentUser = Depends(require_ws_admin)) -> list[dict]:
     conn = get_connection()
     try:
-        return notif_list_configs(conn, current_workspace())
+        rows = notif_list_configs(conn, current_workspace())
+        for r in rows:
+            cfg = dict(r.get("config") or {})
+            for secret_key in ("webhook_url", "url"):
+                if cfg.get(secret_key):
+                    cfg[secret_key] = _mask_url(cfg[secret_key])
+            r["config"] = cfg
+        return rows
     finally:
         conn.close()
 

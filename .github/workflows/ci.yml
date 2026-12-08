@@ -32,8 +32,10 @@ jobs:
       - name: Audit runtime dependencies
         run: pip install pip-audit && pip-audit -r requirements.lock
 
-      - name: Lint (ruff)
-        run: ruff check app/ tests/ eval/
+      - name: Lint (ruff + JS syntax)
+        run: |
+          ruff check app/ tests/ eval/
+          node --check ui/web/app.js
 
       - name: Test (pytest)
         run: pytest -q
