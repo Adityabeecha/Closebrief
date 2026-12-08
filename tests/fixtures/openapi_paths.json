@@ -2130,6 +2130,27 @@
       }
     }
   },
+  "/workspace/plan": {
+    "get": {
+      "summary": "Get Workspace Plan",
+      "description": "Current workspace's plan, month-to-date AI usage, and 2026 plan catalog.",
+      "operationId": "get_workspace_plan_workspace_plan_get",
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Response Get Workspace Plan Workspace Plan Get"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/workspace/privacy": {
     "get": {
       "summary": "Get Privacy",

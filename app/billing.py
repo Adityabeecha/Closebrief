@@ -9,7 +9,54 @@ from datetime import datetime, timezone
 
 # Tier → default monthly LLM budget (USD). A workspace's explicit
 # monthly_budget_usd overrides its tier default; None on both = unlimited.
-TIER_BUDGETS = {"free": 5.0, "starter": 50.0, "pro": 250.0, "enterprise": None}
+TIER_BUDGETS = {
+    "free": 5.0,
+    "starter": 50.0,
+    "pro": 250.0,
+    "team": 500.0,
+    "partner": 1000.0,
+    "enterprise": None,
+}
+
+PLAN_CATALOG: list[dict] = [
+    {
+        "id": "free",
+        "name": "Free (Sandbox)",
+        "price_monthly_usd": 0,
+        "price_annual_monthly_usd": 0,
+        "workspaces_included": 1,
+        "highlights": ["CSV/Excel upload", "Deterministic math & <mark> guard", "Accountless /approve links"],
+    },
+    {
+        "id": "pro",
+        "name": "Pro (In-House SMB)",
+        "price_monthly_usd": 79,
+        "price_annual_monthly_usd": 69,
+        "workspaces_included": 1,
+        "highlights": ["QBO/Xero read-only sync", "Unbranded PDF/PPTX/XLSX", "Hidden Words redaction", "/explain Q&A links"],
+    },
+    {
+        "id": "team",
+        "name": "Team (Mid-Market)",
+        "price_monthly_usd": 199,
+        "price_annual_monthly_usd": 169,
+        "workspaces_included": 3,
+        "highlights": ["3 entities (+$49/extra)", "Auditor Flux Workpaper", "Materiality rules & multi-version budget"],
+    },
+    {
+        "id": "partner",
+        "name": "Fractional CFO / CAS Partner",
+        "price_monthly_usd": 249,
+        "price_annual_monthly_usd": 249,
+        "workspaces_included": 10,
+        "highlights": ["10 client workspaces (+$19/extra)", "Multi-Client Close Command Center", "Full white-label Board Packs"],
+    },
+]
+
+
+def stripe_configured() -> bool:
+    from app.config import settings
+    return bool(settings.stripe_secret_key)
 
 
 def _month_start() -> str:

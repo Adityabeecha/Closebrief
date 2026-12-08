@@ -1062,6 +1062,16 @@
     ]
   ],
   [
+    "/workspace/plan",
+    [
+      "GET"
+    ],
+    true,
+    [
+      "require_member"
+    ]
+  ],
+  [
     "/workspace/privacy",
     [
       "GET"

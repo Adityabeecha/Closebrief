@@ -169,12 +169,13 @@ function exportWord(){
   toast("Word file downloaded");
 }
 // The close as an Excel workbook, built on the server from the same figures as the screen.
-async function exportExcel(btn){
+function exportFluxExcel(btn){return exportExcel(btn,true);}
+async function exportExcel(btn,includeFlux=false){
   const menu=$("export-menu");if(menu)menu.classList.remove("open");
   if(!currentPeriod){toast("Pick a close first");return;}
   if(btn)btn.disabled=true;
   try{
-    const r=await api(`/close/export.xlsx?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}`,{raw:true});
+    const r=await api(`/close/export.xlsx?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}${includeFlux?"&include_flux=true":""}`,{raw:true});
     const cd=r.headers.get("Content-Disposition")||"";
     const star=/filename\*=UTF-8''([^;]+)/i.exec(cd),plain=/filename="([^"]+)"/i.exec(cd);
     const name=star?decodeURIComponent(star[1]):plain?plain[1]:`CloseBrief - ${fmtPeriod(currentPeriod,"long")} close.xlsx`;
@@ -1808,14 +1809,31 @@ async function loadPrivacy(){
   try{const r=await api("/workspace/privacy");$("pv-terms").value=(r.hidden_terms||[]).join("\n");}
   catch(e){$("pv-terms").value="";toast("Couldn't load privacy settings: "+errMsg(e));}
   try{const st=await api("/workspace/style");$("hs-fav").checked=!!st.favourable_wording;$("hs-fwd").checked=st.forward_looking!==false;
-    $("hs-max").value=String(st.max_sentences||3);$("hs-instr").value=st.instruction||"";}
+    $("hs-max").value=String(st.max_sentences||3);$("hs-instr").value=st.instruction||"";
+    if($("brand-name"))$("brand-name").value=st.brand_name||"";
+    if($("brand-accent"))$("brand-accent").value=st.brand_accent||"";
+    if($("brand-logo-url"))$("brand-logo-url").value=st.brand_logo_url||"";
+    if($("brand-footer"))$("brand-footer").value=st.brand_footer||"";}
   catch(e){toast("Couldn't load house style: "+errMsg(e));}
 }
 async function saveStyle(){
   try{await api("/workspace/style",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    favourable_wording:$("hs-fav").checked,forward_looking:$("hs-fwd").checked,max_sentences:+$("hs-max").value,instruction:$("hs-instr").value})});
-    toast("House style saved. It applies to the next drafts.");}
+    favourable_wording:$("hs-fav").checked,forward_looking:$("hs-fwd").checked,max_sentences:+$("hs-max").value,instruction:$("hs-instr").value,
+    brand_name:$("brand-name")?$("brand-name").value:"",brand_accent:$("brand-accent")?$("brand-accent").value:"",
+    brand_logo_url:$("brand-logo-url")?$("brand-logo-url").value:"",brand_footer:$("brand-footer")?$("brand-footer").value:""})});
+    boardPackFor=null;
+    toast("House style & branding saved.");}
   catch(e){toast("Couldn't save: "+errMsg(e));}
+}
+async function requestExplainLink(metric){
+  if(!metric||!currentPeriod||granularity!=="month"){toast("Open a monthly KPI first");return;}
+  const q=await modalInput("Ask stakeholder for context",{label:`Optional question about ${metric} (${fmtPeriodTitle(currentPeriod)}):`,placeholder:"e.g. Why did this jump vs plan?",okLabel:"Create link"});
+  if(q===null)return;
+  try{
+    const res=await api("/close/explain-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({metric,period:currentPeriod,question:q})});
+    try{await navigator.clipboard.writeText(res.url);toast("7-day explanation link copied to clipboard");}
+    catch{toast("Explanation link created: "+res.url);}
+  }catch(e){toast("Couldn't create link: "+errMsg(e));}
 }
 async function savePrivacy(){
   const terms=$("pv-terms").value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
