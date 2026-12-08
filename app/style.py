@@ -6,8 +6,21 @@ still copied from the computed facts and checked."""
 from __future__ import annotations
 
 import json
+import re
 
-DEFAULT_STYLE = {"favourable_wording": False, "max_sentences": 3, "forward_looking": True, "instruction": ""}
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+_HTTPS_URL_RE = re.compile(r"^https://[^\s\"'<>]{4,300}$")
+
+DEFAULT_STYLE = {
+    "favourable_wording": False,
+    "max_sentences": 3,
+    "forward_looking": True,
+    "instruction": "",
+    "brand_name": "",
+    "brand_accent": "",
+    "brand_logo_url": "",
+    "brand_footer": "",
+}
 
 
 def clean_style(raw) -> dict:
@@ -20,6 +33,12 @@ def clean_style(raw) -> dict:
         pass
     out["forward_looking"] = bool(raw.get("forward_looking", out["forward_looking"]))
     out["instruction"] = str(raw.get("instruction") or "").strip()[:300]
+    out["brand_name"] = str(raw.get("brand_name") or "").strip()[:80]
+    accent = str(raw.get("brand_accent") or "").strip()
+    out["brand_accent"] = accent if _HEX_COLOR_RE.match(accent) else ""
+    logo = str(raw.get("brand_logo_url") or "").strip()
+    out["brand_logo_url"] = logo if _HTTPS_URL_RE.match(logo) else ""
+    out["brand_footer"] = str(raw.get("brand_footer") or "").strip()[:140]
     return out
 
 

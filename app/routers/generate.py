@@ -456,9 +456,13 @@ def board_pack(period: str, user: CurrentUser = Depends(require_read)) -> HTMLRe
     meta = {"dataset_name": ds_name}
     if ds is not None:
         from app.board_pack import cadence_title
+        from app.style import load_style
         conn = get_connection()
         try:
             meta["period_title"] = cadence_title(conn, ds, period)   # "Q3 2026", not "September 2026"
+            ws_style = load_style(conn, current_workspace())
+            if ws_style:
+                meta["brand"] = ws_style
         finally:
             conn.close()
     doc = build_board_pack_html(facts, period, meta)

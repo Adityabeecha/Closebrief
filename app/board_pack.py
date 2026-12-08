@@ -352,15 +352,38 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
 
     body = "".join(rows) or '<div class="narr muted">No KPIs with data for this period.</div>'
 
+    brand = meta.get("brand") if isinstance(meta.get("brand"), dict) else {}
+    brand_name = (brand.get("brand_name") or "").strip()
+    brand_accent = (brand.get("brand_accent") or "").strip()
+    brand_logo_url = (brand.get("brand_logo_url") or "").strip()
+    brand_footer = (brand.get("brand_footer") or "").strip()
+
     logo = (_ASSETS / "brand/logo-mark.svg").read_text(encoding="utf-8").replace(' xmlns="http://www.w3.org/2000/svg"', '')
+    if brand_name or brand_logo_url:
+        img_tag = (
+            f'<img src="{e(brand_logo_url)}" alt="{e(brand_name or "Logo")}" '
+            f'style="height:40px;max-width:180px;object-fit:contain">'
+            if brand_logo_url else ""
+        )
+        name_tag = f'<div>{e(brand_name)}</div>' if brand_name else ""
+        brand_html = f'<div class="brand">{img_tag}{name_tag}</div>'
+    else:
+        brand_html = f'<div class="brand">{logo}<div>close<span>brief</span></div></div>'
+    accent_css = (
+        f".exec-sum{{border-left:4px solid {e(brand_accent)}}}.kpi-head .kpi-name{{color:{e(brand_accent)}}}"
+        if brand_accent and re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
+    )
+    footer_left = e(brand_footer) if brand_footer else (
+        f"{e(brand_name)} — Confidential" if brand_name else "Closebrief — narrative FP&amp;A"
+    )
     ws_line = f'<div>{e(str(ws_name))}</div>' if ws_name else ""
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         f"<title>Board Pack — {ds_name} — {e(title)}</title>"
-        f"<style>{_assets_css()}{_CSS}</style></head><body><div class=\"pack\">"
+        f"<style>{_assets_css()}{_CSS}{accent_css}</style></head><body><div class=\"pack\">"
         f'<div class="masthead"><div>'
-        f'<div class="brand">{logo}<div>close<span>brief</span></div></div>'
+        f'{brand_html}'
         f'<h1>{e(title)}<br>Board Pack</h1><p>Every figure computed in code and checked</p>'
         f'<div class="sub">{ds_name}</div></div>'
         f'<div class="meta">{ws_line}<div>Generated {generated}</div>'
@@ -371,7 +394,7 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
         f'{exec_summary}'
         f'<div class="section-label">KPI detail — ordered by variance vs plan</div>'
         f'{body}'
-        f'<div class="foot"><span>Closebrief — narrative FP&amp;A</span>'
+        f'<div class="foot"><span>{footer_left}</span>'
         f'<span>{e(title)}</span></div>'
         f"</div></body></html>"
     )

@@ -232,3 +232,154 @@ def _fmt(v, unit, currency: str = "USD") -> str:
     a = abs(v)
     s = f"{mark}{a / 1e9:.2f}B" if a >= 1e9 else f"{mark}{a / 1e6:.2f}M" if a >= 1e6 else f"{mark}{a / 1e3:.0f}K" if a >= 1e3 else f"{mark}{a:,.0f}"
     return ("-" if v < 0 else "") + s
+
+
+# ---- Async Stakeholder Variance Q&A (/explain magic links) ----
+_EXPLAIN_AUD = "closebrief-explain"
+
+
+def make_explain_token(workspace_id, dataset_id: int, period: str, metric: str,
+                       by: str, question: str = "") -> tuple[str, int]:
+    now = int(time.time())
+    exp = now + LINK_DAYS * 86400
+    token = jwt.encode(
+        {"aud": _EXPLAIN_AUD, "ws": workspace_id, "ds": dataset_id, "p": period,
+         "m": metric, "q": (question or "")[:400], "by": by, "exp": exp, "iat": now},
+        _secret(),
+        algorithm="HS256",
+    )
+    return token, exp
+
+
+def read_explain_token(token: str) -> dict:
+    try:
+        return jwt.decode(token, _secret(), algorithms=["HS256"], audience=_EXPLAIN_AUD)
+    except jwt.ExpiredSignatureError as exc:
+        raise HTTPException(status_code=410, detail="This explanation link has expired. Ask for a new one.") from exc
+    except jwt.PyJWTError as exc:
+        raise HTTPException(status_code=404, detail="This explanation link isn't valid.") from exc
+
+
+@router.post("/close/explain-link")
+def explain_link(payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+    """Create a 7-day accountless link asking a department head or client founder
+    to explain one flagged KPI variance. Their reply saves straight into the
+    workspace's Context Library for that close."""
+    metric = str((payload or {}).get("metric") or "").strip()
+    period = str((payload or {}).get("period") or "").strip()
+    question = str((payload or {}).get("question") or "").strip()[:400]
+    if not metric or len(period) != 7:
+        raise HTTPException(status_code=422, detail="metric and month period (YYYY-MM) are required")
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            raise HTTPException(status_code=409, detail="No dataset open")
+        token, exp = make_explain_token(current_workspace(), ds, period, metric, user.email or user.id, question)
+        audit.record(conn, "explain_link", "close", ds, actor_id=user.id, actor_email=user.email,
+                     summary={"metric": metric, "period": period, "days": LINK_DAYS})
+    finally:
+        conn.close()
+    return {"url": f"{settings.app_base_url.rstrip('/')}/explain?t={token}", "expires_at": exp, "days": LINK_DAYS}
+
+
+@router.get("/explain", response_class=HTMLResponse)
+def explain_page(t: str) -> HTMLResponse:
+    claims = read_explain_token(t)
+    _scope(claims)
+    conn = get_connection()
+    try:
+        ds_row = conn.execute("SELECT name, currency FROM datasets WHERE id = ?", (claims["ds"],)).fetchone()
+        ds_currency = (ds_row["currency"] if ds_row and ds_row["currency"] else "USD")
+        fact_row = conn.execute(
+            """SELECT m.name, COALESCE(k.unit, m.unit) AS unit, cf.value, cf.prior_value,
+                      cf.mom_pct, cf.budget_var_abs, cf.budget_var_pct
+               FROM metrics m
+               LEFT JOIN kpi_configs k ON k.dataset_id = m.dataset_id AND k.source_metric = m.name
+               LEFT JOIN computed_facts cf ON cf.metric_id = m.id AND cf.period = ?
+               WHERE m.dataset_id = ? AND m.name = ?""",
+            (claims["p"], claims["ds"], claims["m"]),
+        ).fetchone()
+    finally:
+        conn.close()
+    e = html.escape
+    metric = e(claims["m"])
+    period = e(claims["p"])
+    ds_name = e(ds_row["name"] if ds_row else "Close")
+    val_txt = _fmt(fact_row["value"], fact_row["unit"], ds_currency) if fact_row else "—"
+    var_txt = ""
+    if fact_row and fact_row["budget_var_pct"] is not None:
+        var_txt = f" · {fact_row['budget_var_pct']:+.1f}% vs plan"
+    elif fact_row and fact_row["mom_pct"] is not None:
+        var_txt = f" · {fact_row['mom_pct']:+.1f}% MoM"
+    question_html = f'<p class="qbox"><b>Question from {e(str(claims.get("by") or "Finance"))}:</b> {e(claims["q"])}</p>' if claims.get("q") else ""
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Explain variance · {metric} · {period}</title>
+<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+<link rel="stylesheet" href="/theme.css">
+<style>body{{font-family:var(--font-sans,system-ui,sans-serif);max-width:640px;margin:0 auto;padding:32px 16px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd)}}
+.card{{background:var(--surface,#fff);border:1px solid var(--border,#e6e9ef);border-radius:14px;padding:22px 24px}}
+h1{{font-size:22px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);font-size:14px;margin:0 0 18px}}
+.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e6e9ef);border-radius:10px;padding:12px 14px;margin:0 0 16px}}
+.qbox{{background:#fff6e5;color:#7a3e00;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}}
+label{{display:block;font-size:13px;font-weight:600;margin:0 0 12px}}input[type=text],textarea{{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--border,#d0d5dd);border-radius:8px;box-sizing:border-box}}
+textarea{{min-height:100px;resize:vertical}}.chk{{display:flex;align-items:center;gap:8px;font-weight:500;margin:12px 0 18px}}
+button{{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;cursor:pointer}}
+button:disabled{{opacity:.5;cursor:not-allowed}}#st{{margin-top:12px;font-size:14px;font-weight:600}}.ok{{color:#047857}}.err{{color:#c8281c}}</style></head>
+<body><div class="card"><h1>Explain {metric} ({period})</h1><p class="sub">{ds_name} · requested by {e(str(claims.get('by') or 'Finance'))}. No account needed.</p>
+<div class="fig">{metric}: {e(val_txt)}{e(var_txt)}</div>{question_html}
+<form id="f"><label>Your name<input type="text" id="who" required placeholder="e.g. Alex, Head of Engineering" autocomplete="name"></label>
+<label>What drove this movement?<textarea id="body" required placeholder="2-3 sentences on the business reason (e.g. annual AWS renewal, 3 new enterprise hires)…"></textarea></label>
+<label class="chk"><input type="checkbox" id="ongoing"> This is an ongoing driver (applies to future closes too)</label>
+<button type="submit" id="btn">Send explanation to Finance</button><div id="st"></div></form></div>
+<script>const T={json.dumps(t)};
+document.getElementById('f').addEventListener('submit',async ev=>{{ev.preventDefault();const btn=document.getElementById('btn'),st=document.getElementById('st');
+ btn.disabled=true;st.textContent='Saving…';st.className='';
+ try{{const r=await fetch('/explain',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{t:T,name:document.getElementById('who').value.trim(),body:document.getElementById('body').value.trim(),ongoing:document.getElementById('ongoing').checked}})}});
+  if(r.ok){{st.textContent='Saved to CloseBrief Context Library. Thank you!';st.className='ok';document.getElementById('f').reset();}}
+  else{{let msg='Could not save';try{{msg=(await r.json()).detail||msg;}}catch{{}}st.textContent=msg;st.className='err';}}
+ }}catch{{st.textContent='Network error — please try again';st.className='err';}}
+ finally{{btn.disabled=false;}}}});</script></body></html>"""
+    return HTMLResponse(page, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+
+@router.post("/explain")
+def explain_submit(payload: dict) -> dict:
+    claims = read_explain_token(str((payload or {}).get("t") or ""))
+    who = str((payload or {}).get("name") or "").strip()[:120]
+    body = str((payload or {}).get("body") or "").strip()[:5000]
+    ongoing = bool((payload or {}).get("ongoing", False))
+    if not who or not body:
+        raise HTTPException(status_code=422, detail="name and explanation body are required")
+    _scope(claims)
+    from app.close_control import ensure_note_unlocked
+    from app.context.store import ContextStore
+    from app.deps import shared_cache, shared_embedder, shared_vector_store
+    from app.schemas import ContextDocIn
+
+    conn = get_connection()
+    try:
+        effective_until = "ongoing" if ongoing else None
+        ensure_note_unlocked(conn, [claims["ds"]], claims["p"], effective_until, "event_note")
+        store = ContextStore(conn, shared_embedder(), shared_vector_store())
+        title = f"{claims['m']} ({claims['p']}) — {who}"
+        added = store.add(
+            ContextDocIn(
+                type="event_note",
+                title=title[:140],
+                body=f"{body} (Submitted by {who} via link)",
+                metric_tags=[claims["m"]],
+                effective_date=claims["p"],
+                effective_until=effective_until,
+                scope="dataset",
+            ),
+            dataset_id=claims["ds"],
+        )
+        audit.record(conn, "explain_submitted", "context", added.id,
+                     actor_email=f"{who} (via explain link)",
+                     workspace_id=claims.get("ws"),
+                     summary={"metric": claims["m"], "period": claims["p"], "ongoing": ongoing})
+    finally:
+        conn.close()
+    shared_cache().bump_namespace()
+    return {"doc_id": added.id, "metric": claims["m"], "period": claims["p"], "saved": True}
