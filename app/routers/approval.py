@@ -141,41 +141,88 @@ def approval_page(t: str) -> HTMLResponse:
         ds_currency = (ds_row["currency"] if ds_row and ds_row["currency"] else "USD")
         drafts = _drafts(conn, claims)
         from app.close_control import locked_months
+        from app.style import load_style
         locked = claims["p"] in locked_months(conn, claims["ds"])
+        st_cfg = (load_style(conn, claims.get("ws")) if claims.get("ws") is not None else None) or {}
     finally:
         conn.close()
     e = html.escape
-    act = "" if locked else ('<div class="act"><button onclick="decide(this,`approved`)">Approve</button>'
-                             '<button class="ghost" onclick="decide(this,`changes_requested`)">Request changes</button></div>')
+    import re as _re
+    raw_brand = (st_cfg.get("brand_name") or "").strip()
+    brand_name = e(raw_brand or "Closebrief")
+    brand_accent = (st_cfg.get("brand_accent") or "").strip()
+    brand_logo = (st_cfg.get("brand_logo_url") or "").strip()
+    brand_footer = (st_cfg.get("brand_footer") or "").strip()
+    accent_override = (
+        f":root,:root:not([data-theme=\"light\"]){{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
+        if brand_accent and _re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
+    )
+    logo_html = (
+        f'<img class="brand-logo" src="{e(brand_logo)}" alt="{brand_name} logo">'
+        if brand_logo.startswith("https://") else ""
+    )
+    foot_text = e(brand_footer) if brand_footer else (
+        f"{brand_name} · Deterministic close review" if raw_brand else "Verified deterministically by Closebrief"
+    )
+    act = "" if locked else (
+        '<div class="act"><button type="button" onclick="decide(this,`approved`)">Approve</button>'
+        '<button type="button" class="ghost" onclick="openDrawer(this,`changes_requested`)">Request changes</button></div>'
+        '<div class="note-drawer" hidden><label>Review note<textarea rows="3" placeholder="Explain what should change or why this figure is accurate…"></textarea></label>'
+        '<div class="act"><button type="button" class="send-note" onclick="submitDrawer(this)">Submit</button>'
+        '<button type="button" class="ghost" onclick="closeDrawer(this)">Cancel</button></div></div>'
+    )
+    approved_cnt = sum(1 for d in drafts if d["review_status"] == "approved")
     items = "".join(
-        f'''<article data-metric="{e(d["metric"])}" data-failed="{int(d["faithfulness"] == "failed")}"><h3>{e(d["metric"])}<span class="st {e(d["review_status"] or "pending")}">
-        {"Approved" if d["review_status"] == "approved" else "Changes requested" if d["review_status"] == "changes_requested" else "Waiting for you"}</span></h3>
+        f'''<article data-metric="{e(d["metric"])}" data-failed="{int(d["faithfulness"] == "failed")}" data-status="{e(d["review_status"] or "pending")}"><h2>{e(d["metric"])}<span class="st {e(d["review_status"] or "pending")}" role="status" aria-live="polite">
+        {"Approved" if d["review_status"] == "approved" else "Changes requested" if d["review_status"] == "changes_requested" else "Waiting for you"}</span></h2>
         <p class="fig">{e(_fmt(d["value"], d["unit"], ds_currency))}{f" · {d['budget_var_pct']:+.1f}% vs plan" if d["budget_var_pct"] is not None and d["unit"] != "%" else ""}
         {" · Numbers match the data" if d["faithfulness"] == "passed" else " · A number doesn't match the data"}</p>
         <p>{e(d["narrative"] or "")}</p>
         {act}</article>'''
         for d in drafts) or "<p>No commentary has been drafted for this close yet.</p>"
+    prog_html = f'<div class="prog-bar"><span id="prog-pill" class="prog-pill" role="status" aria-live="polite">{approved_cnt} of {len(drafts)} approved</span></div>' if drafts else ""
     title = f"{e(ds_row['name'] if ds_row else 'Close')} · {e(claims['p'])}"
+    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Approve commentary · {title}</title>
-<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+{favicon}
 <link rel="stylesheet" href="/theme.css">
-<style>body{{font-family:var(--font-sans,system-ui,-apple-system,sans-serif);max-width:760px;margin:0 auto;padding:28px 16px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd)}}
-h1{{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);margin:0 0 20px;font-size:14px}}article{{background:var(--surface,#fff);border:1px solid var(--border,#e6e9ef);border-radius:12px;padding:16px 18px;margin-bottom:12px}}
-h3{{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}}.st{{font-size:12px;font-weight:600;color:#a1450a}}.st.approved{{color:#047857}}.st.err{{color:#c8281c}}
-.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;color:var(--text-3,#596579);font-size:13px;margin:0 0 10px}}.act{{display:flex;gap:8px;margin-top:12px}}button{{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;cursor:pointer}}
-button.ghost{{background:transparent;color:#047857}}button:disabled{{opacity:.5;cursor:not-allowed}}label{{display:block;margin:0 0 16px;font-size:14px;font-weight:600}}input{{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--border,#d0d5dd);border-radius:8px;width:280px;max-width:100%;margin-left:8px}}</style></head>
-<body><h1>Approve commentary</h1><p class="sub">{title} · shared by {e(str(claims.get('by') or ''))}. Figures are computed in code; check the words.</p>
-{'<p class="sub" style="color:#a1450a"><b>This close is locked.</b> Its commentary is final, so it can only be read here.</p>' if locked else '<label>Your name <input id="who" placeholder="e.g. Priya, FP&amp;A manager" autocomplete="name"></label>'}{items}
+<style>{accent_override}body{{font-family:var(--font-sans,system-ui,-apple-system,sans-serif);max-width:680px;margin:36px auto;padding:0 16px 48px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+:focus-visible{{outline:2px solid var(--select,#2563eb);outline-offset:2px;border-radius:4px}}
+.brand-top{{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}}
+.brand-logo{{max-height:28px;max-width:140px;object-fit:contain}}
+h1{{font-size:26px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);margin:0 0 16px;font-size:14px}}
+.prog-bar{{margin:0 0 18px}}.prog-pill{{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--surface-3);color:var(--text-2);border:1px solid var(--line)}}
+article{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}}
+h2{{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}}
+.st{{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--review-wash);color:var(--review)}}
+.st.approved{{background:var(--verified-wash);color:var(--verified)}}.st.err,.st.changes_requested{{background:var(--exception-wash);color:var(--exception)}}
+.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;color:var(--text-3,#596579);font-size:13px;margin:0 0 10px}}
+.act{{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}}
+button{{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}}
+button.ghost{{background:transparent;color:var(--accent)}}button:disabled{{opacity:.5;cursor:not-allowed}}
+label{{display:block;margin:0 0 16px;font-size:14px;font-weight:600}}
+input,textarea{{display:block;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);width:100%;max-width:340px;margin-top:6px;box-sizing:border-box}}
+textarea{{max-width:100%;resize:vertical}}
+.err-msg{{font-size:13px;font-weight:600;color:var(--exception);margin-top:6px}}
+.note-drawer{{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}}
+.note-drawer label{{margin:0 0 8px}}
+.foot{{margin-top:24px;font-size:12px;color:var(--text-3);text-align:center}}
+@media (pointer:coarse){{button,input{{min-height:40px}}}}</style></head>
+<body><div class="brand-top">{logo_html}<span>{brand_name}</span></div><h1>Approve commentary</h1><p class="sub">{title} · shared by {e(str(claims.get('by') or ''))}. Figures are computed in code; check the words.</p>{prog_html}
+{'<p class="sub" style="color:var(--review)"><b>This close is locked.</b> Its commentary is final, so it can only be read here.</p>' if locked else '<label for="who">Your name<input id="who" placeholder="e.g. Priya, FP&amp;A manager" autocomplete="name"><span id="who-err" class="err-msg" role="alert"></span></label>'}{items}
+<p class="foot">{foot_text}</p>
 <script>const T={json.dumps(t)};
-async function decide(btn,action){{const who=document.getElementById('who').value.trim();const art=btn.closest('article');const st=art.querySelector('.st');
- if(!who){{st.textContent='Enter your name above first';st.className='st err';document.getElementById('who').focus();return;}}
- let note=null;if(action==='changes_requested'){{note=prompt('What should change?');if(!note)return;}}
- else if(art.dataset.failed==='1'){{note=prompt("A number in this draft doesn't match the data. Why is it right?");if(!note)return;}}
- btn.disabled=true;
+function updateProgress(){{const arts=[...document.querySelectorAll('article')];const ok=arts.filter(a=>a.dataset.status==='approved').length;const pp=document.getElementById('prog-pill');if(pp&&arts.length)pp.textContent=ok+' of '+arts.length+' approved';}}
+function needName(){{const inp=document.getElementById('who'),err=document.getElementById('who-err');if(!inp)return '';const v=inp.value.trim();if(!v){{if(err)err.textContent='Enter your name above before reviewing.';inp.focus();return '';}}if(err)err.textContent='';return v;}}
+function openDrawer(btn,action){{if(!needName())return;const art=btn.closest('article'),dr=art.querySelector('.note-drawer');if(!dr)return;dr.dataset.action=action;const lbl=dr.querySelector('label');if(lbl&&lbl.firstChild)lbl.firstChild.textContent=action==='changes_requested'?'What should change?':"A number doesn't match the data — why is it right?";dr.hidden=false;dr.querySelector('textarea').focus();}}
+function closeDrawer(btn){{const dr=btn.closest('.note-drawer');if(dr){{dr.hidden=true;dr.querySelector('textarea').value='';}}}}
+async function submitDrawer(btn){{const art=btn.closest('article'),dr=art.querySelector('.note-drawer'),ta=dr.querySelector('textarea');const note=ta.value.trim();if(!note){{ta.focus();return;}}await sendDecision(art,dr.dataset.action||'changes_requested',note,btn);dr.hidden=true;ta.value='';}}
+async function decide(btn,action){{const art=btn.closest('article');if(!needName())return;if(action==='approved'&&art.dataset.failed==='1'){{openDrawer(btn,'approved');return;}}await sendDecision(art,action,null,btn);}}
+async function sendDecision(art,action,note,btn){{const who=needName();if(!who)return;const st=art.querySelector('.st');btn.disabled=true;
  try{{
   const r=await fetch('/approve',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{t:T,name:who,metric:art.dataset.metric,action,note}})}});
-  if(r.ok){{st.textContent=action==='approved'?'Approved':'Changes requested';st.className='st '+action;}}
+  if(r.ok){{art.dataset.status=action;st.textContent=action==='approved'?'Approved':'Changes requested';st.className='st '+action;updateProgress();}}
   else{{let msg='Failed';try{{msg=(await r.json()).detail||msg;}}catch{{}}st.textContent=msg;st.className='st err';}}
  }}catch{{st.textContent='Network error — please try again';st.className='st err';}}
  finally{{btn.disabled=false;}}}}</script></body></html>"""
@@ -300,9 +347,28 @@ def explain_page(t: str) -> HTMLResponse:
                WHERE m.dataset_id = ? AND m.name = ?""",
             (claims["p"], claims["ds"], claims["m"]),
         ).fetchone()
+        from app.style import load_style
+        st_cfg = (load_style(conn, claims.get("ws")) if claims.get("ws") is not None else None) or {}
     finally:
         conn.close()
     e = html.escape
+    import re as _re
+    raw_brand = (st_cfg.get("brand_name") or "").strip()
+    brand_name = e(raw_brand or "Closebrief")
+    brand_accent = (st_cfg.get("brand_accent") or "").strip()
+    brand_logo = (st_cfg.get("brand_logo_url") or "").strip()
+    brand_footer = (st_cfg.get("brand_footer") or "").strip()
+    accent_override = (
+        f":root,:root:not([data-theme=\"light\"]){{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
+        if brand_accent and _re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
+    )
+    logo_html = (
+        f'<img class="brand-logo" src="{e(brand_logo)}" alt="{brand_name} logo">'
+        if brand_logo.startswith("https://") else ""
+    )
+    foot_text = e(brand_footer) if brand_footer else (
+        f"{brand_name} · Deterministic close review" if raw_brand else "Verified deterministically by Closebrief"
+    )
     metric = e(claims["m"])
     period = e(claims["p"])
     ds_name = e(ds_row["name"] if ds_row else "Close")
@@ -313,30 +379,35 @@ def explain_page(t: str) -> HTMLResponse:
     elif fact_row and fact_row["mom_pct"] is not None:
         var_txt = f" · {fact_row['mom_pct']:+.1f}% MoM"
     question_html = f'<p class="qbox"><b>Question from {e(str(claims.get("by") or "Finance"))}:</b> {e(claims["q"])}</p>' if claims.get("q") else ""
+    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Explain variance · {metric} · {period}</title>
-<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+{favicon}
 <link rel="stylesheet" href="/theme.css">
-<style>body{{font-family:var(--font-sans,system-ui,sans-serif);max-width:640px;margin:0 auto;padding:32px 16px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd)}}
-.card{{background:var(--surface,#fff);border:1px solid var(--border,#e6e9ef);border-radius:14px;padding:22px 24px}}
-h1{{font-size:22px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);font-size:14px;margin:0 0 18px}}
-.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e6e9ef);border-radius:10px;padding:12px 14px;margin:0 0 16px}}
-.qbox{{background:#fff6e5;color:#7a3e00;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}}
-label{{display:block;font-size:13px;font-weight:600;margin:0 0 12px}}input[type=text],textarea{{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--border,#d0d5dd);border-radius:8px;box-sizing:border-box}}
+<style>{accent_override}body{{font-family:var(--font-sans,system-ui,sans-serif);max-width:680px;margin:36px auto;padding:0 16px 48px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+:focus-visible{{outline:2px solid var(--select,#2563eb);outline-offset:2px;border-radius:4px}}
+.card{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow)}}
+.brand-top{{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}}
+.brand-logo{{max-height:28px;max-width:140px;object-fit:contain}}
+h1{{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);font-size:14px;margin:0 0 18px}}
+.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--surface-2,#f8fafc);border:1px solid var(--line,#e6e9ef);border-radius:12px;padding:12px 14px;margin:0 0 16px}}
+.qbox{{background:var(--review-wash);color:var(--review);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}}
+label{{display:block;font-size:13px;font-weight:600;margin:0 0 12px}}input[type=text],textarea{{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);box-sizing:border-box}}
 textarea{{min-height:100px;resize:vertical}}.chk{{display:flex;align-items:center;gap:8px;font-weight:500;margin:12px 0 18px}}
-button{{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid #047857;background:#047857;color:#fff;cursor:pointer}}
-button:disabled{{opacity:.5;cursor:not-allowed}}#st{{margin-top:12px;font-size:14px;font-weight:600}}.ok{{color:#047857}}.err{{color:#c8281c}}</style></head>
-<body><div class="card"><h1>Explain {metric} ({period})</h1><p class="sub">{ds_name} · requested by {e(str(claims.get('by') or 'Finance'))}. No account needed.</p>
+button{{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}}
+button:disabled{{opacity:.5;cursor:not-allowed}}#st{{margin-top:12px;font-size:14px;font-weight:600}}.ok{{color:var(--verified)}}.err{{color:var(--exception)}}.foot{{margin-top:18px;font-size:12px;color:var(--text-3);text-align:center}}
+@media (pointer:coarse){{button,input{{min-height:40px}}}}</style></head>
+<body><div class="card"><div class="brand-top">{logo_html}<span>{brand_name}</span></div><h1>Explain {metric} ({period})</h1><p class="sub">{ds_name} · requested by {e(str(claims.get('by') or 'Finance'))}. No account needed.</p>
 <div class="fig">{metric}: {e(val_txt)}{e(var_txt)}</div>{question_html}
 <form id="f"><label>Your name<input type="text" id="who" required placeholder="e.g. Alex, Head of Engineering" autocomplete="name"></label>
 <label>What drove this movement?<textarea id="body" required placeholder="2-3 sentences on the business reason (e.g. annual AWS renewal, 3 new enterprise hires)…"></textarea></label>
 <label class="chk"><input type="checkbox" id="ongoing"> This is an ongoing driver (applies to future closes too)</label>
-<button type="submit" id="btn">Send explanation to Finance</button><div id="st"></div></form></div>
+<button type="submit" id="btn">Send explanation to Finance</button><div id="st" role="status" aria-live="polite"></div></form></div><p class="foot">{foot_text}</p>
 <script>const T={json.dumps(t)};
 document.getElementById('f').addEventListener('submit',async ev=>{{ev.preventDefault();const btn=document.getElementById('btn'),st=document.getElementById('st');
  btn.disabled=true;st.textContent='Saving…';st.className='';
  try{{const r=await fetch('/explain',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{t:T,name:document.getElementById('who').value.trim(),body:document.getElementById('body').value.trim(),ongoing:document.getElementById('ongoing').checked}})}});
-  if(r.ok){{st.textContent='Saved to CloseBrief Context Library. Thank you!';st.className='ok';document.getElementById('f').reset();}}
+  if(r.ok){{st.textContent='Saved to Closebrief Context Library. Thank you!';st.className='ok';document.getElementById('f').reset();}}
   else{{let msg='Could not save';try{{msg=(await r.json()).detail||msg;}}catch{{}}st.textContent=msg;st.className='err';}}
  }}catch{{st.textContent='Network error — please try again';st.className='err';}}
  finally{{btn.disabled=false;}}}});</script></body></html>"""

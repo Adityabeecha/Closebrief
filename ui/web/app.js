@@ -37,6 +37,7 @@ initTheme();
    tokens at runtime. Keep in sync with --accent / --red in :root. */
 const BRAND={green:"#047857",greenDark:"#34d399",red:"#c8281c"};
 function toggleExport(e){e.stopPropagation();$("export-menu").classList.toggle("open");}
+function toggleBpExport(e){e.stopPropagation();$("bp-export-menu")?.classList.toggle("open");}
 function reportDelta(label,v,downGood,text){
   const p=text!==undefined?text:pct(v);if(p===null||v==null)return`<span class="rd flat">${esc(label)} –</span>`;
   const good=downGood?v<0:v>0,col=v===0?"#596579":good?"#067647":BRAND.red,bg=v===0?"#f1f4f8":good?"#e8f8ef":"#fdeeed";
@@ -673,13 +674,13 @@ function toggleCollapse(){
 }
 // Restore collapsed state on load.
 try{if(localStorage.getItem("cb-side-collapsed")==="1")document.body.classList.add("side-collapsed");}catch{}
-const VIEWS=["overview","dashboard","digest","context","boardpack","analytics","import","costs","notifications","privacy","admin","activity"];
+const VIEWS=["overview","dashboard","digest","context","boardpack","analytics","import","costs","plan","notifications","privacy","admin","activity","portfolio"];
 // Each close (a month, quarter or year) is a workspace with tabs: [URL key, label, the view that renders it].
 const MONTH_TABS=[["overview","Overview","overview"],["kpis","KPIs","dashboard"],["context","Context","context"],
   ["digest","Digest","digest"],["boardpack","Board pack","boardpack"],["data","Data","import"]];
 // Places that span closes: [place, view, hash, title].
-const PLACES=[["analyze","analytics","#analyze","Analyze"],["library","context","#library","Context library"],
-  ["datahub","import","#data","Data and imports"],["costs","costs","#settings=costs","Cost and usage"],
+const PLACES=[["portfolio","portfolio","#portfolio","Client close portfolio"],["analyze","analytics","#analyze","Analyze"],["library","context","#library","Context library"],
+  ["datahub","import","#data","Data and imports"],["costs","costs","#settings=costs","Cost and usage"],["plan","plan","#settings=plan","Plan and usage"],
   ["notifications","notifications","#settings=notifications","Notifications"],["privacy","privacy","#settings=privacy","Workspace and data"],["admin","admin","#settings=users","Users"],
   ["activity","activity","#settings=activity","Activity"]];
 // Hashes from before the month workspace (bookmarks, sent emails) and where they live now.
@@ -755,7 +756,7 @@ function nav(t,{fromRoute=false}={}){
   const inMonth=!r.place;
   document.body.classList.toggle("in-month",inMonth);
   $("month-head").style.display=inMonth&&currentPeriod?"":"none";
-  const inSettings=["costs","notifications","privacy","admin","activity"].includes(r.place);
+  const inSettings=["costs","plan","notifications","privacy","admin","activity"].includes(r.place);
   document.body.classList.toggle("in-settings",inSettings);
   $("settings-head").style.display=inSettings?"":"none";
   document.querySelectorAll("#settings-head .mtabs a").forEach(a=>{
@@ -784,12 +785,15 @@ function nav(t,{fromRoute=false}={}){
   if(v==="digest")loadDigest(false);
   if(v==="boardpack")loadBoardPack();
   if(v==="import"){renderDataHealth();paintImportLocks();if(r.place){const rp=$("receipt-pane");if(rp){rp.style.display="none";rp.innerHTML="";}}
-    const sp=$("sync-panel");if(sp){sp.hidden=r.place!=="datahub"||importStep!==1;if(!sp.hidden)loadSyncSources();}}
+    const sp=$("sync-panel");if(sp){sp.hidden=r.place!=="datahub"||importStep!==1;if(!sp.hidden)loadSyncSources();}
+    if(typeof loadErpConnectors==="function")loadErpConnectors(r.place==="datahub"&&importStep===1);}
+  if(v==="portfolio"&&typeof loadPortfolio==="function")loadPortfolio();
+  if(v==="plan"&&typeof loadPlan==="function")loadPlan();
   if(v==="activity")loadActivity();
   if(v==="costs")loadCosts();
   if(v==="notifications")loadNotifications();
   if(v==="privacy")loadPrivacy();
-  if(v==="admin")loadAdmin();
+  if(v==="admin"){loadAdmin();if(typeof loadWorkspaceTeam==="function")loadWorkspaceTeam();}
 }
 
 /* ---------- month workspace: the closes list, the month header, the overview ---------- */
@@ -893,6 +897,9 @@ function renderMonthHead(){
   $("mh-title").textContent=fmtPeriodTitle(currentPeriod);
   const [word,cls]=CLOSE_STATUS[s.loading?"loading":(closeStateFor(currentPeriod)||s).status]||CLOSE_STATUS[s.status];
   const pill=$("mh-pill");pill.textContent=word;pill.className="mh-pill "+cls;
+  const upill=$("mh-unit-pill");
+  if(upill){const sc=activeDatasetObj&&activeDatasetObj.amount_scale;const scLbl=sc===1000?"$000s":sc===1000000?"$Ms":"Units";
+    upill.textContent=activeDatasetObj?`${displayCurrency||"USD"} · ${scLbl}`:"";}
   const ds=activeDatasetObj&&datasetDisplayName(activeDatasetObj.name);
   const roll=granularity!=="month"&&closeMonths[currentPeriod];
   $("mh-sub").textContent=(roll
@@ -952,6 +959,8 @@ async function renderOverview(){
       api(`/close/status?period=${q}`).catch(()=>null),
       api(`/close/changes?period=${q}&granularity=${granularity}`).catch(()=>null)]);
     if(currentPeriod===p){paintOverview();renderMonthHead();}}
+  if(granularity==="month"&&typeof loadReclassifications==="function")loadReclassifications(p);
+  else{const rb=$("ov-reclass");if(rb){rb.style.display="none";rb.innerHTML="";}}
 }
 function paintOverview(){
   const s=currentCloseState();
@@ -1407,6 +1416,7 @@ async function startApp(){
     applyRole(currentUser);
     try{activeWorkspaceId=+localStorage.getItem("cb-ws")||null;}catch{}
     await loadWorkspaces();   // resolve tenant scope before loading any data
+    if(typeof maybeAcceptInvite==="function")await maybeAcceptInvite();
   }else if(demoSession){currentUser={email:"demo@closebrief.app",role:"viewer"};applyRole(currentUser);}
   else if(guestSession){currentUser={email:"Guest",role:"viewer"};applyRole(currentUser);}
   else{applyRole({email:"local@dev",role:"admin"});}
@@ -1574,6 +1584,7 @@ async function loadAnalytics(){
       :screenState("No metrics to analyse yet","Import metrics to forecast results, explore scenarios and compare datasets.","nav('import')","Import data","empty",{writeOnly:true});return;}
     $("analytics-state").innerHTML="";$("analytics-tools").style.display="";
     $("kb-chips").innerHTML=_anMetrics.map((m,i)=>`<span class="fchip" role="button" tabindex="0" onclick="insertMetricToken(${esc(i)})">${esc(m.name)}</span>`).join("");
+    if(typeof loadDerivedKpis==="function")loadDerivedKpis();
     onLever();$("scn-out").innerHTML='<div class="an-empty">Pick a metric and move a lever to project.</div>';
   }catch(e){if(done())$("analytics-state").innerHTML=screenError(e,"loadAnalytics()");}
 }
@@ -1681,6 +1692,7 @@ async function createDerivedKpi(){
     await loadFacts();                 // recompute pulls the new derived metric onto the board
     _anMetrics=_metricList();_fillMetricSelect("fc-metric");_fillMetricSelect("scn-metric");
     const chips=$("kb-chips");if(chips)chips.innerHTML=_anMetrics.map((m,i)=>`<span class="fchip" role="button" tabindex="0" onclick="insertMetricToken(${i})">${esc(m.name)}</span>`).join("");
+    if(typeof loadDerivedKpis==="function")loadDerivedKpis();
   }catch(e){toast("Failed: "+errMsg(e));}
   finally{btn.disabled=false;}
 }
@@ -1813,7 +1825,8 @@ async function loadPrivacy(){
     if($("brand-name"))$("brand-name").value=st.brand_name||"";
     if($("brand-accent"))$("brand-accent").value=st.brand_accent||"";
     if($("brand-logo-url"))$("brand-logo-url").value=st.brand_logo_url||"";
-    if($("brand-footer"))$("brand-footer").value=st.brand_footer||"";}
+    if($("brand-footer"))$("brand-footer").value=st.brand_footer||"";
+    if(typeof paintBrandPreview==="function")paintBrandPreview();}
   catch(e){toast("Couldn't load house style: "+errMsg(e));}
 }
 async function saveStyle(){
@@ -1827,12 +1840,18 @@ async function saveStyle(){
 }
 async function requestExplainLink(metric){
   if(!metric||!currentPeriod||granularity!=="month"){toast("Open a monthly KPI first");return;}
-  const q=await modalInput("Ask stakeholder for context",{label:`Optional question about ${metric} (${fmtPeriodTitle(currentPeriod)}):`,placeholder:"e.g. Why did this jump vs plan?",okLabel:"Create link"});
+  const vTxt=detailFact&&(deltaText(detailFact,"budget")||deltaText(detailFact,"mom"))||"";
+  const defQ=vTxt?`Why did ${metric} move ${vTxt} in ${fmtPeriod(currentPeriod,"long")}?`:"";
+  const q=await modalInput("Ask stakeholder for context",{label:`Question for ${metric} (${fmtPeriodTitle(currentPeriod)}):`,value:defQ,placeholder:"e.g. Why did this jump vs plan?",okLabel:"Create 7-day link"});
   if(q===null)return;
   try{
     const res=await api("/close/explain-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({metric,period:currentPeriod,question:q})});
-    try{await navigator.clipboard.writeText(res.url);toast("7-day explanation link copied to clipboard");}
-    catch{toast("Explanation link created: "+res.url);}
+    _openModalRaw({title:"Stakeholder explanation link",okLabel:"Copy link",
+      body:`<div style="font-size:14px;line-height:1.6;color:var(--text-2)">
+        <p style="margin-bottom:10px">Send this 7-day accountless link to the owner of <b>${esc(metric)}</b>. Their reply saves straight into the Context Library for this close.</p>
+        <input class="modal-field" id="explain-url" value="${esc(res.url)}" readonly aria-label="Explanation link">
+      </div>`,
+      getValue:()=>{const el=$("explain-url");if(el)el.select();try{navigator.clipboard.writeText(res.url);}catch{}toast("7-day explanation link copied");return true;}});
   }catch(e){toast("Couldn't create link: "+errMsg(e));}
 }
 async function savePrivacy(){
@@ -2177,7 +2196,7 @@ async function removeSyncSource(id){
   await loadSyncSources();
 }
 function toggleWs(e){e.stopPropagation();$("ws-menu").classList.toggle("open");}
-document.addEventListener("click",()=>{$("ws-menu").classList.remove("open");$("export-menu")?.classList.remove("open");document.querySelectorAll(".ws-kmenu").forEach(m=>m.classList.remove("open"));});
+document.addEventListener("click",()=>{$("ws-menu").classList.remove("open");$("export-menu")?.classList.remove("open");$("bp-export-menu")?.classList.remove("open");document.querySelectorAll(".ws-kmenu").forEach(m=>m.classList.remove("open"));});
 /* ---------- workspaces (v4.0 tenancy) ----------
    Each person has one private workspace, resolved by the server from their
    membership. The client only remembers its id so requests stay scoped. */
@@ -2223,6 +2242,17 @@ document.addEventListener("keydown",e=>{
   else if((currentUser&&currentUser.role==="viewer")){return;}   // viewer: no write shortcuts
   else if(e.key==="g"){generateAll();}
   else if(e.key==="e"){toggleExport(e);}
+  else if((e.key==="j"||e.key==="k")&&$("v-dashboard").style.display!=="none"&&shownFacts.length){
+    const dataIdxs=shownFacts.map((f,idx)=>f.has_data?idx:-1).filter(idx=>idx>=0);
+    if(!dataIdxs.length)return;
+    const cur=detailFact?shownFacts.indexOf(detailFact):-1;
+    const pos=dataIdxs.indexOf(cur);
+    const nextPos=e.key==="j"?(pos<0?0:(pos+1)%dataIdxs.length):(pos<=0?dataIdxs.length-1:pos-1);
+    openDetail(dataIdxs[nextPos]);
+  }
+  else if(e.key==="a"&&detailFact&&detailFact.report_id&&detailFact.review_status!=="approved"&&$("v-detail").style.display!=="none"&&canReview()&&!closeLocked()){
+    reviewReport("approved");
+  }
 });
 async function activateDataset(id){
   if(!await leaveImport())return;
@@ -2932,6 +2962,7 @@ function openDetail(i,{fromRoute=false}={}){
   {const pv=$("d-prev"),pc=f.previous_commentary;
     if(pv){pv.style.display=pc?"":"none";if(pc){pv.querySelector("summary").textContent=`What ${fmtPeriod(pc.period,"long")}'s approved commentary said`;pv.querySelector("p").textContent=pc.narrative||"";}}}
   $("d-qa-answer").innerHTML="";$("d-qa").value="";qaThread=[];   // fresh conversation per metric
+  if(typeof setDetailMode==="function")setDetailMode("current");
   loadCorrelations(f.metric);
 }
 /* ---------- narrative drill-down (v3.0) ---------- */
@@ -4024,6 +4055,13 @@ const DATA_ACTIONS={
   source:a=>showSourceDoc(a),
   "sync-now":a=>syncSourceNow(Number(a)),
   "sync-remove":a=>removeSyncSource(Number(a)),
+  "ws-open":a=>switchWorkspace(Number(a)),
+  "reclass-log":a=>logReclassNote(Number(a)),
+  "member-remove":a=>removeWorkspaceMember(a),
+  "derived-edit":a=>editDerivedKpi(Number(a)),
+  "derived-del":a=>deleteDerivedKpi(Number(a)),
+  "plan-contact":(a,el)=>openPlanContactModal(el.dataset.plan||a,el.dataset.price||"",planCadence),
+  "copy-url":a=>{try{navigator.clipboard.writeText(a);}catch{}toast("Invite link copied");},
   dismiss:(a,el)=>{try{localStorage.setItem(a,"1");}catch{} const t=$(el.dataset.target);if(t)t.style.display="none";},
 };
 document.addEventListener("click",e=>{
@@ -4031,3 +4069,374 @@ document.addEventListener("click",e=>{
   const fn=DATA_ACTIONS[el.dataset.act];if(fn){e.preventDefault();fn(el.dataset.arg||"",el,e);}
 });
 /* ---------- end delegated actions ---------- */
+
+/* ================= PHASE 9: PORTFOLIO, RECLASS, DIFF, ERP, BRANDING, PLAN & TEAM ================= */
+let portfolioItems=[], portfolioFilter="all";
+async function loadPortfolio(){
+  const state=$("pf-state"),wrap=$("pf-table-wrap");
+  if(!state||!wrap)return;
+  state.innerHTML='<div class="loading"><span class="spin"></span> Loading client workspaces…</div>';
+  wrap.style.display="none";
+  try{
+    portfolioItems=await api("/workspaces/portfolio");
+    state.innerHTML="";
+    renderPortfolio();
+  }catch(e){
+    state.innerHTML=screenError(e,"loadPortfolio()");
+  }
+}
+function setPortfolioFilter(f){
+  portfolioFilter=f;
+  document.querySelectorAll("#pf-filters .pf-pill").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pf===f)));
+  renderPortfolio();
+}
+function renderPortfolio(){
+  const wrap=$("pf-table-wrap"),rowsEl=$("pf-rows"),state=$("pf-state");
+  if(!wrap||!rowsEl)return;
+  const items=(portfolioItems||[]).filter(w=>{
+    if(portfolioFilter==="all")return true;
+    const st=w.locked?"locked":w.status;
+    return st===portfolioFilter;
+  });
+  if(!items.length){
+    wrap.style.display="none";
+    state.innerHTML=screenState("No matching client workspaces",portfolioFilter==="all"?"Your workspaces and client closes will appear here once created.":"No client workspaces match this status filter.");
+    return;
+  }
+  state.innerHTML="";
+  wrap.style.display="";
+  const stMap={locked:["Locked","ok"],shared:["Shared","ok"],ready:["Ready to share","rev"],in_progress:["In progress","rev"],not_started:["Not started","neu"]};
+  rowsEl.innerHTML=items.map(w=>{
+    const key=w.locked?"locked":(w.status||"not_started");
+    const [lbl,cls]=stMap[key]||["In progress","rev"];
+    const activeTag=w.workspace_id===activeWorkspaceId?` <span class="st-pill ok"><i></i>Active</span>`:"";
+    return `<tr>
+      <td><b>${esc(w.workspace_name||"Workspace")}</b>${activeTag}<small style="display:block;color:var(--text-3)">${esc(w.dataset_name||"No dataset yet")}</small></td>
+      <td class="nbi-num">${w.latest_period?esc(fmtPeriod(w.latest_period)):"—"}</td>
+      <td class="nbi-num">${esc(w.total_kpis||0)}</td>
+      <td class="nbi-num">${esc(w.approved||0)} / ${esc(w.total_kpis||0)}</td>
+      <td><span class="st-pill ${cls}"><i></i>${esc(lbl)}</span></td>
+      <td style="text-align:right"><button class="btn sm" data-act="ws-open" data-arg="${esc(w.workspace_id)}">Open close</button></td>
+    </tr>`;
+  }).join("");
+}
+async function switchWorkspace(wsId){
+  if(!wsId)return;
+  activeWorkspaceId=wsId;
+  try{localStorage.setItem("cb-ws",String(wsId));}catch{}
+  overviewFor=null;boardPackFor=null;detailFact=null;
+  toast("Switched workspace");
+  await loadPeriods();
+  nav("overview");
+}
+
+/* ---- GL Reclassification Alerts (Overview) ---- */
+let reclassItems=[], reclassDismissed=new Set();
+async function loadReclassifications(period){
+  const box=$("ov-reclass");if(!box||!period)return;
+  const key=`${activeDatasetId||0}:${period}`;
+  if(reclassDismissed.has(key)){box.style.display="none";return;}
+  try{
+    reclassItems=await api(`/insights/reclassifications?period=${encodeURIComponent(period)}`);
+  }catch{reclassItems=[];}
+  renderReclassifications(period);
+}
+function renderReclassifications(period){
+  const box=$("ov-reclass");if(!box)return;
+  if(!reclassItems||!reclassItems.length){box.style.display="none";box.innerHTML="";return;}
+  box.style.display="";
+  box.innerHTML=`<div class="reclass-head">
+      <b>${plural(reclassItems.length,"potential GL reclassification")} detected in ${esc(fmtPeriod(period,"long"))}</b>
+      <button class="btn sm" onclick="dismissReclass()">Dismiss</button>
+    </div>
+    <div>${reclassItems.map((r,i)=>`<div class="reclass-row">
+      <div><span class="mono">${esc(r.ended_metric)}</span> (${fmt(r.prior_value,"USD")} in ${esc(fmtPeriod(r.prior_period))}) ended as <span class="mono">${esc(r.started_metric)}</span> (${fmt(r.new_value,"USD")}) started · ${esc(r.diff_pct)}% diff</div>
+      <button class="btn sm write-only" data-act="reclass-log" data-arg="${i}">Log as Context Note</button>
+    </div>`).join("")}</div>`;
+}
+async function logReclassNote(i){
+  const r=reclassItems[i];if(!r)return;
+  try{
+    await api("/context",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      type:"event_note",
+      title:`GL Reclass: ${r.ended_metric} to ${r.started_metric}`,
+      body:r.message||`Account reclassification from ${r.ended_metric} to ${r.started_metric} in ${r.period}.`,
+      metric_tags:[r.ended_metric,r.started_metric],
+      effective_date:r.period,
+      scope:"dataset"
+    })});
+    toast("Reclassification saved to Context Library");
+    reclassItems.splice(i,1);
+    renderReclassifications(currentPeriod);
+  }catch(e){toast("Couldn't save note: "+errMsg(e));}
+}
+function dismissReclass(){
+  reclassDismissed.add(`${activeDatasetId||0}:${currentPeriod||""}`);
+  const box=$("ov-reclass");if(box){box.style.display="none";box.innerHTML="";}
+}
+
+/* ---- Prior-Month Commentary Diff (KPI Detail) ---- */
+function setDetailMode(mode){
+  const isDiff=mode==="diff";
+  const tC=$("d-tab-curr"),tD=$("d-tab-diff"),pC=$("d-curr-pane"),pD=$("d-diff-pane");
+  if(tC)tC.setAttribute("aria-pressed",String(!isDiff));
+  if(tD)tD.setAttribute("aria-pressed",String(isDiff));
+  if(pC)pC.style.display=isDiff?"none":"";
+  if(pD)pD.style.display=isDiff?"":"none";
+  if(isDiff)loadMetricDiff();
+}
+async function loadMetricDiff(){
+  const pane=$("d-diff-pane");if(!pane||!detailFact||!currentPeriod)return;
+  pane.innerHTML='<div class="loading"><span class="spin"></span> Comparing with prior close…</div>';
+  try{
+    const d=await api(`/facts/diff?metric=${encodeURIComponent(detailFact.metric)}&period=${encodeURIComponent(currentPeriod)}`);
+    const u=detailFact.unit||"USD";
+    const notes=(d.ongoing_notes||[]).length?`<div class="diff-notes"><div class="lbl">Carried-forward ongoing context</div>${d.ongoing_notes.map(n=>`<div class="diff-note-item"><b>${esc(n.title)}</b> <span class="st-pill ok"><i></i>Carried forward</span><p style="margin-top:4px">${esc(n.body)}</p></div>`).join("")}</div>`:"";
+    pane.innerHTML=`<div class="diff-grid">
+      <div class="diff-col">
+        <h4>Prior close · ${d.prior_period?esc(fmtPeriod(d.prior_period,"long")):"None"}</h4>
+        <div class="diff-val">${d.prior_value!=null?fmt(d.prior_value,u):"—"}</div>
+        <div class="diff-body">${d.prior_narrative?esc(d.prior_narrative):"No commentary recorded for the prior close."}</div>
+      </div>
+      <div class="diff-col">
+        <h4>This close · ${esc(fmtPeriod(d.period,"long"))}</h4>
+        <div class="diff-val">${d.current_value!=null?fmt(d.current_value,u):"—"} ${d.delta_pct!=null?`<span style="font-size:14px;color:var(--text-3)">(${d.delta_pct>0?"+":""}${esc(d.delta_pct)}%)</span>`:""}</div>
+        <div class="diff-body">${d.current_narrative?esc(d.current_narrative):"No commentary drafted for this close yet."}</div>
+      </div>
+    </div>${notes}`;
+  }catch(e){
+    pane.innerHTML=`<div class="an-empty">Could not compare closes: ${esc(errMsg(e))}</div>`;
+  }
+}
+
+/* ---- Read-Only QBO & Xero Connect Cards (Data & Imports) ---- */
+async function loadErpConnectors(show){
+  const box=$("erp-panel");if(!box)return;
+  if(!show||!canReview()){box.hidden=true;return;}
+  try{
+    const items=await api("/connectors/erp/status");
+    if(!Array.isArray(items)||!items.length){box.hidden=true;return;}
+    box.hidden=false;
+    box.innerHTML=`<h2>Connected accounting systems</h2>
+      <p class="psub">Closebrief requests read-only report scopes only and never posts journal entries or modifies your general ledger.</p>
+      <div class="erp-grid">${items.map(p=>`<div class="erp-card">
+        <div class="erp-top"><b>${esc(p.name)}</b><span class="ro-badge">READ-ONLY</span></div>
+        <div style="font-size:13px;color:var(--text-3)">${p.configured?'<span class="st-pill ok"><i></i>Ready to connect</span>':'<span class="st-pill neu"><i></i>OAuth credentials not configured</span>'}</div>
+        <div>${p.configured&&p.authorize_url
+          ?`<a class="btn sm primary" href="${esc(p.authorize_url)}" target="_blank" rel="noopener">Connect ${esc(p.name)}</a>`
+          :`<span style="font-size:12px;color:var(--text-3)">Available on Pro &amp; CAS Partner</span> <button type="button" class="btn sm" data-act="plan-contact" data-plan="Pro (In-House SMB)" data-price="$67/mo" style="margin-left:6px">Activate Pro</button>`}</div>
+      </div>`).join("")}</div>`;
+  }catch{box.hidden=true;}
+}
+
+/* ---- White-Label Branding Live Preview ---- */
+function syncBrandColor(val,src){
+  const txt=$("brand-accent"),pick=$("brand-accent-picker");
+  if(src==="picker"&&txt)txt.value=val;
+  if(src==="text"&&pick&&/^#[0-9a-fA-F]{6}$/.test(val.trim()))pick.value=val.trim();
+  paintBrandPreview();
+}
+function paintBrandPreview(){
+  const name=($("brand-name")?.value||"").trim()||"Closebrief";
+  const accent=($("brand-accent")?.value||"").trim();
+  const logo=($("brand-logo-url")?.value||"").trim();
+  const footer=($("brand-footer")?.value||"").trim()||"Prepared for Leadership";
+  const validHex=/^#[0-9a-fA-F]{6}$/.test(accent);
+  const col=validHex?accent:"var(--accent)";
+  if(validHex&&$("brand-accent-picker"))$("brand-accent-picker").value=accent;
+  const bar=$("bp-prev-bar"),firm=$("bp-prev-firm"),slot=$("bp-prev-logo-slot"),ft=$("bp-prev-foot-txt");
+  if(bar)bar.style.background=col;
+  if(firm){firm.textContent=name;firm.style.color=col;}
+  if(ft)ft.textContent=footer;
+  if(slot){
+    slot.innerHTML=/^https:\/\//i.test(logo)?`<img class="bp-prev-logo" src="${esc(logo)}" alt="${esc(name)} logo">`:"";
+  }
+}
+
+/* ---- Plan & Usage + Concierge Activation Modal (b.aditya.741@gmail.com, No Stripe) ---- */
+let planData=null, planCadence="annual";
+async function loadPlan(){
+  const sum=$("plan-summary"),grid=$("plan-grid");
+  if(!sum||!grid)return;
+  sum.innerHTML='<div class="loading"><span class="spin"></span> Loading plan and usage…</div>';
+  grid.innerHTML="";
+  try{
+    planData=await api("/workspace/plan");
+    const spend=Number(planData.month_to_date_usd||0);
+    const budget=planData.monthly_budget_usd;
+    const pctUsed=budget?Math.min(100,Math.round(spend/budget*100)):0;
+    sum.innerHTML=`<div class="plan-usage">
+      <div>
+        <div class="lbl">Current plan</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+          <b style="font-size:22px;text-transform:capitalize">${esc(planData.plan||"free")}</b>
+          <span class="st-pill ${planData.over_budget?"exc":"ok"}"><i></i>${planData.over_budget?"Over monthly budget":"Active"}</span>
+        </div>
+      </div>
+      <div class="plan-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-2)">
+          <span>Month-to-date AI usage</span>
+          <span class="nbi-num">$${spend.toFixed(4)} / ${budget!=null?"$"+Number(budget).toFixed(2):"Unlimited"}</span>
+        </div>
+        <div class="plan-bar"><i style="width:${pctUsed}%"></i></div>
+      </div>
+    </div>`;
+    renderPlanGrid();
+  }catch(e){
+    sum.innerHTML=screenError(e,"loadPlan()");
+  }
+}
+function setPlanCadence(c){
+  planCadence=c;
+  const a=$("pl-annual"),m=$("pl-monthly");
+  if(a)a.setAttribute("aria-pressed",String(c==="annual"));
+  if(m)m.setAttribute("aria-pressed",String(c==="monthly"));
+  renderPlanGrid();
+}
+function renderPlanGrid(){
+  const grid=$("plan-grid");if(!grid||!planData)return;
+  const cur=(planData.plan||"free").toLowerCase();
+  grid.innerHTML=(planData.catalog||[]).map(p=>{
+    const isCur=p.id===cur;
+    const isPartner=p.id==="partner";
+    const priceNum=planCadence==="annual"?(p.price_annual_monthly_usd??p.price_monthly_usd):p.price_monthly_usd;
+    const priceLabel=priceNum===0?"$0":`$${priceNum}/mo`;
+    const btn=isCur?`<button class="btn sm" disabled>Current plan</button>`
+      :priceNum===0?`<button class="btn sm" disabled>Free tier</button>`
+      :`<button class="btn sm ${isPartner?"primary":""}" data-act="plan-contact" data-plan="${esc(p.name)}" data-price="${esc(priceLabel)}">${esc(p.cta||"Upgrade")}</button>`;
+    return `<article class="plan-tier ${isPartner?"featured":""}">
+      ${p.badge?`<span class="st-pill ok" style="align-self:flex-start"><i></i>${esc(p.badge)}</span>`:""}
+      <h3>${esc(p.name)}</h3>
+      <div style="font-size:12px;color:var(--text-3)">${esc(p.scope||"")}</div>
+      <div class="plan-price">${priceNum===0?"$0":`$${priceNum}`}<small>${priceNum===0?" forever":"/mo"}</small></div>
+      <ul>${(p.highlights||[]).map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+      ${btn}
+    </article>`;
+  }).join("");
+}
+function openPlanContactModal(planName,priceLabel,cadence){
+  const cadLabel=cadence==="annual"?"Annual (15% off)":"Monthly";
+  const subject=`Closebrief ${planName} Activation (${cadLabel})`;
+  const body=`Hi Aditya,\n\nI'd like to activate the Closebrief ${planName} plan (${cadLabel} — ${priceLabel}).\n\n- Firm / Company name:\n- Number of entities / client closes per month:\n- Accounting system (QBO / Xero / Excel / NetSuite):\n- Closebrief account email: ${currentUser&&currentUser.email?currentUser.email:""}\n\nBest,\n`;
+  const mailto=`mailto:b.aditya.741@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  _openModalRaw({
+    title:`Activate ${planName} (${priceLabel})`,
+    okLabel:"Done",
+    body:`<div style="font-size:14px;line-height:1.6;color:var(--text-2);display:flex;flex-direction:column;gap:12px">
+      <p>We activate paid workspaces directly via invoice within 12 hours and help configure your QBO/Xero sync and white-labeled Board Pack template.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="st-pill ok"><i></i>No credit card today</span><span class="st-pill neu">Invoice or wire</span><span class="st-pill neu">Cancel anytime</span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input class="modal-field" id="plan-contact-email" value="b.aditya.741@gmail.com" readonly aria-label="Contact email" style="font-family:var(--font-mono)">
+        <button type="button" class="btn sm" data-act="copy-url" data-arg="b.aditya.741@gmail.com">Copy email</button>
+      </div>
+      <a class="btn primary" style="justify-content:center;text-decoration:none" href="${esc(mailto)}">Open pre-filled email</a>
+    </div>`,
+    getValue:()=>true
+  });
+}
+
+/* ---- Workspace Team Members & Invites (Settings -> Users) ---- */
+async function loadWorkspaceTeam(){
+  const mWrap=$("ws-members-wrap"),iWrap=$("ws-invites-wrap");
+  if(!mWrap||!iWrap||activeWorkspaceId==null)return;
+  try{
+    const [members,invites]=await Promise.all([
+      api(`/workspaces/${activeWorkspaceId}/members`).catch(()=>[]),
+      api("/workspaces/invites").catch(()=>[])
+    ]);
+    mWrap.innerHTML=members.length?`<div class="lbl" style="margin-bottom:6px">Workspace members</div>
+      <table class="kb-table"><thead><tr><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead><tbody>${members.map(m=>`<tr>
+        <td><b>${esc(m.email||m.user_id)}</b></td>
+        <td><span class="role-badge ${esc(m.role)}">${esc(m.role)}</span></td>
+        <td style="color:var(--text-3)">${esc(fmtDate(m.created_at))}</td>
+        <td style="text-align:right">${m.user_id!==currentUser.id?`<button class="btn sm write-only" data-act="member-remove" data-arg="${esc(m.user_id)}">Remove</button>`:""}</td>
+      </tr>`).join("")}</tbody></table>`:`<p class="sub">No workspace members listed yet.</p>`;
+    iWrap.innerHTML=invites.length?`<div class="lbl" style="margin-bottom:6px">Pending invites</div>
+      <table class="kb-table"><thead><tr><th>Email</th><th>Role</th><th>Created</th></tr></thead><tbody>${invites.map(v=>`<tr>
+        <td>${esc(v.email||"Any email with link")}</td>
+        <td><span class="role-badge ${esc(v.role)}">${esc(v.role)}</span></td>
+        <td style="color:var(--text-3)">${esc(fmtDate(v.created_at))}</td>
+      </tr>`).join("")}</tbody></table>`:"";
+  }catch{}
+}
+async function createWorkspaceInvite(){
+  const email=($("ws-inv-email")?.value||"").trim()||null;
+  const role=$("ws-inv-role")?.value||"analyst";
+  try{
+    const res=await api("/workspaces/invites",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,role})});
+    const box=$("ws-inv-created");
+    if(box){
+      box.style.display="";
+      box.innerHTML=`<div class="banner ok" style="margin-bottom:0;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <span>Invite link ready: <code style="font-family:var(--font-mono)">${esc(res.invite_url)}</code></span>
+        <button class="btn sm" data-act="copy-url" data-arg="${esc(res.invite_url)}">Copy link</button>
+      </div>`;
+    }
+    if($("ws-inv-email"))$("ws-inv-email").value="";
+    loadWorkspaceTeam();
+  }catch(e){toast("Couldn't create invite: "+errMsg(e));}
+}
+async function removeWorkspaceMember(uid){
+  if(!uid||activeWorkspaceId==null)return;
+  if(!await modalConfirm("Remove member","Remove this person from the current workspace?",{okLabel:"Remove"}))return;
+  try{
+    await api(`/workspaces/${activeWorkspaceId}/members/${encodeURIComponent(uid)}`,{method:"DELETE"});
+    toast("Member removed");
+    loadWorkspaceTeam();
+  }catch(e){toast("Couldn't remove member: "+errMsg(e));}
+}
+async function maybeAcceptInvite(){
+  const m=/^#invite=([A-Za-z0-9_-]+)$/.exec(location.hash||"");
+  if(!m)return;
+  try{
+    const res=await api("/workspaces/invites/accept",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:m[1]})});
+    if(res&&res.workspace_id){
+      activeWorkspaceId=res.workspace_id;
+      try{localStorage.setItem("cb-ws",String(res.workspace_id));}catch{}
+      history.replaceState(null,"","#overview");
+      toast("Joined workspace");
+    }
+  }catch(e){toast("Invite could not be accepted: "+errMsg(e));}
+}
+
+/* ---- Derived KPI List / Edit / Delete (Analyze) ---- */
+let derivedKpisCache=[];
+async function loadDerivedKpis(){
+  const box=$("kb-list");if(!box)return;
+  try{
+    derivedKpisCache=await api("/kpis/derived");
+    if(!derivedKpisCache.length){box.innerHTML="";return;}
+    box.innerHTML=`<div class="lbl" style="margin-bottom:6px">Existing custom KPIs</div>
+      <table class="kb-table"><thead><tr><th>Name</th><th>Formula</th><th>Unit</th><th>Category</th><th></th></tr></thead><tbody>${derivedKpisCache.map(k=>`<tr>
+        <td><b>${esc(k.name)}</b></td>
+        <td class="mono">${esc(k.formula)}</td>
+        <td>${esc(k.unit)}</td>
+        <td>${esc(k.category)}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="btn sm write-only" data-act="derived-edit" data-arg="${esc(k.id)}">Edit</button>
+          <button class="btn sm write-only" data-act="derived-del" data-arg="${esc(k.id)}">Delete</button>
+        </td>
+      </tr>`).join("")}</tbody></table>`;
+  }catch{box.innerHTML="";}
+}
+async function editDerivedKpi(id){
+  const k=derivedKpisCache.find(x=>x.id===id);if(!k)return;
+  const formula=await modalInput(`Edit formula for ${k.name}`,{label:"Formula",value:k.formula,okLabel:"Save formula",required:true});
+  if(formula==null)return;
+  try{
+    await api(`/kpis/derived/${id}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({formula})});
+    toast("Custom KPI updated");
+    await loadFacts();
+    loadDerivedKpis();
+  }catch(e){toast("Update failed: "+errMsg(e));}
+}
+async function deleteDerivedKpi(id){
+  const k=derivedKpisCache.find(x=>x.id===id);if(!k)return;
+  if(!await modalConfirm("Delete custom KPI",`Delete "${k.name}" from this dataset?`,{okLabel:"Delete"}))return;
+  try{
+    await api(`/kpis/derived/${id}`,{method:"DELETE"});
+    toast("Custom KPI deleted");
+    await loadFacts();
+    loadDerivedKpis();
+  }catch(e){toast("Delete failed: "+errMsg(e));}
+}
