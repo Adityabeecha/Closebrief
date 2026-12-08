@@ -6,11 +6,12 @@
 <title>Security — Closebrief</title>
 <meta name="description" content="Answers for a security or procurement review: AI provider, data location, access, audit trail, and what isn't in place yet.">
 <link rel="canonical" href="https://closebrief.onrender.com/security">
-<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <link rel="stylesheet" href="/theme.css">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
   a{color:var(--accent)}
   .wrap{max-width:720px;margin:0 auto;padding:40px 24px 80px}
   .back{display:inline-block;margin-bottom:28px;font-size:14px;font-weight:600;color:var(--text-3);text-decoration:none}
@@ -47,7 +48,7 @@
 
   <h2>AI provider</h2>
   <table>
-    <tr><th>Provider</th><td>OpenAI, through its API.</td></tr>
+    <tr><th>Provider</th><td>OpenAI / Anthropic, through their commercial APIs.</td></tr>
     <tr><th>What's sent</th><td>A KPI's computed figures, the notes that explain it, and any text you paste or question you ask. Your uploaded files aren't sent.</td></tr>
     <tr><th>Training</th><td>OpenAI doesn't train its models on API data. It keeps API data for up to 30 days for abuse monitoring.</td></tr>
     <tr><th>Hiding names</th><td>Words you list (company, customers, people) are swapped for placeholders before anything is sent, and put back in the reply.</td></tr>
@@ -57,11 +58,12 @@
   <table>
     <tr><th>Region</th><td>United States.</td></tr>
     <tr><th>Sub-processors</th><td>
-      <b>Render</b>: runs the app.<br>
-      <b>Supabase</b>: the Postgres database and email sign-in.<br>
-      <b>Upstash</b>: a Redis cache of drafted text, so the same request isn't paid for twice; entries expire on their own.<br>
-      <b>OpenAI</b>: drafting, as above.<br>
-      <b>Google</b>: only if you sign in with Google, or link a Google Sheet.<br>
+      <b>Render</b>: application hosting.<br>
+      <b>Supabase</b>: Postgres database and email sign-in.<br>
+      <b>Upstash</b>: Redis cache for drafted text (entries expire automatically).<br>
+      <b>OpenAI / Anthropic</b>: narrative drafting via zero-training commercial APIs.<br>
+      <b>Resend</b>: transactional email delivery for digests and alerts.<br>
+      <b>Google</b>: only if you sign in with Google or link a Google Sheet.<br>
       <b>Sentry</b>: crash reports, if error monitoring is switched on.</td></tr>
     <tr><th>In transit</th><td>HTTPS only, with HSTS.</td></tr>
     <tr><th>Retention</th><td>Uploaded files are deleted after 7 days; the figures stay with the dataset. Unused workspaces are deleted after 12 months. Full details are on the <a href="/privacy">privacy page</a>.</td></tr>
@@ -101,9 +103,8 @@
 
   <h2>Trust Kit for Finance &amp; Advisory Teams</h2>
   <ul>
-    <li><b>Read-only architecture (Zero GL write-back):</b> CloseBrief never posts journal entries or modifies QuickBooks, Xero, or your ERP.</li>
-    <li><b>Zero-Data-Retention LLM APIs:</b> Narrative drafting uses commercial API endpoints that do not train models on your financial data, and your workspace's <em>Hidden Words</em> list redacts company, customer, and people names into non-numeric placeholders before prompts or embeddings leave the server.</li>
-    <li><b>Subprocessors:</b> Render (application hosting), Supabase (Postgres + Auth), Upstash (Redis cache), OpenAI / Anthropic (narrative drafting), Resend (transactional email), Sentry (error monitoring).</li>
+    <li><b>Read-only architecture (Zero GL write-back):</b> Closebrief never posts journal entries or modifies QuickBooks, Xero, or your ERP.</li>
+    <li><b>Zero-Training Commercial APIs (Zero-Data-Retention option):</b> Narrative drafting uses commercial API endpoints that never train models on your financial data (with Zero-Data-Retention enterprise agreements supported where required), and your workspace's <em>Hidden Words</em> list redacts company, customer, and people names into non-numeric placeholders (<code>[Name A]</code>) before prompts or embeddings leave the server.</li>
     <li><b>Self-serve data export &amp; purge:</b> Workspace admins can export all data as JSON or permanently delete workspace datasets, commentary, and embeddings at any time from <em>Settings → Workspace and data</em>.</li>
   </ul>
 

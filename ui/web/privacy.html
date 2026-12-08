@@ -6,11 +6,12 @@
 <title>Privacy — Closebrief</title>
 <meta name="description" content="What Closebrief collects, where it goes, how long it's kept, and how to have it removed.">
 <link rel="canonical" href="https://closebrief.onrender.com/privacy">
-<link rel="icon" type="image/svg+xml" href="/vendor/brand/favicon.svg">
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <link rel="stylesheet" href="/theme.css">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
   a{color:var(--accent)}
   .wrap{max-width:720px;margin:0 auto;padding:40px 24px 80px}
   .back{display:inline-block;margin-bottom:28px;font-size:14px;font-weight:600;color:var(--text-3);text-decoration:none}
@@ -47,7 +48,7 @@
   <ul>
     <li><b>Hosting and storage:</b> the app runs on Render and keeps its data in a Supabase Postgres database.</li>
     <li><b>AI drafting:</b> when you draft commentary, ask a question or paste a document to turn into notes, the KPI's computed figures, the relevant notes, the pasted text and your question are sent to the AI provider (OpenAI, through its API) to write the text. Your files themselves aren't sent. OpenAI doesn't use API data to train its models, and keeps it for up to 30 days for abuse monitoring.</li>
-    <li><b>Hiding names from the AI:</b> in Settings → Workspace and data you can list words (your company, customers, people) that are replaced with placeholders like [Name 1] before anything is sent, and put back in what comes back.</li>
+    <li><b>Hiding names from the AI:</b> in Settings → Workspace and data you can list words (your company, customers, people) that are replaced with placeholders like [Name A] before anything is sent, and put back in what comes back.</li>
     <li><b>Error reports:</b> if error monitoring (Sentry) is switched on, crash reports may include the page or request where the error happened.</li>
     <li><b>Linked sources:</b> if you connect a Google Sheet or CSV link, Closebrief fetches that link to sync it.</li>
   </ul>
@@ -70,7 +71,7 @@
   </ul>
 
   <h2>Removing your data</h2>
-  <p>In <b>Settings → Workspace and data</b> you can download everything in your workspace as one file, and delete all of it in one step. You can also delete single datasets from the dataset menu. To have your account itself removed as well, open a request on the <a href="https://github.com/Adityabeecha/Closebrief/issues" rel="noopener">project's GitHub issues</a> from an account that lets you be identified.</p>
+  <p>In <b>Settings → Workspace and data</b> you can download everything in your workspace as one file, and delete all of it in one step. You can also delete single datasets from the dataset menu. To have your account itself removed as well, email <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> from your registered email address.</p>
 
   <h2>Changes</h2>
   <p>If this page changes, the date at the top changes with it.</p>

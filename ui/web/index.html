@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Closebrief — FP&A intelligence</title>
-<meta name="description" content="Closebrief drafts audit-ready variance commentary on your KPIs the moment the books close — deterministic numbers, AI-written prose, every figure verified.">
+<title>Closebrief — Month-end close commentary</title>
+<meta name="description" content="Closebrief computes every variance deterministically in code and drafts audit-ready month-end close commentary with every figure verified.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Closebrief — Narrative BI for FP&A">
-<meta property="og:description" content="Executive commentary on your KPIs the moment the books close. The AI never computes numbers; every figure is verified.">
+<meta property="og:title" content="Closebrief — Month-end close commentary">
+<meta property="og:description" content="Board-ready close commentary in 10 minutes. Every figure computed in code and verified.">
 <meta property="og:url" content="https://closebrief.onrender.com">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Closebrief — Narrative BI for FP&A">
+<meta name="twitter:title" content="Closebrief — Month-end close commentary">
 <meta name="twitter:description" content="Audit-ready variance commentary on your KPIs — deterministic numbers, AI-written prose, every figure verified.">
 
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
@@ -151,9 +151,9 @@
   .btn.primary:hover{background:linear-gradient(180deg,var(--accent),var(--accent-hi))}
   :root[data-theme="dark"] .btn.primary{background:var(--accent)}
   :root[data-theme="dark"] .btn.primary:hover{background:var(--accent-hi)}
-  /* Fixed red (not var(--red), which is light in dark mode) so white text stays legible. */
-  .btn.danger{background:var(--exception);border-color:var(--exception);color:#fff}
-  .btn.danger:hover{background:var(--exception);border-color:var(--exception)}
+  /* High-contrast danger text (white on #c8281c light, dark ink on #fb7185 dark) */
+  .btn.danger{background:var(--exception);border-color:var(--exception);color:var(--on-exception)}
+  .btn.danger:hover{background:var(--exception-hover);border-color:var(--exception-hover);color:var(--on-exception)}
   .modal-field{width:100%;padding:10px 12px;border:1px solid var(--b12);border-radius:8px;font-size:14px;background:var(--card);color:var(--ink);font-family:inherit}
   textarea.modal-field{resize:vertical;min-height:120px;line-height:1.5}
   .btn.sm{padding:6px 11px;font-size:12px}
@@ -198,7 +198,7 @@
 
   /* ---------------- CARDS ---------------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
-  .card{background:var(--card);border:1px solid var(--b08);border-left:3px solid var(--cat,var(--b08));border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:13px;box-shadow:0 1px 2px rgba(11,18,32,.04),0 4px 12px rgba(11,18,32,.03);transition:box-shadow .16s,transform .16s,border-color .16s}
+  .card{background:var(--card);border:1px solid var(--b08);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:13px;box-shadow:0 1px 2px rgba(11,18,32,.04),0 4px 12px rgba(11,18,32,.03);transition:box-shadow .16s,transform .16s,border-color .16s}
   .cat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cat,var(--mut2));flex:none;vertical-align:1px;margin-right:7px}
   .card.click{cursor:pointer}
   .card.click:hover{box-shadow:0 10px 30px rgba(11,18,32,.11);border-color:rgba(37,99,235,.35);transform:translateY(-2px)}
@@ -261,7 +261,7 @@
   .prev-comm{margin-top:10px;font-size:13px;color:var(--ink2,inherit)}
   .prev-comm summary{cursor:pointer;color:var(--mut);font-weight:600}
   .prev-comm p{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--b08)}
-  .reason-box{margin-top:10px;padding:12px;border:1px solid var(--b08);border-radius:10px}
+  .reason-box{margin-top:10px;padding:12px;border:1px solid var(--b08);border-radius:var(--r-md)}
   .reason-box textarea{width:100%;margin-top:6px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line,var(--b08));background:var(--card);color:inherit}
   .reason-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
   .rb-rec{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
@@ -307,7 +307,7 @@
   .export-menu button:hover{background:var(--bg2)}
   .export-menu b{font-size:13px;color:var(--ink2);font-weight:700}
   .export-menu span{font-size:12px;color:var(--mut2)}
-  #d-narr{font-size:17px;line-height:1.75;max-width:74ch}
+  #d-narr{font-size:17px;line-height:1.7;max-width:65ch}
   /* Narrative Drill-Down (v3.0): each sentence is a clickable, grounded span. */
   .gsent{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   .gsent.verified{text-decoration-color:color-mix(in srgb,var(--verified) 55%,transparent)}
@@ -416,9 +416,9 @@
   .tb-table{width:100%;border-collapse:collapse;font-size:13px}
   .tb-table td,.tb-table th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
   .tb-table td.num{text-align:right;font-family:var(--font-mono,monospace);white-space:nowrap}
-  .tb-src{font-size:11px;font-weight:600;color:var(--text-3)}
-  .tb-src.none{color:var(--warn,#b45309)}
-  .tb-scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .tb-src{font-size:12px;font-weight:600;color:var(--text-3)}
+  .tb-src.none{color:var(--review)}
+  .tb-scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-md)}
   .map-totals small,.imp-report small{color:var(--text-3)}
   .receipt-pane{margin-top:16px}
   .receipt-pane h2{font-size:16px;margin-bottom:4px}
@@ -439,7 +439,7 @@
   .q-col{min-width:0}
   .q-col .search,.q-col .search input{max-width:100%;box-sizing:border-box}
   .q-col .catbar{max-width:100%}
-  .est-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mut);background:var(--b04,rgba(127,127,127,.12));border:1px solid var(--b08)}
+  .est-tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--text-3);background:var(--surface-3);border:1px solid var(--line)}
   .fc-empty{color:var(--text-3);font-size:14px;display:flex;align-items:center;justify-content:center;height:100%}
   .kpi-grid select.ask{border-color:var(--review);box-shadow:0 0 0 1px var(--review)}
   .dir-note{font-size:12px;color:var(--text-3);white-space:nowrap}
@@ -499,7 +499,8 @@
   .lg-or{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--mut2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:var(--b12)}
   .g-btn-slot{min-height:44px;display:flex;justify-content:center}
-  .g-btn-slot>div,.g-btn-slot iframe{border-radius:8px!important;overflow:hidden!important;background:transparent!important;color-scheme:dark}
+  .g-btn-slot>div,.g-btn-slot iframe{border-radius:8px!important;overflow:hidden!important;background:transparent!important}
+  :root[data-theme="dark"] .g-btn-slot iframe{color-scheme:dark}
   .lg-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
 
   /* role badge + admin */
@@ -545,7 +546,7 @@
   .admin-table select{padding:5px 9px;border:1px solid var(--b12);border-radius:8px;font-weight:600}
 
   /* ---------------- A11Y ---------------- */
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
   main:focus{outline:none}
   .card.click:focus-visible{outline-offset:3px;border-radius:16px}
   .skip-link{position:fixed;top:-60px;left:12px;z-index:200;background:var(--accent);color:var(--on-accent);padding:9px 16px;border-radius:0 0 8px 8px;font-weight:700;font-size:13px;transition:top .18s}
@@ -727,7 +728,7 @@
     .lg-left li{align-items:flex-start;font-size:13px;line-height:1.45}
     .lg-left li svg{width:16px;height:16px;margin-top:1px}
     .lg-foot{margin-top:16px;padding-top:0;font-size:12px}
-    .lg-right{width:100%;min-height:auto;flex:1;justify-content:flex-start;padding:32px clamp(20px,8vw,56px) 48px;border-left:none;border-top:1px solid rgba(233,238,233,.08)}
+    .lg-right{width:100%;min-height:auto;flex:1;justify-content:flex-start;padding:32px clamp(20px,8vw,56px) 48px;border-left:none;border-top:1px solid var(--line)}
   }
   @media (max-width:600px){
     .lg-left{padding:22px 20px 20px}
@@ -777,7 +778,8 @@
   .fig-mark{font-family:var(--font-mono);font-variant-numeric:tabular-nums;background:var(--verified-wash);color:var(--verified);padding:1px 4px;border-radius:4px;font-weight:600}
   @media (max-width:760px){.mtabs a,.btn.sm,.nav-item{min-height:40px;display:inline-flex;align-items:center}}
   .btn.primary:active{transform:translateY(1px)}
-  .btn.danger,.btn.danger:hover{background:var(--exception);border-color:var(--exception);color:var(--surface)}
+  .btn.danger,.btn.danger:hover{background:var(--exception);border-color:var(--exception);color:var(--on-exception)}
+  .btn.danger:hover{background:var(--exception-hover);border-color:var(--exception-hover)}
   .linkbtn{border:none;background:none;color:var(--select);font-weight:700;cursor:pointer;padding:4px 2px;font-size:inherit}
   .tbtn,.cpill,.fpill,.fchip{border-radius:var(--r-pill);border-color:var(--line-strong);background:var(--surface)}
   .cpill.on{background:var(--text);border-color:var(--text);color:var(--surface)}
@@ -800,7 +802,7 @@
   .stmt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
   .stmt td:first-child{white-space:normal}
   .stmt tbody tr.kpi{cursor:pointer}
-  .stmt tbody tr.kpi:hover td{background:var(--surface-2,rgba(127,127,127,.06))}
+  .stmt tbody tr.kpi:hover td{background:var(--surface-2)}
   .stmt tr.cat td{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);padding-top:16px;background:none}
   .stmt td.muted{color:var(--text-3)}
   .contrib{min-width:0;font-size:13px}
@@ -945,10 +947,10 @@
   .mh-pill{font-size:13px;font-weight:700;border-radius:var(--r-pill);padding:3px 10px;background:var(--surface-3);color:var(--text-3);white-space:nowrap}
   .mh-pill.prog{background:var(--review-wash);color:var(--review)}
   .mh-pill.locked{background:var(--surface-3);color:var(--text-1,var(--ink))}
-  .ov-lock{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md,10px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .ov-lock{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .ov-lock p{margin:0;flex:1 1 260px;font-size:14px;color:var(--text-2)}
-  .ov-lock p b{color:var(--text-1,var(--ink))}
-  .ov-lock .warn{flex-basis:100%;color:var(--amber,#b26b00);font-weight:600}
+  .ov-lock p b{color:var(--text)}
+  .ov-lock .warn{flex-basis:100%;color:var(--review);font-weight:600}
   .ctx-locked-note{display:none;margin:0 0 14px}
   .close-locked.ctx-close .ctx-lockable{display:none!important}
   .close-locked.ctx-close .ctx-locked-note{display:block}
@@ -1094,8 +1096,8 @@
   .an-grid.an-one>.panel>h2{font-size:22px;font-weight:750;letter-spacing:-.025em;text-transform:none;color:var(--text);margin:0 0 4px}
   @media (max-width:900px){.ctx-split{grid-template-columns:1fr}}
   .period-ctl[hidden]{display:none!important}
-  .welcome{max-width:720px;margin:24px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:36px clamp(20px,4vw,48px)}
-  .welcome h1{font-size:clamp(26px,2.6vw,34px);font-weight:750;letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
+  .welcome{max-width:720px;margin:24px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:36px 40px}
+  .welcome h1{font-size:clamp(24px,2.4vw,32px);font-weight:750;letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
   .welcome-lede{font-size:17px;line-height:1.55;color:var(--text-2);margin:0 0 20px;max-width:56ch}
   .welcome-steps{margin-bottom:22px}
   .welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -1134,7 +1136,79 @@
     .seg.gran button{min-width:40px;min-height:40px}
     .ci{min-height:44px}
     .mtabs a{min-height:44px}
+    .pf-pill{min-height:40px}
   }
+
+  /* ===== Phase 9: Portfolio, Reclass, Diff, ERP, Branding Preview, Plan & Team ===== */
+  .pf-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .pf-pill{border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer}
+  .pf-pill[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .st-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .st-pill i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+  .st-pill.ok{color:var(--verified);background:var(--verified-wash)}
+  .st-pill.rev{color:var(--review);background:var(--review-wash)}
+  .st-pill.exc{color:var(--exception);background:var(--exception-wash)}
+  .st-pill.neu{color:var(--text-3);background:var(--surface-3)}
+
+  .reclass-box{border-color:var(--review);background:var(--review-wash)}
+  .reclass-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .reclass-head b{font-size:15px;color:var(--review)}
+  .reclass-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
+  .reclass-row:first-child{border-top:0}
+  .reclass-row .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+
+  .diff-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .diff-col{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:16px}
+  .diff-col h4{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin:0 0 8px}
+  .diff-val{font-family:var(--font-mono);font-size:20px;font-weight:600;color:var(--text);margin-bottom:10px}
+  .diff-body{font-size:15px;line-height:1.65;color:var(--text-2)}
+  .diff-notes{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .diff-note-item{padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin-top:8px;font-size:13px;color:var(--text-2)}
+
+  .erp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+  .erp-card{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+  .erp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .erp-top b{font-size:16px;color:var(--text)}
+  .ro-badge{font-family:var(--font-mono);font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);background:var(--verified-wash);color:var(--verified)}
+
+  .brand-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start;margin-top:12px}
+  .brand-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .brand-form .full{grid-column:1/-1}
+  .brand-color-row{display:flex;gap:8px;align-items:center}
+  .brand-color-row input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);cursor:pointer;flex:none}
+  .brand-preview{border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:22px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+  .bp-prev-bar{height:4px;width:52px;border-radius:4px;background:var(--accent)}
+  .bp-prev-logo{max-height:28px;max-width:140px;object-fit:contain;align-self:flex-start}
+  .bp-prev-firm{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .bp-prev-title{font-size:18px;font-weight:750;letter-spacing:-.02em;color:var(--text)}
+  .bp-prev-sub{font-size:13px;color:var(--text-3)}
+  .bp-prev-foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3);display:flex;justify-content:space-between;gap:8px}
+
+  .plan-usage{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .plan-bar-wrap{flex:1;min-width:220px}
+  .plan-bar{height:8px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden;margin-top:8px}
+  .plan-bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
+  .plan-cadence{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface);padding:3px}
+  .plan-cadence button{border:0;background:none;color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer}
+  .plan-cadence button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
+  .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+  .plan-tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative}
+  .plan-tier.featured{border:2px solid var(--accent)}
+  .plan-tier h3{font-size:16px;font-weight:750;letter-spacing:-.015em;text-transform:none;color:var(--text)}
+  .plan-price{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--text)}
+  .plan-price small{font-size:13px;font-weight:500;color:var(--text-3)}
+  .plan-tier ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:4px 0 auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
+  .plan-tier .btn{width:100%;justify-content:center;margin-top:8px}
+
+  .team-invite-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) auto;gap:10px;align-items:end;margin-bottom:14px}
+  .kb-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .kb-table th,.kb-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .kb-table th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)}
+  .kb-table td.mono{font-family:var(--font-mono);font-size:12px;color:var(--text-2)}
+
+  @media (max-width:1100px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-split{grid-template-columns:1fr}}
+  @media (max-width:720px){.diff-grid,.erp-grid,.plan-grid,.brand-form,.team-invite-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1142,14 +1216,14 @@
 <div id="login-gate">
   <div class="lg-left">
     <a class="brand" href="/" style="text-decoration:none;color:inherit" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
-    <h2>Executive commentary on your KPIs, the moment the books close.</h2>
-    <p>Closebrief reads your financials and explains the why, grounded in your own business context and audit-ready on every number.</p>
+    <h2>Board-ready close commentary in 10 minutes.</h2>
+    <p>Connect QuickBooks Online, Xero, or upload your trial balance. Closebrief computes every variance deterministically in code—AI writes only the words, and every figure is verified.</p>
     <ul>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Plain-English variance commentary, not just charts</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Every explanation grounded in your own context</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Audit-ready sources attached to every number</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Zero hallucinated numbers — every figure checked against computed facts</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only ERP sync &amp; Hidden Words redaction before AI</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>White-label Board Packs, Flux Workpapers &amp; accountless sign-off links</li>
     </ul>
-    <div class="lg-foot">Your data stays in your workspace · The AI never computes the numbers</div>
+    <div class="lg-foot">Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</div>
   </div>
   <div class="lg-right">
     <h3 id="lg-title">Sign in</h3>
@@ -1207,7 +1281,7 @@
     <div class="side-top">
       <div class="brand">
         <a class="mark" href="/" title="Closebrief home page" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div style="flex:1"><b class="wordmark">close<span>brief</span></b><span>FP&amp;A intelligence</span></div>
+        <div style="flex:1"><b class="wordmark">close<span>brief</span></b><span>Month-end close</span></div>
         <button class="theme-btn" id="theme-btn" title="Toggle dark mode (d)" aria-label="Toggle dark mode" onclick="toggleTheme()" style="width:28px;height:28px"></button>
         <button class="collapse-btn" onclick="toggleCollapse()" title="Collapse sidebar" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       </div>
@@ -1224,6 +1298,8 @@
     </div>
     <!-- Each close is a workspace: the list of closes is the main navigation. -->
     <nav class="nav" aria-label="Main">
+      <button class="nav-item write-only" data-view="portfolio" onclick="requestImportView('portfolio')" style="margin-bottom:8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Portfolio</button>
       <div class="closes-head">
         <div class="nav-label" id="closes-label">Closes</div>
         <div class="seg gran" id="gran-seg" role="group" aria-label="Period length">
@@ -1251,7 +1327,7 @@
       <div class="avatar" id="user-avatar">—</div>
       <div style="min-width:0;flex:1">
         <b id="user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">Workspace</b>
-        <span id="user-role"><span class="role-badge">CloseBrief</span></span>
+        <span id="user-role"><span class="role-badge">Closebrief</span></span>
       </div>
       <button class="logout" id="logout-btn" title="Sign out" style="display:none" onclick="signOut()" aria-label="Sign out">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
@@ -1268,6 +1344,7 @@
         <div class="mh-title">
           <h1 id="mh-title">Close</h1>
           <span class="mh-pill" id="mh-pill"></span>
+          <span class="mh-pill nbi-num" id="mh-unit-pill"></span>
         </div>
         <div class="mh-actions">
           <button class="btn jump-btn" onclick="openPalette()" aria-keyshortcuts="Control+K" title="Jump to a KPI or page (Ctrl K)">
@@ -1294,12 +1371,40 @@
       <div class="mh-sub">Workspace-wide: these apply to every close.</div>
       <nav class="mtabs" aria-label="Settings">
         <a href="#settings=costs" data-place="costs" class="admin-only">Cost and usage</a>
+        <a href="#settings=plan" data-place="plan">Plan and usage</a>
         <a href="#settings=notifications" data-place="notifications">Notifications</a>
         <a href="#settings=privacy" data-place="privacy">Workspace and data</a>
         <a href="#settings=users" data-place="admin" id="st-users" class="admin-only">Users</a>
         <a href="#settings=activity" data-place="activity">Activity</a>
       </nav>
     </header>
+
+    <!-- ---------- PORTFOLIO: Multi-Client Close Command Center ---------- -->
+    <section id="v-portfolio" class="wrap" style="display:none">
+      <div class="head">
+        <div>
+          <h1>Client close portfolio</h1>
+          <div class="sub">Every client workspace, its latest close progress, and approval status in one command center.</div>
+        </div>
+        <div class="head-actions">
+          <button class="btn" onclick="loadPortfolio()">Refresh</button>
+        </div>
+      </div>
+      <div class="pf-filters" id="pf-filters" role="group" aria-label="Filter client closes">
+        <button type="button" class="pf-pill" data-pf="all" aria-pressed="true" onclick="setPortfolioFilter('all')">All</button>
+        <button type="button" class="pf-pill" data-pf="in_progress" aria-pressed="false" onclick="setPortfolioFilter('in_progress')">In progress</button>
+        <button type="button" class="pf-pill" data-pf="ready" aria-pressed="false" onclick="setPortfolioFilter('ready')">Ready to share</button>
+        <button type="button" class="pf-pill" data-pf="locked" aria-pressed="false" onclick="setPortfolioFilter('locked')">Locked</button>
+        <button type="button" class="pf-pill" data-pf="not_started" aria-pressed="false" onclick="setPortfolioFilter('not_started')">Not started</button>
+      </div>
+      <div id="pf-state"></div>
+      <div class="panel" id="pf-table-wrap" style="display:none;overflow-x:auto">
+        <table class="admin-table">
+          <thead><tr><th>Client workspace</th><th>Latest close</th><th>KPIs</th><th>Approved</th><th>Status</th><th></th></tr></thead>
+          <tbody id="pf-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- ---------- OVERVIEW: what's left before this close can be shared ---------- -->
     <section id="v-overview" class="wrap" style="display:none">
@@ -1318,6 +1423,7 @@
         <p class="welcome-ro">Nothing has been imported into this workspace yet. An analyst or admin can import the first file.</p>
       </div>
       <div class="banner err" id="ov-scale-banner" style="display:none;margin-bottom:12px"></div>
+      <div class="pane reclass-box" id="ov-reclass" style="display:none;margin-bottom:16px"></div>
       <div class="ov-grid">
         <div class="pane ov-left">
           <h2 id="ov-check-title">What's left before this close can be shared</h2>
@@ -1337,12 +1443,17 @@
       <div class="bp-bar">
         <p id="bp-note">The board pack is built from the same computed figures and approved commentary as the KPIs tab.</p>
         <div class="bp-actions">
-          <button class="btn" onclick="copyCommentary()">Copy commentary</button>
-          <button class="btn" onclick="exportWord()">Word</button>
-          <button class="btn" onclick="exportExcel(this)">Excel (.xlsx)</button>
-          <button class="btn" onclick="exportFluxExcel(this)">Flux workpaper (.xlsx)</button>
-          <button class="btn" onclick="exportPPTX()">PowerPoint</button>
-          <button class="btn" onclick="exportPDF()">Print / save as PDF</button>
+          <div class="export">
+            <button class="btn" onclick="toggleBpExport(event)" aria-haspopup="true" aria-controls="bp-export-menu">Export<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="export-menu" id="bp-export-menu">
+              <button onclick="exportPDF()">Print / save as PDF</button>
+              <button onclick="exportWord()"><b>Word memo</b><span>Editable .doc narrative</span></button>
+              <button onclick="exportPPTX()"><b>PowerPoint deck</b><span>Editable .pptx slides</span></button>
+              <button onclick="exportExcel(this)"><b>Excel workbook (.xlsx)</b><span>KPIs, variances &amp; commentary</span></button>
+              <button onclick="exportFluxExcel(this)"><b>Auditor Flux Workpaper (.xlsx)</b><span>Flux sheet with materiality &amp; trace</span></button>
+              <button onclick="copyCommentary()"><b>Copy commentary</b><span>Paste directly into a memo or deck</span></button>
+            </div>
+          </div>
           <button class="btn primary" onclick="printBoardPack()">Print board pack</button>
         </div>
       </div>
@@ -1420,18 +1531,28 @@
         <div><h1 id="d-title">Metric</h1><div class="sub" id="d-sub"></div></div>
         <div class="head-actions">
           <button class="btn" id="d-rc-btn" onclick="loadRootCause()" title="Deterministic decomposition of what moved this metric">Why did this move?</button>
+          <button class="write-only btn" id="d-explain-btn" onclick="detailFact&&requestExplainLink(detailFact.metric)" title="Send an accountless 7-day link asking a stakeholder to explain this variance">Ask stakeholder</button>
           <button class="write-only btn" id="d-regen" onclick="regenDetail()">Regenerate</button>
         </div>
       </div>
       <div class="detail-grid">
         <!-- The commentary is the product: it comes before the charts (docs/ui-standard.md §1). -->
         <div class="panel full">
-          <h2 class="panel-h">Commentary</h2><div class="psub" id="d-narr-meta"></div>
+          <div class="diff-head">
+            <div><h2 class="panel-h">Commentary</h2><div class="psub" id="d-narr-meta" style="margin-bottom:0"></div></div>
+            <div class="kv-seg" role="group" aria-label="Commentary view">
+              <button type="button" id="d-tab-curr" aria-pressed="true" onclick="setDetailMode('current')">Current draft</button>
+              <button type="button" id="d-tab-diff" aria-pressed="false" onclick="setDetailMode('diff')">Compare vs. last close</button>
+            </div>
+          </div>
+          <div id="d-curr-pane">
           <div class="narr" id="d-narr"></div>
           <div id="d-why"></div>
           <details id="d-prev" class="prev-comm" style="display:none"><summary></summary><p></p></details>
           <div id="d-grounding" class="grounding" style="display:none"></div>
           <div class="chips" id="d-chips" style="margin-top:12px"></div>
+          </div>
+          <div id="d-diff-pane" style="display:none;margin-top:12px"></div>
           <div class="rev-strip" id="d-rev-strip" style="display:none">
             <span class="rev-badge none" id="d-rev-badge">Not approved yet</span>
             <button class="btn sm write-only" id="d-approve" onclick="reviewReport('approved')">Approve</button>
@@ -1555,6 +1676,7 @@
             </div>
             <div><button class="write-only btn primary" id="kb-btn" onclick="createDerivedKpi()">Create KPI</button></div>
           </div>
+          <div id="kb-list" style="margin-top:20px"></div>
         </div>
 
       </div>
@@ -1616,6 +1738,7 @@
       <div class="head"><div><h1>Import your financials</h1><div class="sub">Any layout works. We detect your columns; you confirm the mapping.</div></div></div>
       <div class="pane data-health" id="data-health" style="display:none"></div>
       <div class="pane receipt-pane" id="receipt-pane" style="display:none"></div>
+      <div class="panel erp-panel write-only" id="erp-panel" hidden style="margin-bottom:18px"></div>
       <h2 class="imp-h" id="imp-h">Import a file</h2>
       <div class="steps">
         <span class="step active" id="st-1" aria-current="step">1 · Upload</span>
@@ -1724,7 +1847,7 @@
           <button class="btn primary" id="sync-add" onclick="addSyncSource()">Connect</button>
         </div>
         <div id="sync-list"></div>
-        <p class="sync-note">Syncs also run on the schedule while the app is awake. On a free host that sleeps, use Sync now.</p>
+        <p class="sync-note">Scheduled syncs run automatically; use Sync now to pull the latest figures immediately.</p>
       </div>
     </section>
 
@@ -1764,20 +1887,44 @@
           <label class="lbl" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hs-fwd" checked> Allow a what-to-watch sentence</label>
           <label class="lbl">At most <select id="hs-max"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> sentences</label>
         </div>
-        <input id="hs-instr" maxlength="300" placeholder="Anything else, e.g. Use $M with one decimal; name the department first" style="width:100%;margin-top:10px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px">
-          <input id="brand-name" maxlength="80" placeholder="White-label firm name (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
-          <input id="brand-accent" maxlength="7" placeholder="Brand hex accent, e.g. #1e3a8a" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
-          <input id="brand-logo-url" maxlength="300" placeholder="HTTPS logo URL (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
-          <input id="brand-footer" maxlength="140" placeholder="Board pack footer (optional)" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit">
+        <div style="margin-top:12px">
+          <label class="lbl" for="hs-instr">Additional style instructions</label>
+          <input id="hs-instr" class="modal-field" maxlength="300" placeholder="e.g. Use $M with one decimal; name the department first">
         </div>
-        <div style="text-align:right;margin-top:8px"><button class="btn primary write-only" onclick="saveStyle()">Save style &amp; branding</button></div>
+        <div style="text-align:right;margin-top:12px"><button class="btn primary write-only" onclick="saveStyle()">Save house style</button></div>
+      </div>
+      <div class="panel" style="margin-bottom:16px">
+        <h2>White-label Board Pack branding</h2>
+        <p class="psub">Customize the firm name, accent color, logo, and footer shown on Board Packs and accountless client links.</p>
+        <div class="brand-split">
+          <div class="brand-form">
+            <div><label class="lbl" for="brand-name">Firm or practice name</label><input id="brand-name" class="modal-field" maxlength="80" placeholder="e.g. Northstar Advisory" oninput="paintBrandPreview()"></div>
+            <div><label class="lbl" for="brand-accent">Brand accent color</label>
+              <div class="brand-color-row">
+                <input type="color" id="brand-accent-picker" value="#047857" aria-label="Pick brand accent color" oninput="syncBrandColor(this.value,'picker')">
+                <input id="brand-accent" class="modal-field" maxlength="7" placeholder="#047857" oninput="syncBrandColor(this.value,'text')">
+              </div>
+            </div>
+            <div class="full"><label class="lbl" for="brand-logo-url">HTTPS logo URL (optional)</label><input id="brand-logo-url" class="modal-field" maxlength="300" placeholder="https://yourfirm.com/logo.png" oninput="paintBrandPreview()"></div>
+            <div class="full"><label class="lbl" for="brand-footer">Board Pack footer (optional)</label><input id="brand-footer" class="modal-field" maxlength="140" placeholder="Confidential · Prepared by Northstar Advisory" oninput="paintBrandPreview()"></div>
+            <div class="full" style="text-align:right"><button class="btn primary write-only" onclick="saveStyle()">Save branding</button></div>
+          </div>
+          <div class="brand-preview" id="brand-preview" aria-label="Live Board Pack cover preview">
+            <div class="bp-prev-bar" id="bp-prev-bar"></div>
+            <div id="bp-prev-logo-slot"></div>
+            <div class="bp-prev-firm" id="bp-prev-firm">Closebrief</div>
+            <div class="bp-prev-title">Monthly Close Board Pack</div>
+            <div class="bp-prev-sub">Deterministic KPIs · Verified Variance Commentary</div>
+            <div class="bp-prev-foot"><span id="bp-prev-foot-txt">Prepared for Leadership</span><span class="nbi-num">LIVE PREVIEW</span></div>
+          </div>
+        </div>
       </div>
       <div class="panel" style="margin-bottom:16px">
         <h2>Words hidden from the AI</h2>
-        <p class="psub">Company, customer or people names. Before anything is sent to the AI provider they're swapped for placeholders like [Name 1], and swapped back in what it writes. Figures are never changed.</p>
-        <textarea id="pv-terms" rows="5" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--b08);background:var(--card);color:inherit" placeholder="One per line, e.g.&#10;Northwind&#10;Globex&#10;Initech"></textarea>
-        <div style="text-align:right;margin-top:8px"><button class="btn primary write-only" onclick="savePrivacy()">Save</button></div>
+        <p class="psub">Company, customer or people names. Before anything is sent to the AI provider they're swapped for placeholders like [Name A], and swapped back in what it writes. Figures are never changed.</p>
+        <label class="lbl" for="pv-terms">Hidden terms (one per line)</label>
+        <textarea id="pv-terms" class="modal-field" rows="5" placeholder="One per line, e.g.&#10;Northwind&#10;Globex&#10;Initech"></textarea>
+        <div style="text-align:right;margin-top:10px"><button class="btn primary write-only" onclick="savePrivacy()">Save</button></div>
       </div>
       <div class="panel" style="margin-bottom:16px">
         <h2>Export everything</h2>
@@ -1790,6 +1937,22 @@
         <button class="btn danger write-only" onclick="deleteAllData()">Delete all data</button>
       </div>
     </section>
+    <!-- ---------- PLAN & USAGE ---------- -->
+    <section id="v-plan" class="wrap" style="display:none">
+      <div class="panel" id="plan-summary" style="margin-bottom:18px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-size:20px;font-weight:750;letter-spacing:-.02em">Plans for finance teams &amp; CAS firms</h2>
+          <div class="sub">Paid workspaces are activated directly via invoice within 12 hours — no credit card required today.</div>
+        </div>
+        <div class="plan-cadence" role="group" aria-label="Billing period">
+          <button type="button" id="pl-annual" aria-pressed="true" onclick="setPlanCadence('annual')">Annual · Save 15%</button>
+          <button type="button" id="pl-monthly" aria-pressed="false" onclick="setPlanCadence('monthly')">Monthly</button>
+        </div>
+      </div>
+      <div class="plan-grid" id="plan-grid"></div>
+    </section>
+
     <section id="v-notifications" class="wrap" style="display:none">
       <div class="head"><div><h1>Notifications</h1><div class="sub">Deliver digests and anomaly alerts to email, Slack, or a webhook</div></div></div>
       <div class="ctx-form three-col-form write-only" id="nt-form">
@@ -1847,6 +2010,20 @@
       </div>
       <table class="admin-table"><thead><tr><th>Email</th><th>User ID</th><th>Role</th><th>Since</th></tr></thead>
         <tbody id="admin-rows"></tbody></table>
+
+      <div class="panel" id="ws-team-panel" style="margin-top:20px">
+        <h2>Workspace members &amp; invites</h2>
+        <p class="psub">Invite teammates into this workspace with a direct link, or remove workspace access.</p>
+        <div class="team-invite-row write-only">
+          <div><label class="lbl" for="ws-inv-email">Teammate email (optional)</label><input id="ws-inv-email" class="modal-field" type="email" placeholder="analyst@firm.com"></div>
+          <div><label class="lbl" for="ws-inv-role">Role</label>
+            <select id="ws-inv-role" class="modal-field"><option value="analyst">Analyst</option><option value="executive">Executive</option><option value="admin">Admin</option></select></div>
+          <button class="btn primary" onclick="createWorkspaceInvite()">Create invite link</button>
+        </div>
+        <div id="ws-inv-created" style="display:none;margin-bottom:14px"></div>
+        <div id="ws-members-wrap"></div>
+        <div id="ws-invites-wrap" style="margin-top:16px"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -1926,6 +2103,8 @@
       <div class="sc-row"><span>Toggle dark mode</span><kbd>d</kbd></div>
       <div class="sc-row"><span>Generate all narratives</span><kbd>g</kbd></div>
       <div class="sc-row"><span>Export report</span><kbd>e</kbd></div>
+      <div class="sc-row"><span>Next / previous KPI</span><span><kbd>j</kbd><kbd>k</kbd></span></div>
+      <div class="sc-row"><span>Approve current KPI</span><kbd>a</kbd></div>
       <div class="sc-row"><span>This help</span><kbd>?</kbd></div>
     </div>
   </div>

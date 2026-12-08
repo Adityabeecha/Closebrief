@@ -21,7 +21,7 @@
   /* states: each always paired with a word */
   --verified:#067647;  --verified-wash:#e8f8ef;
   --review:#a1450a;    --review-wash:#fff6e5;
-  --exception:#c8281c; --exception-wash:#fdeeed;
+  --exception:#c8281c; --exception-hover:#a81f15; --exception-wash:#fdeeed; --on-exception:#ffffff;
   --select:#2563eb;    --select-wash:#e8f0fe; --on-select:#ffffff;
 
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
@@ -40,7 +40,7 @@
     --accent:#34d399; --accent-hover:#6ee7b7; --on-accent:#06120c;
     --verified:#34d399;  --verified-wash:rgba(52,211,153,.14);
     --review:#fbbf24;    --review-wash:rgba(251,191,36,.12);
-    --exception:#fb7185; --exception-wash:rgba(251,113,133,.13);
+    --exception:#fb7185; --exception-hover:#fda4af; --exception-wash:rgba(251,113,133,.13); --on-exception:#1a060a;
     --select:#8ab4ff;    --select-wash:rgba(138,180,255,.13); --on-select:#0b1220;
     --shadow:0 1px 0 rgba(0,0,0,.35),0 18px 44px -24px rgba(0,0,0,.85);
     --shadow-lg:0 1px 0 rgba(0,0,0,.4),0 40px 90px -30px rgba(0,0,0,.9);
@@ -55,7 +55,7 @@
   --accent:#34d399; --accent-hover:#6ee7b7; --on-accent:#06120c;
   --verified:#34d399;  --verified-wash:rgba(52,211,153,.14);
   --review:#fbbf24;    --review-wash:rgba(251,191,36,.12);
-  --exception:#fb7185; --exception-wash:rgba(251,113,133,.13);
+  --exception:#fb7185; --exception-hover:#fda4af; --exception-wash:rgba(251,113,133,.13); --on-exception:#1a060a;
   --select:#8ab4ff;    --select-wash:rgba(138,180,255,.13); --on-select:#0b1220;
   --shadow:0 1px 0 rgba(0,0,0,.35),0 18px 44px -24px rgba(0,0,0,.85);
   --shadow-lg:0 1px 0 rgba(0,0,0,.4),0 40px 90px -30px rgba(0,0,0,.9);
