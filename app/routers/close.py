@@ -153,10 +153,12 @@ def _summaries(conn, ds, granularity="month"):
         for summary in out:
             summary.update(cadence=CADENCE_LABELS.get(step, "month"), expected_count=per,
                            partial=len(summary["months"]) < per)
+    from app.close_control import lock_status_from_rows
+    all_lock_rows = conn.execute("SELECT * FROM close_locks WHERE dataset_id=?", (ds,)).fetchall()
     for summary in out:
         # A quarter is locked when every month it has figures for is locked (Q4 with
         # only October locked is locked; November isn't there to change).
-        summary.update(lock_status(conn, ds, summary["months"] or months_in(summary["period"], granularity, fiscal_start)))
+        summary.update(lock_status_from_rows(all_lock_rows, summary["months"] or months_in(summary["period"], granularity, fiscal_start)))
     out.sort(key=lambda x: sort_key(x["period"], fiscal_start), reverse=True)
     return out
 
@@ -188,7 +190,7 @@ def _activity(conn, ds, period, granularity="month"):
         ).fetchall()
     }
     result = []
-    for entry in audit.list_entries(conn, current_workspace(), limit=2147483647):
+    for entry in audit.list_entries(conn, current_workspace(), limit=500):
         report = reports.get(str(entry["entity_id"])) if entry["entity_type"] == "report" else None
         in_close = bool(report) and report[0] in covered_months
         close_entry = (entry["entity_type"] == "close" and str(entry["entity_id"]) == str(ds)

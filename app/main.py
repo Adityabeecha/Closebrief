@@ -99,6 +99,8 @@ async def lifespan(_app: "FastAPI"):
 
         threading.Thread(target=_seed, daemon=True).start()
     yield
+    from app.services import bg_executor
+    bg_executor.shutdown(wait=False)
 
 
 # The interactive API docs are for development; production doesn't publish its endpoint map.
@@ -311,7 +313,11 @@ async def _telemetry_middleware(request, call_next):
     while bucket and now - bucket[0] > 60:
         bucket.popleft()
     if len(bucket) >= _RATE_LIMIT_PER_MINUTE:
-        return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Rate limit exceeded"},
+            headers={"X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN"},
+        )
     bucket.append(now)
 
     t0 = time.perf_counter()

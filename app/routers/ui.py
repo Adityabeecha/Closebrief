@@ -92,4 +92,5 @@ def ui_vendor(filename: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="not found")
     # Windows mimetypes lacks woff2; wrong MIME makes browsers reject the font.
     media_type = "font/woff2" if path.suffix == ".woff2" else None
-    return FileResponse(path, media_type=media_type)
+    return FileResponse(path, media_type=media_type,
+                        headers={"Cache-Control": "public, max-age=604800, immutable"})

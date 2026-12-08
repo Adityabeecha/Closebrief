@@ -122,10 +122,14 @@ def ensure_report_unlocked(conn, report_id):
         ensure_commentary_unlocked(conn, row["dataset_id"], row["period"])
 
 
-def lock_status(conn, dataset_id, months):
-    rows = [r for r in conn.execute("SELECT * FROM close_locks WHERE dataset_id=?", (dataset_id,)).fetchall()
-            if r["period"] in months]
+def lock_status_from_rows(all_rows, months):
+    rows = [r for r in all_rows if r["period"] in months]
     locked = bool(months) and len(rows) == len(months)
     latest = max(rows, key=lambda r: timestamp_text(r["locked_at"])) if locked else None
     return {"locked": locked, "locked_at": timestamp_text(latest["locked_at"]) if latest else None,
             "locked_by": (latest["locked_by_email"] or latest["locked_by_id"] or "System") if latest else None}
+
+
+def lock_status(conn, dataset_id, months):
+    all_rows = conn.execute("SELECT * FROM close_locks WHERE dataset_id=?", (dataset_id,)).fetchall()
+    return lock_status_from_rows(all_rows, months)

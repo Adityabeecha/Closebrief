@@ -20,11 +20,11 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install (app + dev deps)
-        run: pip install .[dev]
+        run: pip install -r requirements.lock && pip install .[dev]
 
       - name: Full eval (recall, faithfulness, groundedness, Q&A)
         run: python -m eval.run

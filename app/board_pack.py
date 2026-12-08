@@ -195,22 +195,36 @@ def collect_facts(conn, dataset_id: int, period: str, trend_window: int = 12) ->
            ORDER BY ABS(COALESCE(cf.budget_var_abs, 0)) DESC, COALESCE(k.display_name, m.name)""",
         (period, dataset_id),
     ).fetchall()
+    if not rows:
+        return []
+    mids = [int(r["metric_id"]) for r in rows]
+    marks = ",".join("?" * len(mids))
+    # Batch approved reports (1 query instead of N)
+    rep_map: dict[int, dict] = {}
+    for rep in conn.execute(
+        f"""SELECT metric_id, id, narrative, faithfulness FROM generated_reports
+            WHERE metric_id IN ({marks}) AND period = ? AND review_status = 'approved'
+              AND (prompt_version IS NULL OR prompt_version NOT LIKE '%-digest')
+            ORDER BY id ASC""",
+        (*mids, period),
+    ).fetchall():
+        rep_map[int(rep["metric_id"])] = rep
+    # Batch trend history (1 query instead of N)
+    trend_map: dict[int, list[dict]] = {}
+    for t in conn.execute(
+        f"""SELECT metric_id, period, value, budget FROM metric_values
+            WHERE metric_id IN ({marks}) AND period <= ?
+            ORDER BY period ASC""",
+        (*mids, period),
+    ).fetchall():
+        trend_map.setdefault(int(t["metric_id"]), []).append(
+            {"period": t["period"], "value": t["value"], "budget": t["budget"]}
+        )
     out = []
     for r in rows:
-        rep = conn.execute(
-            """SELECT narrative, faithfulness FROM generated_reports
-               WHERE metric_id = ? AND period = ? AND review_status = 'approved'
-                 AND (prompt_version IS NULL OR prompt_version NOT LIKE '%-digest')
-               ORDER BY id DESC LIMIT 1""",
-            (r["metric_id"], period),
-        ).fetchone()
-        trend = [
-            {"period": t["period"], "value": t["value"], "budget": t["budget"]}
-            for t in reversed(conn.execute(
-                """SELECT period, value, budget FROM metric_values
-                   WHERE metric_id = ? AND period <= ? ORDER BY period DESC LIMIT ?""",
-                (r["metric_id"], period, trend_window)).fetchall())
-        ]
+        mid = int(r["metric_id"])
+        rep = rep_map.get(mid)
+        trend = trend_map.get(mid, [])[-trend_window:]
         out.append({
             "metric": r["metric"], "category": r["category"], "period": period,
             "value": r["value"], "unit": r["unit"], "currency": currency,

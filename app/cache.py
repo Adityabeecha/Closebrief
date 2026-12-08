@@ -67,13 +67,21 @@ class RedisCache:
     # one Upstash round trip, not two. Worst case: a data change made in the
     # last 5s serves one stale (still well-formed) cached narrative.
     _NS_MEMO_SECONDS = 5.0
+    _CIRCUIT_OPEN_SECONDS = 30.0
 
     def __init__(self, url: str) -> None:
         import redis
 
-        self._r = redis.from_url(url, socket_timeout=10, decode_responses=True)
+        self._r = redis.from_url(url, socket_timeout=2, socket_connect_timeout=2, decode_responses=True)
         self._ns_value: Optional[str] = None
         self._ns_fetched_at = 0.0
+        self._circuit_open_until = 0.0
+
+    def _tripped(self) -> bool:
+        return time.monotonic() < self._circuit_open_until
+
+    def _trip(self) -> None:
+        self._circuit_open_until = time.monotonic() + self._CIRCUIT_OPEN_SECONDS
 
     def _ns(self) -> str:
         now = time.time()
@@ -86,36 +94,48 @@ class RedisCache:
         return f"cb:{self._ns()}:{key}"
 
     def get(self, key: str) -> Optional[dict]:
+        if self._tripped():
+            return None
         try:
             raw = self._r.get(self._full(key))
             return json.loads(raw) if raw else None
         except Exception:
+            self._trip()
             return None  # cache is an optimization — never fail the request
 
     def set(self, key: str, value: dict, ttl_seconds: int) -> None:
+        if self._tripped():
+            return
         try:
             self._r.set(self._full(key), json.dumps(value, default=str), ex=ttl_seconds)
         except Exception:
-            pass
+            self._trip()
 
     def bump_namespace(self) -> None:
+        if self._tripped():
+            return
         try:
             self._ns_value = str(self._r.incr(self._NS_KEY))
             self._ns_fetched_at = time.time()
         except Exception:
-            pass
+            self._trip()
 
     def ping(self) -> bool:
+        if self._tripped():
+            return False
         try:
             return bool(self._r.ping())
         except Exception:
+            self._trip()
             return False
 
     def record(self, hit: bool) -> None:
+        if self._tripped():
+            return
         try:
             self._r.incr("cb:stats:hit" if hit else "cb:stats:miss")
         except Exception:
-            pass
+            self._trip()
 
     def stats(self) -> dict:
         try:
@@ -133,6 +153,7 @@ class RedisCache:
 
 class InMemoryCache:
     backend = "memory"
+    _MAX_ENTRIES = 1024
 
     def __init__(self) -> None:
         self._data: dict[str, tuple[float, dict]] = {}
@@ -154,10 +175,18 @@ class InMemoryCache:
         return value
 
     def set(self, key: str, value: dict, ttl_seconds: int) -> None:
-        self._data[self._full(key)] = (time.time() + ttl_seconds, value)
+        full = self._full(key)
+        if full not in self._data and len(self._data) >= self._MAX_ENTRIES:
+            now = time.time()
+            for k in [k for k, (exp, _) in self._data.items() if exp <= now]:
+                self._data.pop(k, None)
+            while len(self._data) >= self._MAX_ENTRIES:
+                self._data.pop(next(iter(self._data)), None)
+        self._data[full] = (time.time() + ttl_seconds, value)
 
     def bump_namespace(self) -> None:
         self._ns += 1
+        self._data.clear()
 
     def ping(self) -> bool:
         return True
