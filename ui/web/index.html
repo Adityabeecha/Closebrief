@@ -772,8 +772,10 @@
   /* actions */
   .btn{border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:650;font-size:14px}
   .btn:hover{background:var(--surface-3);border-color:var(--text-3)}
-  .btn.primary,.btn.primary:hover,:root[data-theme="dark"] .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none;transition:background-color .15s var(--ease)}
-  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none;transition:background-color .15s var(--ease)}
+  .btn.primary:hover,:root[data-theme="dark"] .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent)}
+  .fig-mark{font-family:var(--font-mono);font-variant-numeric:tabular-nums;background:var(--verified-wash);color:var(--verified);padding:1px 4px;border-radius:4px;font-weight:600}
+  @media (max-width:760px){.mtabs a,.btn.sm,.nav-item{min-height:40px;display:inline-flex;align-items:center}}
   .btn.primary:active{transform:translateY(1px)}
   .btn.danger,.btn.danger:hover{background:var(--exception);border-color:var(--exception);color:var(--surface)}
   .linkbtn{border:none;background:none;color:var(--select);font-weight:700;cursor:pointer;padding:4px 2px;font-size:inherit}
@@ -1238,7 +1240,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Context library</button>
       <button class="nav-item write-only" data-view="datahub" onclick="requestImportView('datahub')">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Data and imports</button>
-      <button class="nav-item admin-only" data-view="costs" data-group="settings" onclick="requestImportView('costs')">
+      <button class="nav-item write-only" data-view="privacy" data-group="settings" onclick="requestImportView(currentUser.role==='admin'?'costs':'privacy')">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
       <span id="nav-admin" hidden></span>
     </nav>
@@ -1246,10 +1248,10 @@
     <button class="nav-item" onclick="$('help-back').classList.add('open')" style="margin:2px 12px">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>How Closebrief works</button>
     <div class="side-foot">
-      <div class="avatar" id="user-avatar">AB</div>
+      <div class="avatar" id="user-avatar">—</div>
       <div style="min-width:0;flex:1">
-        <b id="user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">Aditya</b>
-        <span id="user-role"><span class="role-badge">FP&amp;A Lead</span></span>
+        <b id="user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">Workspace</b>
+        <span id="user-role"><span class="role-badge">CloseBrief</span></span>
       </div>
       <button class="logout" id="logout-btn" title="Sign out" style="display:none" onclick="signOut()" aria-label="Sign out">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
@@ -1291,10 +1293,10 @@
       <div class="mh-row"><div class="mh-title"><h1>Settings</h1></div></div>
       <div class="mh-sub">Workspace-wide: these apply to every close.</div>
       <nav class="mtabs" aria-label="Settings">
-        <a href="#settings=costs" data-place="costs">Cost and usage</a>
+        <a href="#settings=costs" data-place="costs" class="admin-only">Cost and usage</a>
         <a href="#settings=notifications" data-place="notifications">Notifications</a>
         <a href="#settings=privacy" data-place="privacy">Workspace and data</a>
-        <a href="#settings=users" data-place="admin" id="st-users">Users</a>
+        <a href="#settings=users" data-place="admin" id="st-users" class="admin-only">Users</a>
         <a href="#settings=activity" data-place="activity">Activity</a>
       </nav>
     </header>
@@ -1439,7 +1441,7 @@
           <p id="d-change-note" class="change-note" style="display:none"></p>
           <div id="d-readonly-approval" class="readonly-approval" style="display:none"></div>
           <div id="d-versions" style="display:none;margin:4px 0 10px"></div>
-          <div class="qa">
+          <div class="qa write-only">
             <input id="d-qa" placeholder="Ask about this metric, follow-ups welcome…" aria-label="Ask about this metric" onkeydown="if(event.key==='Enter')askQA()">
             <button class="btn" onclick="askQA()">Ask</button>
           </div>
@@ -1659,6 +1661,7 @@
           <div id="imp-suffix-wrap" style="display:none"><label for="imp-suffix" class="lbl" title="If the target dataset's metrics are named '<name> spend_usd' rather than just '<name>', enter the suffix here so budgets attach to the right one.">Metric name suffix (optional)</label>
             <input class="pill-btn" id="imp-suffix" placeholder="e.g. spend_usd" style="width:160px"></div>
           <div style="flex:1"></div>
+          <label style="font-size:13px;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="save-tpl" checked> Save as template</label>
           <button class="write-only btn primary" id="imp-confirm-btn" onclick="confirmMapping()">Confirm columns</button>
         </div>
         <div id="map-holder"></div>
@@ -1680,7 +1683,6 @@
             <select id="imp-domain">
               <option value="fpa">FP&amp;A: financials</option>
               <option value="marketing">Marketing &amp; Growth: acquisition funnel</option>
-              <option value="ops" disabled>Operations (coming soon)</option>
             </select></div>
           <div><label class="lbl" for="imp-plan-label">The budget column is</label>
             <input id="imp-plan-label" list="plan-labels" value="plan" style="width:150px" title="What the comparison column really is, so commentary doesn't call last year's actuals a budget">
@@ -1708,7 +1710,6 @@
         <p id="kpi-selection" role="status">Loading KPI choices…</p>
         <div class="kpi-finish">
           <label style="font-size:13px;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="auto-draft" checked> Draft the latest close's commentary</label>
-          <label style="font-size:13px;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="save-tpl" checked> Save as template</label>
           <button class="write-only btn primary" id="imp-finish" disabled aria-describedby="kpi-selection" onclick="confirmKpis()">Finish import</button>
         </div>
       </div>

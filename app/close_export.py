@@ -62,7 +62,11 @@ def _format(unit, currency, variance=False):
         return "#,##0"
     if unit == "number":
         return "#,##0.##"
-    return "#,##0.00"
+    from app.currency import symbol
+    mark = symbol(currency or "USD").replace('"', "")
+    if (currency or "USD").upper() == "JPY":
+        return f'"{mark}"#,##0'
+    return f'"{mark}"#,##0.00'
 
 
 def _number(value, unit=None, relative=False):
