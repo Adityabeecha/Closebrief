@@ -76,7 +76,7 @@
     ],
     true,
     [
-      "require_read"
+      "require_member"
     ]
   ],
   [
@@ -86,7 +86,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -226,7 +226,7 @@
     ],
     true,
     [
-      "require_read"
+      "require_member"
     ]
   ],
   [
@@ -236,7 +236,7 @@
     ],
     true,
     [
-      "require_write"
+      "require_ws_admin"
     ]
   ],
   [
@@ -246,7 +246,7 @@
     ],
     true,
     [
-      "require_write"
+      "require_ws_admin"
     ]
   ],
   [
@@ -534,7 +534,7 @@
     ],
     true,
     [
-      "require_member"
+      "require_write"
     ]
   ],
   [
@@ -718,7 +718,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -728,7 +728,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -738,7 +738,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -748,7 +748,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -758,7 +758,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -880,7 +880,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -890,7 +890,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -900,7 +900,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -910,7 +910,7 @@
     ],
     true,
     [
-      "require_admin"
+      "require_ws_admin"
     ]
   ],
   [
@@ -962,7 +962,7 @@
     ],
     true,
     [
-      "require_write"
+      "require_ws_admin"
     ]
   ],
   [
@@ -972,7 +972,7 @@
     ],
     true,
     [
-      "require_read"
+      "require_member"
     ]
   ],
   [
@@ -992,7 +992,7 @@
     ],
     true,
     [
-      "require_write"
+      "require_ws_admin"
     ]
   ],
   [
@@ -1012,7 +1012,7 @@
     ],
     true,
     [
-      "require_write"
+      "require_ws_admin"
     ]
   ],
   [

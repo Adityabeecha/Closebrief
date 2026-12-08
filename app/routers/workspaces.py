@@ -4,7 +4,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app import audit, workspaces
-from app.api import require_read, require_write  # noqa: E402
+from app.api import require_member, require_read, require_ws_admin  # noqa: E402
 from app.auth import (
     CurrentUser,
     _decode_token,
@@ -58,9 +58,12 @@ def auth_google(payload: dict, request: Request, response: Response) -> dict:
         result = sign_in_with_google(credential)
     except GoogleAuthError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
+    user_id = result.pop("user_id", None)
     conn = get_connection()
     try:
-        audit.record(conn, "login", "user", result["email"], actor_email=result["email"],
+        ws_id = workspaces.ensure_user_workspace(conn, user_id, result["email"]) if user_id else None
+        audit.record(conn, "login", "user", result["email"], actor_id=user_id,
+                     actor_email=result["email"], workspace_id=ws_id,
                      summary={"provider": "google", "role": result["role"]})
     except Exception:  # noqa: BLE001 - audit must never block a successful login
         pass
@@ -131,7 +134,7 @@ def whoami(request: Request, user: CurrentUser = Depends(get_current_user)) -> d
 @router.get("/workspaces")
 def list_workspaces(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
     """The caller's workspaces + which one is active for this request."""
-    conn = get_connection()
+    conn = get_connection(unscoped=True)
     try:
         mine = workspaces.list_user_workspaces(conn, user.id)
         active = getattr(request.state, "workspace_id", None)
@@ -166,7 +169,7 @@ def get_privacy(_: CurrentUser = Depends(require_read)) -> dict:
 
 
 @router.put("/workspace/privacy")
-def put_privacy(payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+def put_privacy(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
     """Words hidden from the AI provider (company, customer and people names)."""
     import json as _json
 
@@ -191,7 +194,7 @@ def put_privacy(payload: dict, user: CurrentUser = Depends(require_write)) -> di
 
 
 @router.get("/workspace/export")
-def export_workspace_data(user: CurrentUser = Depends(require_read)) -> Response:
+def export_workspace_data(user: CurrentUser = Depends(require_member)) -> Response:
     """Everything this workspace holds, as one JSON file."""
     import json as _json
     from datetime import datetime, timezone
@@ -199,9 +202,11 @@ def export_workspace_data(user: CurrentUser = Depends(require_read)) -> Response
     from app.datasets import current_workspace
     from app.privacy import export_workspace
 
+    ws = current_workspace()
+    if auth_active() and ws is None:
+        raise HTTPException(status_code=403, detail="Workspace context required")
     conn = get_connection()
     try:
-        ws = current_workspace()
         data = export_workspace(conn, ws)
         audit.record(conn, "export", "workspace", ws or 0, actor_id=user.id, actor_email=user.email,
                      summary={"datasets": len(data["datasets"])})
@@ -214,7 +219,7 @@ def export_workspace_data(user: CurrentUser = Depends(require_read)) -> Response
 
 
 @router.delete("/workspace/data")
-def delete_workspace_data(payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+def delete_workspace_data(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
     """Delete everything in this workspace: datasets, figures, commentary, notes, linked
     sources and uploads. The account, its members and the activity log stay. Requires
     {"confirm": "DELETE"}."""
@@ -249,7 +254,7 @@ def get_style(_: CurrentUser = Depends(require_read)) -> dict:
 
 
 @router.put("/workspace/style")
-def put_style(payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+def put_style(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
     """The team's house style for commentary (wording, length, forward-looking lines)."""
     import json as _json
 

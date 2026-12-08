@@ -13,6 +13,13 @@ reindexes (ContextStore.reindex_all) into the new dimension.
 import numpy as np
 
 from app.db import get_connection
+from app.db import get_connection as _db_get_connection
+
+
+def _conn():
+    if get_connection is _db_get_connection:
+        return get_connection(reuse_active=True)
+    return get_connection()
 
 
 def _to_pgvector(vec: np.ndarray) -> str:
@@ -34,7 +41,7 @@ class PgVectorStore:
     def add(self, ids: list[int], vectors: np.ndarray) -> None:
         if len(ids) == 0:
             return
-        conn = get_connection()
+        conn = _conn()
         try:
             for doc_id, vec in zip(ids, np.asarray(vectors, dtype=np.float32)):
                 conn.execute(
@@ -53,7 +60,7 @@ class PgVectorStore:
     def remove(self, ids: list[int]) -> None:
         if len(ids) == 0:
             return
-        conn = get_connection()
+        conn = _conn()
         try:
             for doc_id in ids:
                 conn.execute(
@@ -64,7 +71,7 @@ class PgVectorStore:
             conn.close()
 
     def search(self, query: np.ndarray, k: int) -> list[tuple[int, float]]:
-        conn = get_connection()
+        conn = _conn()
         try:
             rows = conn.execute(
                 f"""
@@ -87,7 +94,7 @@ class PgVectorStore:
 
     @property
     def size(self) -> int:
-        conn = get_connection()
+        conn = _conn()
         try:
             row = conn.execute(
                 f"SELECT COUNT(*) AS n FROM {self._table} WHERE dim = ?", (self.dim,)

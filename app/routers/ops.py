@@ -6,10 +6,10 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app import audit, connectors, review, scheduling
-from app.api import require_admin, require_read, require_write  # noqa: E402
+from app.api import require_admin, require_member, require_write, require_ws_admin  # noqa: E402
 from app.auth import CurrentUser
 from app.close_control import ensure_report_unlocked
-from app.config import resolved_vector_backend, settings
+from app.config import auth_active, resolved_vector_backend, settings
 from app.datasets import (
     _scope_pred,
     current_workspace,
@@ -73,7 +73,7 @@ def health() -> dict:
 def costs(_: CurrentUser = Depends(require_admin)) -> dict:
     """v1.2: spend by day and endpoint (from llm_calls), request latency
     p50/p95 (in-process ring buffer), and cache hit rate."""
-    conn = get_connection()
+    conn = get_connection(unscoped=True)
     try:
         if getattr(conn, "backend", "sqlite") == "postgres":
             day_expr = "to_char(created_at, 'YYYY-MM-DD')"
@@ -121,7 +121,7 @@ def costs(_: CurrentUser = Depends(require_admin)) -> dict:
 
 
 @router.get("/schedules")
-def list_schedules(_: CurrentUser = Depends(require_admin)) -> list[dict]:
+def list_schedules(_: CurrentUser = Depends(require_ws_admin)) -> list[dict]:
     conn = get_connection()
     try:
         return scheduling.list_jobs(conn)
@@ -130,7 +130,7 @@ def list_schedules(_: CurrentUser = Depends(require_admin)) -> list[dict]:
 
 
 @router.post("/schedules", status_code=201)
-def create_schedule(payload: dict, _: CurrentUser = Depends(require_admin)) -> dict:
+def create_schedule(payload: dict, _: CurrentUser = Depends(require_ws_admin)) -> dict:
     kind = (payload.get("kind") or "").strip()
     cadence = (payload.get("cadence") or "").strip()
     if kind not in scheduling.KINDS:
@@ -158,7 +158,7 @@ def create_schedule(payload: dict, _: CurrentUser = Depends(require_admin)) -> d
 
 
 @router.patch("/schedules/{job_id}")
-def update_schedule(job_id: int, payload: dict, _: CurrentUser = Depends(require_admin)) -> dict:
+def update_schedule(job_id: int, payload: dict, _: CurrentUser = Depends(require_ws_admin)) -> dict:
     conn = get_connection()
     try:
         scheduling.set_job_enabled(conn, job_id, bool(payload.get("enabled", True)))
@@ -168,7 +168,7 @@ def update_schedule(job_id: int, payload: dict, _: CurrentUser = Depends(require
 
 
 @router.delete("/schedules/{job_id}", status_code=204)
-def remove_schedule(job_id: int, _: CurrentUser = Depends(require_admin)) -> None:
+def remove_schedule(job_id: int, _: CurrentUser = Depends(require_ws_admin)) -> None:
     conn = get_connection()
     try:
         if not scheduling.delete_job(conn, job_id):
@@ -260,16 +260,19 @@ def feedback_endpoint(fb: FeedbackIn, user: CurrentUser = Depends(require_write)
 
 
 @router.get("/connectors")
-def list_connectors_endpoint(_: CurrentUser = Depends(require_read)) -> list[dict]:
+def list_connectors_endpoint(_: CurrentUser = Depends(require_member)) -> list[dict]:
+    ws = current_workspace()
+    if auth_active() and ws is None:
+        raise HTTPException(status_code=403, detail="Workspace context required")
     conn = get_connection()
     try:
-        return connectors.list_connectors(conn, current_workspace())
+        return connectors.list_connectors(conn, ws)
     finally:
         conn.close()
 
 
 @router.post("/connectors", status_code=201)
-def create_connector_endpoint(payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+def create_connector_endpoint(payload: dict, user: CurrentUser = Depends(require_ws_admin)) -> dict:
     kind = (payload.get("kind") or "").strip()
     name = (payload.get("name") or "").strip()
     if kind not in connectors.KINDS:
@@ -308,7 +311,7 @@ def sync_connector_endpoint(connector_id: int, user: CurrentUser = Depends(requi
 
 
 @router.delete("/connectors/{connector_id}", status_code=204)
-def delete_connector_endpoint(connector_id: int, _: CurrentUser = Depends(require_write)) -> None:
+def delete_connector_endpoint(connector_id: int, _: CurrentUser = Depends(require_ws_admin)) -> None:
     conn = get_connection()
     try:
         if not connectors.delete_connector(conn, connector_id, current_workspace()):
@@ -318,12 +321,15 @@ def delete_connector_endpoint(connector_id: int, _: CurrentUser = Depends(requir
 
 
 @router.get("/audit")
-def audit_list(_: CurrentUser = Depends(require_read)) -> list[dict]:
+def audit_list(_: CurrentUser = Depends(require_member)) -> list[dict]:
     """The active workspace's audit trail (recent first). Admin-relevant but
-    readable by any member for transparency."""
+    readable by any signed-in workspace member for transparency."""
+    ws = current_workspace()
+    if auth_active() and ws is None:
+        raise HTTPException(status_code=403, detail="Workspace context required")
     conn = get_connection()
     try:
-        entries = audit.list_entries(conn, current_workspace())
+        entries = audit.list_entries(conn, ws)
         # Say which KPI and close a report entry is about, not just its id.
         ids = sorted({int(e["entity_id"]) for e in entries
                       if e["entity_type"] == "report" and str(e["entity_id"]).isdigit()})
@@ -342,7 +348,7 @@ def audit_list(_: CurrentUser = Depends(require_read)) -> list[dict]:
 
 
 @router.get("/audit/verify")
-def audit_verify(_: CurrentUser = Depends(require_admin)) -> dict:
+def audit_verify(_: CurrentUser = Depends(require_ws_admin)) -> dict:
     """Recompute the hash chain to prove the trail hasn't been tampered with."""
     conn = get_connection()
     try:

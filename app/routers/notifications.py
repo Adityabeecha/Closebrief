@@ -6,7 +6,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api import CurrentUser, require_admin, require_write
+from app.api import CurrentUser, require_write, require_ws_admin
 from app.datasets import current_workspace
 from app.db import get_connection
 from app.notifications.channels import NotificationError, make_channel
@@ -16,7 +16,7 @@ router = APIRouter(tags=["notifications"])
 
 
 @router.get("/notifications/configs")
-def list_notification_configs(_: CurrentUser = Depends(require_admin)) -> list[dict]:
+def list_notification_configs(_: CurrentUser = Depends(require_ws_admin)) -> list[dict]:
     conn = get_connection()
     try:
         return notif_list_configs(conn, current_workspace())
@@ -25,7 +25,7 @@ def list_notification_configs(_: CurrentUser = Depends(require_admin)) -> list[d
 
 
 @router.post("/notifications/configs", status_code=201)
-def create_notification_config(payload: dict, _: CurrentUser = Depends(require_admin)) -> dict:
+def create_notification_config(payload: dict, _: CurrentUser = Depends(require_ws_admin)) -> dict:
     channel = payload.get("channel")
     if channel not in ("email", "slack", "webhook"):
         raise HTTPException(status_code=422, detail="channel must be email|slack|webhook")
@@ -45,7 +45,7 @@ def create_notification_config(payload: dict, _: CurrentUser = Depends(require_a
 
 
 @router.put("/notifications/{config_id}")
-def update_notification_config(config_id: int, payload: dict, _: CurrentUser = Depends(require_admin)) -> dict:
+def update_notification_config(config_id: int, payload: dict, _: CurrentUser = Depends(require_ws_admin)) -> dict:
     conn = get_connection()
     try:
         row = conn.execute(
@@ -72,7 +72,7 @@ def update_notification_config(config_id: int, payload: dict, _: CurrentUser = D
 
 
 @router.delete("/notifications/{config_id}", status_code=204)
-def delete_notification_config(config_id: int, _: CurrentUser = Depends(require_admin)) -> None:
+def delete_notification_config(config_id: int, _: CurrentUser = Depends(require_ws_admin)) -> None:
     conn = get_connection()
     try:
         conn.execute("DELETE FROM notification_configs WHERE id = ? AND workspace_id IS ?", (config_id, current_workspace()))
@@ -82,7 +82,7 @@ def delete_notification_config(config_id: int, _: CurrentUser = Depends(require_
 
 
 @router.post("/notifications/test/{config_id}")
-def test_notification_config(config_id: int, _: CurrentUser = Depends(require_admin)) -> dict:
+def test_notification_config(config_id: int, _: CurrentUser = Depends(require_ws_admin)) -> dict:
     """Send a sample anomaly alert through one config to verify delivery."""
     conn = get_connection()
     try:

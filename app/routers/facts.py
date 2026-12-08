@@ -646,7 +646,8 @@ def report_grounding(report_id: int, _: CurrentUser = Depends(require_read)) -> 
             body = ""
             if digits.isdigit():
                 b = conn.execute(
-                    "SELECT body FROM context_documents WHERE id = ?", (int(digits),)
+                    f"SELECT body FROM context_documents WHERE id = ? AND {_scope_pred()}",
+                    (int(digits),),
                 ).fetchone()
                 body = b["body"] if b else ""
             ctx.append(ContextSnippet(id=sid, type=s.get("type", "note"),

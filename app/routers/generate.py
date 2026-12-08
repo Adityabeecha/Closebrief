@@ -110,7 +110,7 @@ def _attach_contributors(conn, ds, metric_id, fact) -> None:
 
 
 @router.post("/generate-insight", response_model=InsightOutput)
-def generate_insight_endpoint(req: GenerateInsightRequest, user: CurrentUser = Depends(require_member)) -> InsightOutput:
+def generate_insight_endpoint(req: GenerateInsightRequest, user: CurrentUser = Depends(require_write)) -> InsightOutput:
     conn = get_connection()
     try:
         # Fail fast without the write lock; _persist_report re-checks under it.

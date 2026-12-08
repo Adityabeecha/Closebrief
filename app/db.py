@@ -10,6 +10,7 @@ a psycopg connection pool. DDL/migrations use the session pooler (port 5432)
 
 import re
 import sqlite3
+import threading
 from pathlib import Path
 
 from app.config import session_pool_url, settings
@@ -683,29 +684,83 @@ class _PgCursor:
 _GENERATED_ID_CACHE: dict[str, bool] = {}
 
 
+class _BorrowedConnection:
+    """Re-entrant view over a thread's already-checked-out PostgresConnection.
+    Prevents nested pool checkouts (e.g. PgVectorStore inside a route holding conn)
+    from deadlocking when concurrent requests equal max_size."""
+
+    def __init__(self, target: "PostgresConnection"):
+        self._target = target
+        self.backend = target.backend
+
+    def execute(self, sql: str, params=()):
+        return self._target.execute(sql, params)
+
+    def executemany(self, sql: str, seq_of_params):
+        return self._target.executemany(sql, seq_of_params)
+
+    def cursor(self):
+        return self._target.cursor()
+
+    def commit(self):
+        return self._target.commit()
+
+    def rollback(self):
+        return self._target.rollback()
+
+    def close(self):
+        # Owner closes the underlying pooled connection.
+        return None
+
+
+_active_pg_local = threading.local()
+
+
+def _active_pg_stack() -> list["PostgresConnection"]:
+    stack = getattr(_active_pg_local, "stack", None)
+    if stack is None:
+        stack = []
+        _active_pg_local.stack = stack
+    return stack
+
+
 class PostgresConnection:
     backend = "postgres"
 
-    def __init__(self, raw, pool=None):
+    def __init__(self, raw, pool=None, *, unscoped: bool = False):
         self._raw = raw
         self._pool = pool
+        self._unscoped = unscoped
+        self._rls_tx_scoped = False
+        self._tracked = False
 
-    def _set_rls_scope(self) -> None:
-        """Set the app.workspace_id GUC from the current tenant scope so RLS
-        policies filter to it. Empty string = 'unscoped' (policies allow all).
-        Failure must prevent the connection from reaching application queries."""
+    def _ensure_rls_tx(self) -> None:
+        """Set transaction-local app.workspace_id (`is_local=true`) at the start
+        of each transaction. Safe over Supavisor/PgBouncer transaction pooling
+        (port 6543): no session-level GUC leak and no spurious commit()."""
+        if not settings.rls_enabled or self._rls_tx_scoped:
+            return
         try:
-            from app.datasets import current_workspace
-            ws = current_workspace()
-            self._raw.execute("SELECT set_config('app.workspace_id', %s, false)",
-                              (str(int(ws)) if ws is not None else "",))
-            self._raw.commit()
+            if self._unscoped:
+                ws_val = ""
+            else:
+                from app.datasets import current_workspace
+                ws = current_workspace()
+                ws_val = str(int(ws)) if ws is not None else ""
+            self._raw.execute("SELECT set_config('app.workspace_id', %s, true)", (ws_val,))
+            self._rls_tx_scoped = True
         except Exception:
             try:
                 self._raw.rollback()
             except Exception:
                 pass
+            self._rls_tx_scoped = False
             raise
+
+    def _set_rls_scope(self) -> None:
+        """Apply transaction-local RLS scope for the current transaction."""
+        self._rls_tx_scoped = False
+        self._ensure_rls_tx()
 
     def _has_generated_id(self, table: str) -> bool:
         """Derive lastrowid support from serial/identity columns in this DB.
@@ -737,6 +792,7 @@ class PostgresConnection:
         return generated
 
     def execute(self, sql: str, params=()):
+        self._ensure_rls_tx()
         pg_sql = _translate(sql, has_params=bool(params))
         insert = _INSERT_TABLE.match(sql)
         outside = "".join(_SQL_PARTS.split(pg_sql)[::2])
@@ -757,6 +813,7 @@ class PostgresConnection:
         rows = [tuple(p) for p in seq_of_params]
         if not rows:
             return None
+        self._ensure_rls_tx()
         with self._raw.cursor() as cur:
             cur.executemany(_driver_sql(_translate(sql, has_params=True), has_params=True), rows)
         return None
@@ -766,22 +823,25 @@ class PostgresConnection:
 
     def commit(self):
         self._raw.commit()
+        self._rls_tx_scoped = False
 
     def rollback(self):
         self._raw.rollback()
+        self._rls_tx_scoped = False
 
     def close(self):
+        if self._tracked:
+            stack = _active_pg_stack()
+            if self in stack:
+                stack.remove(self)
+            self._tracked = False
+        self._rls_tx_scoped = False
         if self._pool is not None:
-            # Return to the pool clean; psycopg resets state on putconn. If the
-            # rollback fails the connection is poisoned (e.g. aborted txn on a
-            # broken socket) — discard it instead of handing the fault to the
-            # next request that draws it from the pool.
+            # Return to the pool clean; transaction-local RLS GUC clears on rollback.
+            # If rollback fails the connection is poisoned — discard it instead of
+            # handing the fault to the next request.
             try:
-                # Discard unfinished application work before scope cleanup.
                 self._raw.rollback()
-                if settings.rls_enabled:
-                    self._raw.execute("SELECT set_config('app.workspace_id', '', false)")
-                    self._raw.commit()
             except Exception:
                 try:
                     self._raw.close()
@@ -795,35 +855,55 @@ class PostgresConnection:
 
 
 _pg_pool = None
+_pg_pool_lock = threading.Lock()
 
 
 def _get_pg_pool():
     global _pg_pool
     if _pg_pool is None:
-        from psycopg.rows import dict_row
-        from psycopg_pool import ConnectionPool
+        with _pg_pool_lock:
+            if _pg_pool is None:
+                from psycopg.rows import dict_row
+                from psycopg_pool import ConnectionPool
 
-        _pg_pool = ConnectionPool(
-            settings.database_url,
-            min_size=0,
-            max_size=5,
-            kwargs={"row_factory": dict_row, "prepare_threshold": None},
-            open=True,
-        )
+                _pg_pool = ConnectionPool(
+                    settings.database_url,
+                    min_size=0,
+                    max_size=5,
+                    kwargs={"row_factory": dict_row, "prepare_threshold": None},
+                    open=True,
+                )
     return _pg_pool
 
 
-def get_connection():
-    """Postgres (pooled) when DATABASE_URL is set; SQLite otherwise."""
+def get_connection(*, unscoped: bool = False, reuse_active: bool = False):
+    """Postgres (pooled) when DATABASE_URL is set; SQLite otherwise.
+
+    Pass `unscoped=True` only for explicitly cross-tenant platform queries
+    (e.g. listing a user's own workspace memberships or platform-admin /costs).
+    Pass `reuse_active=True` in nested helpers (e.g. PgVectorStore) to share
+    the caller's active connection instead of checking out a second pool slot.
+    """
     if settings.database_url:
+        if reuse_active and not unscoped:
+            stack = _active_pg_stack()
+            if stack:
+                return _BorrowedConnection(stack[-1])
         pool = _get_pg_pool()
-        conn = PostgresConnection(pool.getconn(), pool)
+        conn = PostgresConnection(pool.getconn(), pool, unscoped=unscoped)
         if settings.rls_enabled:
             try:
                 conn._set_rls_scope()
             except Exception:
-                conn.close()
+                try:
+                    conn._raw.close()
+                except Exception:
+                    pass
+                pool.putconn(conn._raw)
                 raise
+        if not unscoped:
+            _active_pg_stack().append(conn)
+            conn._tracked = True
         return conn
     Path(settings.db_path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(settings.db_path)

@@ -115,13 +115,26 @@ app = FastAPI(
     openapi_url="/openapi.json" if _PUBLIC_DOCS else None,
 )
 
-# CORS: the frontend authenticates against Supabase directly (cross-origin) and
-# calls this API with a Bearer token (no cookies), so allow-any-origin is safe.
+# CORS: in production restrict cross-origin access to our own origin and
+# explicit headers/methods; dev/test remains permissive for local tooling.
+_CORS_ORIGINS = (
+    [settings.app_base_url.rstrip("/")]
+    if settings.environment == "prod" and settings.app_base_url
+    else ["*"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_CORS_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-Closebrief-Client",
+        "X-Closebrief-Demo",
+        "X-Dataset-Id",
+        "X-Workspace-Id",
+        "X-Scheduler-Token",
+    ],
 )
 
 # Paths reachable without a token: the app shell, health, the public auth config
@@ -142,20 +155,21 @@ _OPEN_PATHS = {"/", "/app", "/theme.css", "/app.js", "/health", "/auth/config", 
 # change could take up to the cache TTL to propagate. Move to Redis before scaling out.
 _RATE_BUCKETS: dict[str, deque] = defaultdict(deque)
 _RATE_LIMIT_PER_MINUTE = 240  # generous: the UI's generate-all bursts stay well under
+_MAX_RATE_BUCKETS = 4096      # hard cap so random-key spray cannot OOM the container
 # Bounds so request-spray (random paths / many IPs) can't grow these unboundedly.
 _MAX_LATENCY_PATHS = 200
 _last_bucket_sweep = 0.0
 
 
-def _sweep_rate_buckets(now: float) -> None:
-    """Drop visitor buckets with no requests in the last minute, at most once a minute,
-    so _RATE_BUCKETS stays proportional to *recently active* visitors, not all-time."""
+def _sweep_rate_buckets(now: float, *, force: bool = False) -> None:
+    """Drop visitor buckets with no requests in the last minute, at most once a minute
+    (or immediately when forced at cap), so _RATE_BUCKETS stays bounded."""
     global _last_bucket_sweep
-    if now - _last_bucket_sweep < 60:
+    if not force and now - _last_bucket_sweep < 60:
         return
     _last_bucket_sweep = now
-    for ip in [ip for ip, b in _RATE_BUCKETS.items() if not b or now - b[-1] > 60]:
-        del _RATE_BUCKETS[ip]
+    for key in [key for key, b in _RATE_BUCKETS.items() if not b or now - b[-1] > 60]:
+        del _RATE_BUCKETS[key]
 
 
 @app.middleware("http")
@@ -253,24 +267,39 @@ async def _security_headers(request, call_next):
 async def _telemetry_middleware(request, call_next):
     import hashlib
 
+    path = request.url.path
+    client_ip = request.client.host if request.client else "?"
+    if settings.trust_proxy_headers:
+        # The visitor can write anything at the START of X-Forwarded-For; each
+        # proxy appends what it saw at the END. CF-Connecting-IP is only trusted
+        # when explicitly enabled for Cloudflare deployments.
+        hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        cf_ip = request.headers.get("cf-connecting-ip", "").strip() if settings.trust_cloudflare_header else ""
+        client_ip = cf_ip or (hops[-1] if hops else client_ip)
+
+    # Pre-auth / open / sensitive endpoints must ALWAYS be keyed strictly by IP so
+    # an attacker cannot bypass rate limits or exhaust memory with random Bearer headers.
+    is_open_or_sensitive = (
+        path in _OPEN_PATHS
+        or path.startswith(("/auth/", "/approve", "/internal/"))
+    )
     authorization = request.headers.get("authorization", "")
-    scheme, _, token = authorization.partition(" ")
-    session = request.cookies.get("cb_session", "")
-    if scheme.lower() == "bearer" and token.strip():
-        visitor_key = "token:" + hashlib.sha256(authorization.encode()).hexdigest()
-    elif session:
+    scheme, _, raw_token = authorization.partition(" ")
+    norm_token = raw_token.strip()
+    session = request.cookies.get("cb_session", "").strip()
+    if not is_open_or_sensitive and scheme.lower() == "bearer" and norm_token:
+        visitor_key = "token:" + hashlib.sha256(norm_token.encode()).hexdigest()
+    elif not is_open_or_sensitive and session:
         visitor_key = "session:" + hashlib.sha256(session.encode()).hexdigest()
     else:
-        client_ip = request.client.host if request.client else "?"
-        if settings.trust_proxy_headers:
-            # The visitor can write anything at the START of X-Forwarded-For; each
-            # proxy appends what it saw at the END. Cloudflare's own header can't
-            # be set by the visitor, so prefer it, else take the last hop.
-            hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
-            client_ip = request.headers.get("cf-connecting-ip", "").strip() or (hops[-1] if hops else client_ip)
         visitor_key = "ip:" + client_ip
+
     now = time.time()
     _sweep_rate_buckets(now)
+    if visitor_key not in _RATE_BUCKETS and len(_RATE_BUCKETS) >= _MAX_RATE_BUCKETS:
+        _sweep_rate_buckets(now, force=True)
+        while len(_RATE_BUCKETS) >= _MAX_RATE_BUCKETS:
+            _RATE_BUCKETS.pop(next(iter(_RATE_BUCKETS)), None)
     bucket = _RATE_BUCKETS[visitor_key]
     while bucket and now - bucket[0] > 60:
         bucket.popleft()
@@ -282,7 +311,6 @@ async def _telemetry_middleware(request, call_next):
     response = await call_next(request)
     # Only record latency for real (matched) routes, and cap distinct paths so a
     # 404-spray of random URLs can't grow the dict without bound.
-    path = request.url.path
     if response.status_code != 404 and (path in _LATENCIES or len(_LATENCIES) < _MAX_LATENCY_PATHS):
         _LATENCIES[path].append((time.perf_counter() - t0) * 1000)
     return response
