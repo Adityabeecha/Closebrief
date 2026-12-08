@@ -1117,6 +1117,57 @@
       }
     }
   },
+  "/facts/diff": {
+    "get": {
+      "summary": "Facts Period Diff",
+      "description": "Prior-month commentary carry-forward & period diff ('What changed since last close?').\nReturns this period's vs prior period's figures, approved commentary, and any ongoing\ncontext notes carried forward. Deterministic \u2014 zero LLM calls.",
+      "operationId": "facts_period_diff_facts_diff_get",
+      "parameters": [
+        {
+          "name": "metric",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "title": "Metric"
+          }
+        },
+        {
+          "name": "period",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "title": "Period"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Response Facts Period Diff Facts Diff Get"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/reports/{report_id}/grounding": {
     "get": {
       "summary": "Report Grounding",
@@ -3612,6 +3663,128 @@
                 "type": "object",
                 "additionalProperties": true,
                 "title": "Response Approval Decision Approve Post"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/close/explain-link": {
+    "post": {
+      "summary": "Explain Link",
+      "description": "Create a 7-day accountless link asking a department head or client founder\nto explain one flagged KPI variance. Their reply saves straight into the\nworkspace's Context Library for that close.",
+      "operationId": "explain_link_close_explain_link_post",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "additionalProperties": true,
+              "type": "object",
+              "title": "Payload"
+            }
+          }
+        },
+        "required": true
+      },
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Response Explain Link Close Explain Link Post"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/explain": {
+    "get": {
+      "summary": "Explain Page",
+      "operationId": "explain_page_explain_get",
+      "parameters": [
+        {
+          "name": "t",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "title": "T"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "text/html": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    },
+    "post": {
+      "summary": "Explain Submit",
+      "operationId": "explain_submit_explain_post",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Payload"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Response Explain Submit Explain Post"
               }
             }
           }

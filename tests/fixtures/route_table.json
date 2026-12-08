@@ -170,6 +170,16 @@
     ]
   ],
   [
+    "/close/explain-link",
+    [
+      "POST"
+    ],
+    true,
+    [
+      "require_write"
+    ]
+  ],
+  [
     "/close/export.xlsx",
     [
       "GET"
@@ -468,7 +478,33 @@
     ]
   ],
   [
+    "/explain",
+    [
+      "GET"
+    ],
+    true,
+    []
+  ],
+  [
+    "/explain",
+    [
+      "POST"
+    ],
+    true,
+    []
+  ],
+  [
     "/facts",
+    [
+      "GET"
+    ],
+    true,
+    [
+      "require_read"
+    ]
+  ],
+  [
+    "/facts/diff",
     [
       "GET"
     ],

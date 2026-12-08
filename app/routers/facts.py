@@ -615,6 +615,99 @@ def _load_computed_fact(conn, metric: str, period: str) -> ComputedFact:
     })
 
 
+@router.get("/facts/diff")
+def facts_period_diff(metric: str, period: str, _: CurrentUser = Depends(require_read)) -> dict:
+    """Prior-month commentary carry-forward & period diff ('What changed since last close?').
+    Returns this period's vs prior period's figures, approved commentary, and any ongoing
+    context notes carried forward. Deterministic — zero LLM calls."""
+    metric = (metric or "").strip()
+    period = (period or "").strip()
+    if not metric or not period:
+        raise HTTPException(status_code=422, detail="metric and period are required")
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            raise HTTPException(status_code=404, detail="No active dataset")
+        mrow = conn.execute(
+            """SELECT m.id, m.name FROM metrics m
+               LEFT JOIN kpi_configs k ON k.dataset_id = m.dataset_id AND k.source_metric = m.name
+               WHERE m.dataset_id = ? AND (m.name = ? OR k.display_name = ?)
+               LIMIT 1""",
+            (ds, metric, metric),
+        ).fetchone()
+        if mrow is None:
+            raise HTTPException(status_code=404, detail=f"Metric '{metric}' not found")
+        mid = int(mrow["id"])
+        curr = conn.execute(
+            "SELECT period, value FROM computed_facts WHERE metric_id = ? AND period = ?",
+            (mid, period),
+        ).fetchone()
+        prior = conn.execute(
+            "SELECT period, value FROM computed_facts WHERE metric_id = ? AND period < ? ORDER BY period DESC LIMIT 1",
+            (mid, period),
+        ).fetchone()
+
+        def _latest_narr(p: str | None) -> str | None:
+            if not p:
+                return None
+            r = conn.execute(
+                """SELECT narrative FROM generated_reports
+                   WHERE metric_id = ? AND period = ?
+                     AND (prompt_version IS NULL OR prompt_version NOT LIKE '%-digest')
+                   ORDER BY CASE WHEN review_status = 'approved' THEN 0 ELSE 1 END, id DESC LIMIT 1""",
+                (mid, p),
+            ).fetchone()
+            return r["narrative"] if r else None
+
+        curr_val = float(curr["value"]) if curr and curr["value"] is not None else None
+        prior_val = float(prior["value"]) if prior and prior["value"] is not None else None
+        delta_abs = round(curr_val - prior_val, 2) if (curr_val is not None and prior_val is not None) else None
+        delta_pct = (
+            round((curr_val - prior_val) / abs(prior_val) * 100, 1)
+            if (delta_abs is not None and prior_val)
+            else None
+        )
+        # Ongoing context notes carried forward into this close
+        ongoing_rows = conn.execute(
+            f"""SELECT id, title, body, metric_tags, effective_date
+                FROM context_documents
+                WHERE (dataset_id = ? OR dataset_id IS NULL) AND {_scope_pred()}
+                  AND effective_until = 'ongoing'
+                  AND (effective_date IS NULL OR effective_date <= ?)
+                ORDER BY id DESC LIMIT 20""",
+            (ds, period),
+        ).fetchall()
+        ongoing = []
+        target_names = {metric.lower(), mrow["name"].lower()}
+        for r in ongoing_rows:
+            try:
+                tags = [str(t).strip().lower() for t in json.loads(r["metric_tags"] or "[]")]
+            except (TypeError, ValueError):
+                tags = []
+            if not tags or (set(tags) & target_names):
+                ongoing.append({
+                    "id": r["id"],
+                    "title": r["title"],
+                    "body": r["body"],
+                    "effective_date": r["effective_date"],
+                })
+        return {
+            "metric": metric,
+            "period": period,
+            "prior_period": prior["period"] if prior else None,
+            "current_value": curr_val,
+            "prior_value": prior_val,
+            "delta_abs": delta_abs,
+            "delta_pct": delta_pct,
+            "current_narrative": _latest_narr(period),
+            "prior_narrative": _latest_narr(prior["period"] if prior else None),
+            "ongoing_notes": ongoing,
+        }
+    finally:
+        conn.close()
+
+
 @router.get("/reports/{report_id}/grounding")
 def report_grounding(report_id: int, _: CurrentUser = Depends(require_read)) -> dict:
     """Narrative Drill-Down (v3.0): per-sentence attribution to the exact computed

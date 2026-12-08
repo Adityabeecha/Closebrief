@@ -145,7 +145,7 @@ _OPEN_PATHS = {"/", "/app", "/theme.css", "/app.js", "/health", "/auth/config", 
                "/auth/session", "/auth/logout", "/privacy", "/terms", "/openapi.json", "/docs", "/redoc",
                "/samples/fpa.csv", "/og.png", "/security",
                "/media/closebrief-tour.mp4", "/media/closebrief-tour.jpg",
-               "/approve"}   # a signed link for one close; the token is the permission
+               "/approve", "/explain"}   # signed links for one close/KPI; the token is the permission
 
 
 # ---- request telemetry: latency ring buffer + naive per-IP rate limit ----

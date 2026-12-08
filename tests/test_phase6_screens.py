@@ -50,6 +50,7 @@ def test_links_between_datasets_is_gone():
 
 
 def test_home_page_says_what_closebrief_is():
-    assert "A month-end commentary tool." in HOME
+    assert "Board-ready close commentary" in HOME
+    assert "Zero hallucinated numbers" in HOME
     assert "isn't a planning, budgeting or BI tool" in HOME
     assert "Tested like a control" not in HOME and "traced to its source" not in HOME
