@@ -99,6 +99,14 @@
   <h2>Changes</h2>
   <p>If this page changes, the date at the top changes with it.</p>
 
+  <h2>Trust Kit for Finance &amp; Advisory Teams</h2>
+  <ul>
+    <li><b>Read-only architecture (Zero GL write-back):</b> CloseBrief never posts journal entries or modifies QuickBooks, Xero, or your ERP.</li>
+    <li><b>Zero-Data-Retention LLM APIs:</b> Narrative drafting uses commercial API endpoints that do not train models on your financial data, and your workspace's <em>Hidden Words</em> list redacts company, customer, and people names into non-numeric placeholders before prompts or embeddings leave the server.</li>
+    <li><b>Subprocessors:</b> Render (application hosting), Supabase (Postgres + Auth), Upstash (Redis cache), OpenAI / Anthropic (narrative drafting), Resend (transactional email), Sentry (error monitoring).</li>
+    <li><b>Self-serve data export &amp; purge:</b> Workspace admins can export all data as JSON or permanently delete workspace datasets, commentary, and embeddings at any time from <em>Settings → Workspace and data</em>.</li>
+  </ul>
+
   <footer><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></footer>
 </main>
 </body>

@@ -224,3 +224,99 @@ def accept_invite(conn, token: str, user_id: str, user_email: str | None) -> dic
     conn.execute("UPDATE workspace_invites SET accepted = ? WHERE token = ?", (True, token))
     conn.commit()
     return {"workspace_id": int(row["workspace_id"]), "role": row["role"]}
+
+
+def portfolio_summary(conn, user_id: str) -> list[dict]:
+    """Multi-Client Close Command Center: one-shot portfolio overview across
+    every workspace `user_id` belongs to (Fractional CFO / CAS Partner view)."""
+    mine = list_user_workspaces(conn, user_id)
+    out = []
+    for ws in mine:
+        ws_id = ws["id"]
+        ds = conn.execute(
+            """SELECT id, name, currency, data_changed_at FROM datasets
+               WHERE workspace_id = ? AND COALESCE(is_demo, false) = false
+               ORDER BY is_active DESC, id DESC LIMIT 1""",
+            (ws_id,),
+        ).fetchone()
+        if ds is None:
+            out.append({
+                "workspace_id": ws_id,
+                "workspace_name": ws["name"],
+                "role": ws["role"],
+                "dataset_id": None,
+                "dataset_name": None,
+                "currency": "USD",
+                "latest_period": None,
+                "total_kpis": 0,
+                "drafted": 0,
+                "approved": 0,
+                "locked": False,
+                "shared": False,
+                "status": "not_started",
+            })
+            continue
+        ds_id = int(ds["id"])
+        p_row = conn.execute(
+            """SELECT MAX(cf.period) AS p FROM computed_facts cf
+               JOIN metrics m ON m.id = cf.metric_id WHERE m.dataset_id = ?""",
+            (ds_id,),
+        ).fetchone()
+        period = p_row["p"] if p_row and p_row["p"] else None
+        total_kpis = drafted = approved = 0
+        locked = shared = False
+        if period:
+            total_kpis = int(conn.execute(
+                """SELECT COUNT(DISTINCT m.id) AS n
+                   FROM metrics m
+                   JOIN computed_facts cf ON cf.metric_id = m.id AND cf.period = ?
+                   LEFT JOIN kpi_configs k ON k.dataset_id = m.dataset_id AND k.source_metric = m.name
+                   WHERE m.dataset_id = ?
+                     AND (NOT EXISTS (SELECT 1 FROM kpi_configs WHERE dataset_id = m.dataset_id) OR k.id IS NOT NULL)""",
+                (period, ds_id),
+            ).fetchone()["n"])
+            reps = conn.execute(
+                """SELECT gr.metric_id, gr.review_status
+                   FROM generated_reports gr JOIN metrics m ON m.id = gr.metric_id
+                   WHERE m.dataset_id = ? AND gr.period = ?
+                     AND (gr.prompt_version IS NULL OR gr.prompt_version NOT LIKE '%-digest')
+                   ORDER BY gr.id ASC""",
+                (ds_id, period),
+            ).fetchall()
+            latest_by_m = {int(r["metric_id"]): r["review_status"] for r in reps}
+            drafted = len(latest_by_m)
+            approved = sum(1 for st in latest_by_m.values() if st == "approved")
+            locked = conn.execute(
+                "SELECT 1 FROM close_locks WHERE dataset_id = ? AND period = ?",
+                (ds_id, period),
+            ).fetchone() is not None
+            shared = conn.execute(
+                "SELECT 1 FROM digest_runs WHERE dataset_id = ? AND period = ? LIMIT 1",
+                (ds_id, period),
+            ).fetchone() is not None
+        if locked:
+            status = "locked"
+        elif shared:
+            status = "shared"
+        elif total_kpis and approved >= total_kpis:
+            status = "ready"
+        elif drafted or total_kpis:
+            status = "in_progress"
+        else:
+            status = "not_started"
+        out.append({
+            "workspace_id": ws_id,
+            "workspace_name": ws["name"],
+            "role": ws["role"],
+            "dataset_id": ds_id,
+            "dataset_name": ds["name"],
+            "currency": ds["currency"] or "USD",
+            "latest_period": period,
+            "total_kpis": total_kpis,
+            "drafted": drafted,
+            "approved": approved,
+            "locked": locked,
+            "shared": shared,
+            "status": status,
+        })
+    return out

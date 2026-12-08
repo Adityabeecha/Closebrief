@@ -250,6 +250,16 @@
     ]
   ],
   [
+    "/connectors/erp/status",
+    [
+      "GET"
+    ],
+    true,
+    [
+      "require_ws_admin"
+    ]
+  ],
+  [
     "/connectors/{connector_id}",
     [
       "DELETE"
@@ -1125,6 +1135,16 @@
     "/workspaces/invites/accept",
     [
       "POST"
+    ],
+    true,
+    [
+      "require_member"
+    ]
+  ],
+  [
+    "/workspaces/portfolio",
+    [
+      "GET"
     ],
     true,
     [

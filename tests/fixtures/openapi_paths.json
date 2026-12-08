@@ -1916,6 +1916,30 @@
       }
     }
   },
+  "/workspaces/portfolio": {
+    "get": {
+      "summary": "Workspace Portfolio",
+      "description": "Multi-Client Close Command Center: status across all client workspaces\nbelonging to the signed-in user (Fractional CFO / CAS Partner view).",
+      "operationId": "workspace_portfolio_workspaces_portfolio_get",
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "title": "Response Workspace Portfolio Workspaces Portfolio Get"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/workspaces/{ws_id}/members": {
     "get": {
       "summary": "List Ws Members",
@@ -2593,6 +2617,30 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/connectors/erp/status": {
+    "get": {
+      "summary": "Erp Oauth Status",
+      "description": "Read-only QuickBooks Online & Xero OAuth configuration status.",
+      "operationId": "erp_oauth_status_connectors_erp_status_get",
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "title": "Response Erp Oauth Status Connectors Erp Status Get"
               }
             }
           }
@@ -3488,6 +3536,16 @@
             "type": "string",
             "default": "month",
             "title": "Granularity"
+          }
+        },
+        {
+          "name": "include_flux",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean",
+            "default": false,
+            "title": "Include Flux"
           }
         }
       ],
