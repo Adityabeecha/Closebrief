@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
 <meta name="twitter:title" content="Closebrief — Month-end close commentary">
 <meta name="twitter:description" content="Audit-ready variance commentary on your KPIs — deterministic numbers, AI-written prose, every figure verified.">
 
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <!-- Above-the-fold fonts: preload so first paint doesn't swap from the fallback. -->
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/redhat-mono.woff2" crossorigin>
@@ -40,9 +40,14 @@
     --wash:var(--pad); --pop:var(--ink); --pop-ink:var(--sheet);
   }
   html{transition:background-color .3s ease,color .2s ease}
-  /* Native controls (select dropdowns, date pickers, scrollbars) follow the theme. */
+  /* Native controls (select dropdowns, date pickers, scrollbars) follow Night Stone. */
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="dark"] select,:root[data-theme="dark"] option{background:var(--card);color:var(--ink)}
+  :root[data-theme="dark"] .side{background:var(--surface);border-right-color:var(--line)}
+  :root[data-theme="dark"] .ws-btn{background:var(--surface-2);border-color:var(--line-strong)}
+  :root[data-theme="dark"] .card,:root[data-theme="dark"] .plan-tier{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  :root[data-theme="light"] .side{background:var(--surface-2);border-right-color:var(--line)}
+  :root[data-theme="light"] .ws-btn{background:var(--surface);border-color:var(--line-strong)}
   html,body{min-width:0;max-width:100%}
   body{font-family:var(--font-sans);background:var(--pad);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
@@ -88,7 +93,7 @@
   .side{width:250px;flex:none;background:var(--card);border-right:1px solid var(--b08);display:flex;flex-direction:column;height:100%}
   .side-top{padding:20px 18px 14px;display:flex;flex-direction:column;gap:14px}
   .brand{display:flex;align-items:center;gap:10px}
-  .brand .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 6px var(--verified-wash)}
+  .brand .mark{width:30px;height:30px;border-radius:8px;background:none;display:flex;align-items:center;justify-content:center;flex:none}
   .brand b{font-weight:700;font-size:15px;letter-spacing:-.01em;display:block;line-height:1.1}
   .brand span{font-size:12px;color:var(--mut2);font-weight:500}
   .ws{position:relative}
@@ -1140,9 +1145,10 @@
   }
 
   /* ===== Phase 9: Portfolio, Reclass, Diff, ERP, Branding Preview, Plan & Team ===== */
+  .nav-practice{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
   .pf-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .pf-pill{border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer}
-  .pf-pill[aria-pressed="true"]{background:var(--text);color:var(--surface);border-color:var(--text)}
+  .pf-pill[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   .st-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap}
   .st-pill i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
   .st-pill.ok{color:var(--verified);background:var(--verified-wash)}
@@ -1150,7 +1156,7 @@
   .st-pill.exc{color:var(--exception);background:var(--exception-wash)}
   .st-pill.neu{color:var(--text-3);background:var(--surface-3)}
 
-  .reclass-box{border-color:var(--review);background:var(--review-wash)}
+  .reclass-box{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--review)}
   .reclass-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
   .reclass-head b{font-size:15px;color:var(--review)}
   .reclass-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
@@ -1189,11 +1195,11 @@
   .plan-bar-wrap{flex:1;min-width:220px}
   .plan-bar{height:8px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden;margin-top:8px}
   .plan-bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
-  .plan-cadence{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface);padding:3px}
-  .plan-cadence button{border:0;background:none;color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer}
-  .plan-cadence button[aria-pressed="true"]{background:var(--text);color:var(--surface)}
-  .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
-  .plan-tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative}
+  .plan-cadence{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);background:var(--surface-3);padding:3px}
+  .plan-cadence button{border:1px solid transparent;background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);cursor:pointer}
+  .plan-cadence button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+  .plan-tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:10px;position:relative}
   .plan-tier.featured{border:2px solid var(--accent)}
   .plan-tier h3{font-size:16px;font-weight:750;letter-spacing:-.015em;text-transform:none;color:var(--text)}
   .plan-price{font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--text)}
@@ -1298,8 +1304,11 @@
     </div>
     <!-- Each close is a workspace: the list of closes is the main navigation. -->
     <nav class="nav" aria-label="Main">
-      <button class="nav-item write-only" data-view="portfolio" onclick="requestImportView('portfolio')" style="margin-bottom:8px">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Portfolio</button>
+      <div class="nav-practice write-only">
+        <div class="nav-label">Practice</div>
+        <button class="nav-item" data-view="portfolio" onclick="requestImportView('portfolio')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Portfolio</button>
+      </div>
       <div class="closes-head">
         <div class="nav-label" id="closes-label">Closes</div>
         <div class="seg gran" id="gran-seg" role="group" aria-label="Period length">
@@ -1446,7 +1455,7 @@
           <div class="export">
             <button class="btn" onclick="toggleBpExport(event)" aria-haspopup="true" aria-controls="bp-export-menu">Export<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             <div class="export-menu" id="bp-export-menu">
-              <button onclick="exportPDF()">Print / save as PDF</button>
+              <button onclick="exportPDF()"><b>Print / save as PDF</b><span>Print-ready PDF report</span></button>
               <button onclick="exportWord()"><b>Word memo</b><span>Editable .doc narrative</span></button>
               <button onclick="exportPPTX()"><b>PowerPoint deck</b><span>Editable .pptx slides</span></button>
               <button onclick="exportExcel(this)"><b>Excel workbook (.xlsx)</b><span>KPIs, variances &amp; commentary</span></button>

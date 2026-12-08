@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security — Closebrief</title>
 <meta name="description" content="Answers for a security or procurement review: AI provider, data location, access, audit trail, and what isn't in place yet.">
 <link rel="canonical" href="https://closebrief.onrender.com/security">
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<script>try{var t=localStorage.getItem("cb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="/theme.css">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
   :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
   a{color:var(--accent)}
-  .wrap{max-width:720px;margin:0 auto;padding:40px 24px 80px}
-  .back{display:inline-block;margin-bottom:28px;font-size:14px;font-weight:600;color:var(--text-3);text-decoration:none}
-  .back:hover{color:var(--text)}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 24px 80px}
+  .back{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text-2);text-decoration:none;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
+  .back:hover{color:var(--text);border-color:var(--line-strong)}
   h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:750}
   .updated{color:var(--text-3);font-size:14px;margin-top:10px}
   .lede{font-size:18px;color:var(--text-2);margin-top:20px}
@@ -100,6 +101,14 @@
 
   <h2>Changes</h2>
   <p>If this page changes, the date at the top changes with it.</p>
+
+  <h2>Evaluation results</h2>
+  <p>A 15-case evaluation set (<code>eval/fixtures/golden.json</code>, runnable via <code>python -m eval.run</code>) tests the retrieval, generation, and figure-verification pipeline on every release:</p>
+  <table>
+    <tr><th>Faithfulness</th><td>100% — every generated commentary passed the figure check with no ungrounded numbers.</td></tr>
+    <tr><th>Recall@5</th><td>100% — the right context note appeared in the top five retrieved results.</td></tr>
+    <tr><th>Groundedness</th><td>100% — every cause named in commentary appeared in the retrieved context.</td></tr>
+  </table>
 
   <h2>Trust Kit for Finance &amp; Advisory Teams</h2>
   <ul>

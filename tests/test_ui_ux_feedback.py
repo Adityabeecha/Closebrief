@@ -224,7 +224,7 @@ def test_history_response_cannot_restore_into_a_different_kpi():
 
 def test_print_label_search_control_and_sidebar_spacing():
     html = (Path(__file__).parents[1] / "ui/web/index.html").read_text(encoding="utf-8")
-    assert 'onclick="exportPDF()">Print / save as PDF</button>' in html
+    assert 'onclick="exportPDF()"><b>Print / save as PDF</b>' in html
     assert 'id="ctx-search"' in html
     assert 'id="d-approve"' in html
     assert '.adv-toggle{flex-shrink:0;' in html

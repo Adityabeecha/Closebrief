@@ -154,7 +154,7 @@ def approval_page(t: str) -> HTMLResponse:
     brand_logo = (st_cfg.get("brand_logo_url") or "").strip()
     brand_footer = (st_cfg.get("brand_footer") or "").strip()
     accent_override = (
-        f":root,:root:not([data-theme=\"light\"]){{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
+        f":root,:root[data-theme=\"light\"],:root[data-theme=\"dark\"]{{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
         if brand_accent and _re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
     )
     logo_html = (
@@ -182,8 +182,8 @@ def approval_page(t: str) -> HTMLResponse:
         for d in drafts) or "<p>No commentary has been drafted for this close yet.</p>"
     prog_html = f'<div class="prog-bar"><span id="prog-pill" class="prog-pill" role="status" aria-live="polite">{approved_cnt} of {len(drafts)} approved</span></div>' if drafts else ""
     title = f"{e(ds_row['name'] if ds_row else 'Close')} · {e(claims['p'])}"
-    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
+    page = f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Approve commentary · {title}</title>
 {favicon}
 <link rel="stylesheet" href="/theme.css">
@@ -359,7 +359,7 @@ def explain_page(t: str) -> HTMLResponse:
     brand_logo = (st_cfg.get("brand_logo_url") or "").strip()
     brand_footer = (st_cfg.get("brand_footer") or "").strip()
     accent_override = (
-        f":root,:root:not([data-theme=\"light\"]){{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
+        f":root,:root[data-theme=\"light\"],:root[data-theme=\"dark\"]{{--accent:{brand_accent};--accent-hover:{brand_accent};}}"
         if brand_accent and _re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
     )
     logo_html = (
@@ -379,8 +379,8 @@ def explain_page(t: str) -> HTMLResponse:
     elif fact_row and fact_row["mom_pct"] is not None:
         var_txt = f" · {fact_row['mom_pct']:+.1f}% MoM"
     question_html = f'<p class="qbox"><b>Question from {e(str(claims.get("by") or "Finance"))}:</b> {e(claims["q"])}</p>' if claims.get("q") else ""
-    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%230b1220"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2334d399" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    favicon = """<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>"""
+    page = f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Explain variance · {metric} · {period}</title>
 {favicon}
 <link rel="stylesheet" href="/theme.css">
