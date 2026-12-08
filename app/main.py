@@ -99,8 +99,6 @@ async def lifespan(_app: "FastAPI"):
 
         threading.Thread(target=_seed, daemon=True).start()
     yield
-    from app.services import bg_executor
-    bg_executor.shutdown(wait=False)
 
 
 # The interactive API docs are for development; production doesn't publish its endpoint map.

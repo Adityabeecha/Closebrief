@@ -1,6 +1,7 @@
 """Cross-cutting request helpers shared by main and the feature routers: the
 bounded background pool, LLM-cost logging, and workspace budget enforcement."""
 
+import atexit
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -22,6 +23,7 @@ def _conn(*, reuse_active: bool = False):
 # Bounded pool for best-effort background work (notification fan-out, review
 # nudges) so a burst of events can't spawn unbounded daemon threads.
 bg_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cb-bg")
+atexit.register(bg_executor.shutdown, wait=False)
 
 
 def log_llm_call(endpoint: str, model, prompt_tokens, completion_tokens, cost_usd,
