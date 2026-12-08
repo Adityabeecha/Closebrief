@@ -151,3 +151,76 @@ def list_members(conn, ws_id: int) -> list[dict]:
     ).fetchall()
     return [{"user_id": r["user_id"], "email": r["email"], "role": r["role"],
              "created_at": str(r["created_at"]) if r["created_at"] else None} for r in rows]
+
+
+def remove_member(conn, ws_id: int, user_id: str) -> bool:
+    row = conn.execute(
+        "SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?",
+        (ws_id, user_id),
+    ).fetchone()
+    if row is None:
+        return False
+    if row["role"] == "admin":
+        admins = conn.execute(
+            "SELECT COUNT(*) AS n FROM workspace_members WHERE workspace_id = ? AND role = 'admin'",
+            (ws_id,),
+        ).fetchone()["n"]
+        if admins <= 1:
+            raise ValueError("Cannot remove the last workspace admin")
+    conn.execute(
+        "DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ?",
+        (ws_id, user_id),
+    )
+    conn.commit()
+    invalidate_membership_cache(user_id)
+    return True
+
+
+def create_invite(conn, ws_id: int, role: str = "analyst", email: str | None = None) -> dict:
+    import secrets
+    if role not in WS_ROLES:
+        raise ValueError(f"role must be one of {WS_ROLES}")
+    clean_email = (email or "").strip().lower() or None
+    token = secrets.token_urlsafe(32)
+    conn.execute(
+        """INSERT INTO workspace_invites (token, workspace_id, role, email, accepted)
+           VALUES (?, ?, ?, ?, ?)""",
+        (token, ws_id, role, clean_email, False),
+    )
+    conn.commit()
+    return {"token": token, "workspace_id": ws_id, "role": role, "email": clean_email}
+
+
+def list_invites(conn, ws_id: int) -> list[dict]:
+    rows = conn.execute(
+        """SELECT token, workspace_id, role, email, accepted, created_at
+           FROM workspace_invites
+           WHERE workspace_id = ? AND accepted = ?
+           ORDER BY created_at DESC""",
+        (ws_id, False),
+    ).fetchall()
+    return [
+        {
+            "token": r["token"],
+            "workspace_id": r["workspace_id"],
+            "role": r["role"],
+            "email": r["email"],
+            "created_at": str(r["created_at"]) if r["created_at"] else None,
+        }
+        for r in rows
+    ]
+
+
+def accept_invite(conn, token: str, user_id: str, user_email: str | None) -> dict | None:
+    row = conn.execute(
+        "SELECT token, workspace_id, role, email, accepted FROM workspace_invites WHERE token = ?",
+        (token,),
+    ).fetchone()
+    if row is None or bool(row["accepted"]):
+        return None
+    if row["email"] and (user_email or "").strip().lower() != row["email"].strip().lower():
+        raise ValueError("This invite was issued for a different email address")
+    add_member(conn, int(row["workspace_id"]), user_id, user_email, row["role"])
+    conn.execute("UPDATE workspace_invites SET accepted = ? WHERE token = ?", (True, token))
+    conn.commit()
+    return {"workspace_id": int(row["workspace_id"]), "role": row["role"]}

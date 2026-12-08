@@ -434,6 +434,68 @@ def create_derived_kpi(payload: dict, user: CurrentUser = Depends(require_write)
     return {"id": did, "name": name, "import_report": report}
 
 
+@router.get("/kpis/derived")
+def list_derived_kpis(_: CurrentUser = Depends(require_read)) -> list[dict]:
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            return []
+        return derived_metrics.list_derived_metrics(conn, ds)
+    finally:
+        conn.close()
+
+
+@router.put("/kpis/derived/{derived_id}")
+def update_derived_kpi(derived_id: int, payload: dict, user: CurrentUser = Depends(require_write)) -> dict:
+    from app.close_control import ensure_no_locked_closes
+
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            raise HTTPException(status_code=409, detail="No active dataset — import data first")
+        ensure_no_locked_closes(conn, ds, "edit a derived KPI formula")
+        try:
+            updated = derived_metrics.update_derived_metric(
+                conn, ds, derived_id,
+                formula=payload.get("formula"),
+                unit=payload.get("unit"),
+                category=payload.get("category"),
+                direction_good=payload.get("direction_good"),
+            )
+        except FormulaError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        if updated is None:
+            raise HTTPException(status_code=404, detail=f"Derived KPI {derived_id} not found")
+        derived_metrics.materialize(conn, ds, actor_id=user.id, actor_email=user.email)
+        compute_and_store(conn, ds)
+        audit.record(conn, "update", "derived_kpi", derived_id, actor_id=user.id,
+                     actor_email=user.email, summary={"name": updated["name"], "formula": updated["formula"]})
+    finally:
+        conn.close()
+    shared_cache().bump_namespace()
+    return updated
+
+
+@router.delete("/kpis/derived/{derived_id}", status_code=204)
+def remove_derived_kpi(derived_id: int, user: CurrentUser = Depends(require_write)) -> None:
+    from app.close_control import ensure_no_locked_closes
+
+    conn = get_connection()
+    try:
+        ds = active_dataset_id(conn)
+        if ds is None:
+            raise HTTPException(status_code=409, detail="No active dataset")
+        ensure_no_locked_closes(conn, ds, "delete a derived KPI")
+        if not derived_metrics.delete_derived_metric(conn, ds, derived_id):
+            raise HTTPException(status_code=404, detail=f"Derived KPI {derived_id} not found")
+        audit.record(conn, "delete", "derived_kpi", derived_id, actor_id=user.id, actor_email=user.email)
+    finally:
+        conn.close()
+    shared_cache().bump_namespace()
+
+
 @router.get("/kpis")
 def list_kpis(_: CurrentUser = Depends(require_read)) -> dict:
     """Current KPI selections for the active dataset (drives the board), plus

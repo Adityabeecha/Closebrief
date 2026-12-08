@@ -702,6 +702,27 @@
     }
   },
   "/kpis/derived": {
+    "get": {
+      "summary": "List Derived Kpis",
+      "operationId": "list_derived_kpis_kpis_derived_get",
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "title": "Response List Derived Kpis Kpis Derived Get"
+              }
+            }
+          }
+        }
+      }
+    },
     "post": {
       "summary": "Create Derived Kpi",
       "description": "v5.0 Custom KPI Builder: define a derived metric by formula, e.g.\n{\"name\": \"Gross Margin %\", \"formula\": \"([Net Revenue]-[COGS])/[Net Revenue]*100\"}.\nThe value is computed deterministically per period, so it gets full delta/\ntrend/anomaly + narrative support and passes the faithfulness guard.",
@@ -730,6 +751,89 @@
               }
             }
           }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/kpis/derived/{derived_id}": {
+    "put": {
+      "summary": "Update Derived Kpi",
+      "operationId": "update_derived_kpi_kpis_derived__derived_id__put",
+      "parameters": [
+        {
+          "name": "derived_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "title": "Derived Id"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Payload"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Response Update Derived Kpi Kpis Derived  Derived Id  Put"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "summary": "Remove Derived Kpi",
+      "operationId": "remove_derived_kpi_kpis_derived__derived_id__delete",
+      "parameters": [
+        {
+          "name": "derived_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "title": "Derived Id"
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Successful Response"
         },
         "422": {
           "description": "Validation Error",
@@ -1788,6 +1892,152 @@
                   "additionalProperties": true
                 },
                 "title": "Response List Ws Members Workspaces  Ws Id  Members Get"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workspaces/{ws_id}/members/{member_id}": {
+    "delete": {
+      "summary": "Remove Ws Member",
+      "operationId": "remove_ws_member_workspaces__ws_id__members__member_id__delete",
+      "parameters": [
+        {
+          "name": "ws_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "title": "Ws Id"
+          }
+        },
+        {
+          "name": "member_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "title": "Member Id"
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Successful Response"
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workspaces/invites": {
+    "get": {
+      "summary": "List Ws Invites",
+      "operationId": "list_ws_invites_workspaces_invites_get",
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array",
+                "title": "Response List Ws Invites Workspaces Invites Get"
+              }
+            }
+          }
+        }
+      }
+    },
+    "post": {
+      "summary": "Create Ws Invite",
+      "operationId": "create_ws_invite_workspaces_invites_post",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "additionalProperties": true,
+              "type": "object",
+              "title": "Payload"
+            }
+          }
+        },
+        "required": true
+      },
+      "responses": {
+        "201": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Response Create Ws Invite Workspaces Invites Post"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workspaces/invites/accept": {
+    "post": {
+      "summary": "Accept Ws Invite",
+      "operationId": "accept_ws_invite_workspaces_invites_accept_post",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "additionalProperties": true,
+              "type": "object",
+              "title": "Payload"
+            }
+          }
+        },
+        "required": true
+      },
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Response Accept Ws Invite Workspaces Invites Accept Post"
               }
             }
           }
@@ -3609,6 +3859,54 @@
                 "additionalProperties": true,
                 "type": "object",
                 "title": "Response Root Cause Narrative Insights Root Cause Narrative Post"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/insights/reclassifications": {
+    "get": {
+      "tags": [
+        "insights"
+      ],
+      "summary": "Reclassifications",
+      "description": "Detect likely GL account reclassifications (one line ending as another\nstarts at a comparable run-rate) for `period`. Deterministic, no LLM.",
+      "operationId": "reclassifications_insights_reclassifications_get",
+      "parameters": [
+        {
+          "name": "period",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "title": "Period"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "title": "Response Reclassifications Insights Reclassifications Get"
               }
             }
           }
