@@ -34,6 +34,9 @@ htmlcov/
 
 # Local tooling: Claude Code settings and vendored skills, editor folders
 .claude/
+.agents/
+.playwright-cli/
+skills-lock.json
 .vscode/
 .idea/
 Thumbs.db
@@ -46,6 +49,7 @@ node_modules/
 .impeccable/questions/
 .impeccable/critique/
 .impeccable/live/
+.impeccable/studio/
 
 # A stray copy of a third-party skill file
 /SKILL.md

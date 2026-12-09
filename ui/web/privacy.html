@@ -9,75 +9,260 @@
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <script>try{var t=localStorage.getItem("cb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="/theme.css">
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
-  a{color:var(--accent)}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 24px 80px}
-  .back{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text-2);text-decoration:none;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
-  .back:hover{color:var(--text);border-color:var(--line-strong)}
-  h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:750}
-  .updated{color:var(--text-3);font-size:14px;margin-top:10px}
-  .lede{font-size:18px;color:var(--text-2);margin-top:20px}
-  h2{font-size:20px;letter-spacing:-.015em;margin:36px 0 10px}
-  p,li{color:var(--text-2)}
-  p+p{margin-top:12px}
-  ul{margin:10px 0 0 20px;display:flex;flex-direction:column;gap:6px}
-  b{color:var(--text)}
-  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--text-3);display:flex;gap:20px;flex-wrap:wrap}
-  footer a{color:var(--text-3)}
-</style>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<main class="wrap">
-  <a class="back" href="/">← Closebrief</a>
-  <h1>Privacy</h1>
-  <p class="updated">Last updated 14 November 2026</p>
-  <p class="lede">Closebrief is built for real month-end data. This page says plainly what it collects, where that goes, how long it's kept, and how you take it out or delete it yourself.</p>
+<a class="skip" href="#main">Skip to content</a>
 
-  <h2>What's collected</h2>
-  <ul>
-    <li><b>Your account:</b> your email address. If you sign in with Google, also Google's ID for your account (to recognise you next time). Passwords for email sign-in are handled by Supabase, not stored by Closebrief.</li>
-    <li><b>What you put in:</b> files you import, the figures and KPIs computed from them, notes you add, commentary drafted and edited, and review decisions.</li>
-    <li><b>An activity log:</b> who approved, edited, imported, synced or sent what, and when. It's kept so changes can be traced.</li>
-    <li><b>Usage:</b> each AI request's size and cost, used to enforce the daily allowance.</li>
-  </ul>
-  <p>Your workspace is private to your account and the people you invite. Closebrief is a small independent project and hasn't had an independent security audit (such as SOC 2); decide whether that's acceptable for the data you bring.</p>
+<header class="site-nav" id="site-nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/">
+      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="wordmark"><strong>close</strong><span>brief</span></span>
+    </a>
 
-  <h2>Where it goes</h2>
-  <ul>
-    <li><b>Hosting and storage:</b> the app runs on Render and keeps its data in a Supabase Postgres database.</li>
-    <li><b>AI drafting:</b> when you draft commentary, ask a question or paste a document to turn into notes, the KPI's computed figures, the relevant notes, the pasted text and your question are sent to the AI provider (OpenAI, through its API) to write the text. Your files themselves aren't sent. OpenAI doesn't use API data to train its models, and keeps it for up to 30 days for abuse monitoring.</li>
-    <li><b>Hiding names from the AI:</b> in Settings → Workspace and data you can list words (your company, customers, people) that are replaced with placeholders like [Name A] before anything is sent, and put back in what comes back.</li>
-    <li><b>Error reports:</b> if error monitoring (Sentry) is switched on, crash reports may include the page or request where the error happened.</li>
-    <li><b>Linked sources:</b> if you connect a Google Sheet or CSV link, Closebrief fetches that link to sync it.</li>
-  </ul>
-  <p>Nothing is sold or shared for advertising. There are no ads or tracking scripts.</p>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/#verification">Verification</a>
+      <a href="/#capabilities">Controls</a>
+      <a href="/#preview">Workbench</a>
+      <a href="/#lifecycle">Close flow</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/security">Security</a>
+    </nav>
 
-  <h2>Cookies and browser storage</h2>
-  <ul>
-    <li><b>cb_session:</b> keeps you signed in for up to 12 hours. Scripts on the page can't read it.</li>
-    <li><b>cb_signed_in:</b> just tells the home page you're signed in. It holds no account details.</li>
-    <li><b>Preferences in browser storage:</b> theme, sidebar, the dataset and workspace you last opened, and dismissed tips.</li>
-  </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="site-theme-btn" type="button" aria-label="Switch to light theme">
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <a class="btn ghost sm" id="nav-signin" href="/app">Sign in</a>
+      <a class="btn primary sm" href="/app?demo=1">Try a live close</a>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
-  <h2>How long it's kept</h2>
-  <ul>
-    <li><b>Uploaded files</b> are deleted 7 days after upload. The figures imported from them stay with your dataset.</li>
-    <li><b>Your datasets, notes and commentary</b> are kept until you delete them.</li>
-    <li><b>A workspace unused for 12 months</b> is deleted along with its datasets, notes, commentary and linked sources.</li>
-    <li><b>An import you started but didn't finish</b> is deleted after two days.</li>
-    <li><b>The activity log and your sign-in record</b> are kept after a workspace is deleted, so the history can't quietly disappear.</li>
-  </ul>
+  <div class="site-menu" id="site-menu">
+    <div class="wrap">
+      <nav class="site-menu-links" aria-label="Mobile navigation">
+        <a href="/#verification">Verification</a>
+        <a href="/#capabilities">Controls</a>
+        <a href="/#preview">Workbench</a>
+        <a href="/#lifecycle">Close flow</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+      </nav>
+      <div class="site-menu-cta">
+        <a class="btn ghost md" href="/app">Sign in</a>
+        <a class="btn primary md" href="/app?demo=1">Try a live close</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+</header>
 
-  <h2>Removing your data</h2>
-  <p>In <b>Settings → Workspace and data</b> you can download everything in your workspace as one file, and delete all of it in one step. You can also delete single datasets from the dataset menu. To have your account itself removed as well, email <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> from your registered email address.</p>
+<main class="doc-wrap" id="main">
+  <div class="doc-head">
+    <nav class="trust-nav" aria-label="Trust documentation">
+      <a href="/security">Security</a>
+      <a href="/privacy" aria-current="page">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+    <h1>Privacy</h1>
+    <p class="doc-updated">Last updated 14 November 2026</p>
+    <p class="doc-lede">Closebrief is built for real month-end data. This page says plainly what it collects, where that goes, how long it's kept, and how you take it out or delete it yourself.</p>
+  </div>
 
-  <h2>Changes</h2>
-  <p>If this page changes, the date at the top changes with it.</p>
+  <details class="doc-toc-mobile">
+    <summary>
+      <span>On this page</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <ul>
+      <li><a href="#whats-collected">What's collected</a></li>
+      <li><a href="#where-it-goes">Where it goes</a></li>
+      <li><a href="#cookies-and-browser-storage">Cookies and browser storage</a></li>
+      <li><a href="#how-long-its-kept">How long it's kept</a></li>
+      <li><a href="#removing-your-data">Removing your data</a></li>
+      <li><a href="#changes">Changes</a></li>
+    </ul>
+  </details>
 
-  <footer><a href="/">Home</a><a href="/terms">Terms</a><a href="/security">Security</a><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></footer>
+  <div class="doc-grid">
+    <nav class="doc-toc" aria-label="On this page">
+      <div class="doc-toc-title">On this page</div>
+      <ul>
+        <li><a href="#whats-collected">What's collected</a></li>
+        <li><a href="#where-it-goes">Where it goes</a></li>
+        <li><a href="#cookies-and-browser-storage">Cookies and browser storage</a></li>
+        <li><a href="#how-long-its-kept">How long it's kept</a></li>
+        <li><a href="#removing-your-data">Removing your data</a></li>
+        <li><a href="#changes">Changes</a></li>
+      </ul>
+    </nav>
+
+    <article class="doc-body">
+      <h2 id="whats-collected">What's collected</h2>
+      <ul>
+        <li><b>Your account:</b> your email address. If you sign in with Google, also Google's ID for your account (to recognise you next time). Passwords for email sign-in are handled by Supabase, not stored by Closebrief.</li>
+        <li><b>What you put in:</b> files you import, the figures and KPIs computed from them, notes you add, commentary drafted and edited, and review decisions.</li>
+        <li><b>An activity log:</b> who approved, edited, imported, synced or sent what, and when. It's kept so changes can be traced.</li>
+        <li><b>Usage:</b> each AI request's size and cost, used to enforce the daily allowance.</li>
+      </ul>
+      <p>Your workspace is private to your account and the people you invite. Closebrief is a small independent project and hasn't had an independent security audit (such as SOC 2); decide whether that's acceptable for the data you bring.</p>
+
+      <h2 id="where-it-goes">Where it goes</h2>
+      <ul>
+        <li><b>Hosting and storage:</b> the app runs on Render and keeps its data in a Supabase Postgres database.</li>
+        <li><b>AI drafting:</b> when you draft commentary, ask a question or paste a document to turn into notes, the KPI's computed figures, the relevant notes, the pasted text and your question are sent to the AI provider (OpenAI, through its API) to write the text. Your files themselves aren't sent. OpenAI doesn't use API data to train its models, and keeps it for up to 30 days for abuse monitoring.</li>
+        <li><b>Hiding names from the AI:</b> in Settings → Workspace and data you can list words (your company, customers, people) that are replaced with placeholders like <code>[Name A]</code> before anything is sent, and put back in what comes back.</li>
+        <li><b>Error reports:</b> if error monitoring (Sentry) is switched on, crash reports may include the page or request where the error happened.</li>
+        <li><b>Linked sources:</b> if you connect a Google Sheet or CSV link, Closebrief fetches that link to sync it.</li>
+      </ul>
+      <p>Nothing is sold or shared for advertising. There are no ads or tracking scripts.</p>
+
+      <h2 id="cookies-and-browser-storage">Cookies and browser storage</h2>
+      <ul>
+        <li><b>cb_session:</b> keeps you signed in for up to 12 hours. Scripts on the page can't read it.</li>
+        <li><b>cb_signed_in:</b> just tells the home page you're signed in. It holds no account details.</li>
+        <li><b>Preferences in browser storage:</b> theme, sidebar, the dataset and workspace you last opened, and dismissed tips.</li>
+      </ul>
+
+      <h2 id="how-long-its-kept">How long it's kept</h2>
+      <ul>
+        <li><b>Uploaded files</b> are deleted 7 days after upload. The figures imported from them stay with your dataset.</li>
+        <li><b>Your datasets, notes and commentary</b> are kept until you delete them.</li>
+        <li><b>A workspace unused for 12 months</b> is deleted along with its datasets, notes, commentary and linked sources.</li>
+        <li><b>An import you started but didn't finish</b> is deleted after two days.</li>
+        <li><b>The activity log and your sign-in record</b> are kept after a workspace is deleted, so the history can't quietly disappear.</li>
+      </ul>
+
+      <h2 id="removing-your-data">Removing your data</h2>
+      <p>In <b>Settings → Workspace and data</b> you can download everything in your workspace as one file, and delete all of it in one step. You can also delete single datasets from the dataset menu. To have your account itself removed as well, email <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> from your registered email address.</p>
+
+      <h2 id="changes">Changes</h2>
+      <p>If this page changes, the date at the top changes with it.</p>
+    </article>
+  </div>
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/">
+          <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="wordmark"><strong>close</strong><span>brief</span></span>
+        </a>
+        <p>Month-end variance commentary where every figure is computed in code and checked.</p>
+        <div class="foot-copy">© 2026 Closebrief</div>
+      </div>
+
+      <div class="foot-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="/app?demo=1">Live demo</a></li>
+          <li><a href="/#lifecycle">How it works</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h3>Trust</h3>
+        <ul>
+          <li><a href="/security">Security</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-monument" aria-hidden="true">closebrief</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var nav=document.getElementById("site-nav");
+  var prog=document.getElementById("scroll-progress");
+  function syncNav(){
+    var y=window.scrollY;
+    if(nav)nav.classList.toggle("scrolled",y>8);
+    if(prog){
+      var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+      prog.style.transform="scaleX("+Math.min(1,Math.max(0,y/max)).toFixed(4)+")";
+    }
+  }
+  syncNav();
+  window.addEventListener("scroll",syncNav,{passive:true});
+
+  var root=document.documentElement;
+  var tBtn=document.getElementById("site-theme-btn");
+  function syncThemeAria(){
+    var isLight=root.getAttribute("data-theme")==="light";
+    if(tBtn)tBtn.setAttribute("aria-label",isLight?"Switch to dark theme":"Switch to light theme");
+  }
+  syncThemeAria();
+  if(tBtn)tBtn.addEventListener("click",function(){
+    var next=root.getAttribute("data-theme")==="light"?"dark":"light";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("cb-theme",next);}catch(e){}
+    syncThemeAria();
+  });
+
+  var mBtn=document.getElementById("menu-btn");
+  var mPanel=document.getElementById("site-menu");
+  function setMenu(open){
+    if(!mBtn||!mPanel)return;
+    mPanel.classList.toggle("open",open);
+    mBtn.setAttribute("aria-expanded",open?"true":"false");
+  }
+  if(mBtn&&mPanel){
+    mBtn.addEventListener("click",function(){setMenu(!mPanel.classList.contains("open"));});
+    mPanel.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){setMenu(false);});});
+    document.addEventListener("click",function(e){
+      if(mPanel.classList.contains("open")&&!mPanel.contains(e.target)&&!mBtn.contains(e.target))setMenu(false);
+    });
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
+  }
+
+  var links=Array.prototype.slice.call(document.querySelectorAll(".doc-toc a"));
+  var headings=links.map(function(a){return document.querySelector(a.getAttribute("href"));}).filter(Boolean);
+  if(links.length&&"IntersectionObserver"in window){
+    links[0].classList.add("active");
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id="#"+en.target.id;
+          links.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")===id);});
+        }
+      });
+    },{rootMargin:"-96px 0px -65% 0px"});
+    headings.forEach(function(h){io.observe(h);});
+  }
+})();
+</script>
 </body>
 </html>

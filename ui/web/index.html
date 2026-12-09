@@ -39,7 +39,7 @@
     --amber-bg:var(--amber-wash); --amber-bd:color-mix(in srgb,var(--amber) 45%,transparent);
     --wash:var(--pad); --pop:var(--ink); --pop-ink:var(--sheet);
   }
-  html{transition:background-color .3s ease,color .2s ease}
+  html{transition:background-color .3s ease,color .2s ease;scrollbar-color:var(--line-strong) var(--bg);accent-color:var(--accent);caret-color:var(--accent)}
   /* Native controls (select dropdowns, date pickers, scrollbars) follow Night Stone. */
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="dark"] select,:root[data-theme="dark"] option{background:var(--card);color:var(--ink)}
@@ -509,7 +509,7 @@
   .lg-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
 
   /* role badge + admin */
-  .role-badge{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent)}
+  .role-badge{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent)}
   .role-badge.admin{background:var(--red-bg);color:var(--red)}
   .role-badge.executive{background:var(--amber-bg);color:var(--amber)}
   .attrib{font-size:12px;color:var(--mut2);font-weight:600}
@@ -524,20 +524,20 @@
   .readonly-approval{margin-top:12px;font-size:13px;color:var(--text-3)}
   .readonly-approval p{margin-top:8px}
   /* demo bar */
-  .demo-bar{position:fixed;top:0;left:0;right:0;height:44px;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;background:#0b1220;color:#fff;font-size:13px;font-weight:600;border-bottom:1px solid #26231f}
-  .demo-bar b{font-weight:800}
+  .demo-bar{position:fixed;top:0;left:0;right:0;height:44px;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;background:var(--surface-2);color:var(--text-2);font-size:14px;font-weight:500;border-bottom:1px solid var(--line)}
+  .demo-bar-lead{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  .demo-bar-lead svg{width:16px;height:16px;color:var(--select);flex:none}
+  .demo-bar b{color:var(--text);font-weight:600}
   .demo-bar-actions{display:flex;gap:8px}
-  .demo-bar button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px}
-  /* The demo bar is theme-independent (fixed green gradient), so its button uses the
-     fixed brand green rather than var(--accent), which lightens in dark mode. */
-  .demo-bar button.primary{background:#34d399;color:#06120c;border-color:#34d399}
-  .demo-bar button:hover{background:rgba(255,255,255,.15)}
-  .demo-bar button.primary:hover{background:#eef4ef}
+  .demo-bar button{border:1px solid var(--line-strong);background:transparent;color:var(--text);font-weight:600;font-size:13px;padding:6px 12px;border-radius:var(--r-sm)}
+  .demo-bar button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .demo-bar button:hover{background:var(--surface-3)}
+  .demo-bar button.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
   body.demo .app{height:calc(100vh - 44px);margin-top:44px}
   .admin-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--b08);border-radius:16px;overflow:hidden}
   .admin-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:11px 14px;background:var(--bg2);border-bottom:1px solid var(--b08);font-weight:700}
   .admin-table td{padding:11px 14px;border-bottom:1px solid var(--bg3);font-size:13px}
-  .act-table td.when{white-space:nowrap;color:var(--text-3);font-family:var(--font-mono);font-size:12px}
+  .act-table td.when{white-space:nowrap;color:var(--text-3);font-size:13px}
   .act-table td small{display:block;color:var(--text-3);font-size:12px;margin-top:2px}
   .sync-panel{margin-top:28px}
   .sync-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:14px}
@@ -1004,9 +1004,12 @@
   .anom-why{margin:10px 0 0;font-size:13px;color:var(--text-2);line-height:1.5}
   .glance button:hover span:first-child{color:var(--text);text-decoration:underline}
   .glance b{font-family:var(--font-mono);font-weight:600;color:var(--text);white-space:nowrap}
-  .ov-activity p{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--text-2);margin:0}
+  .ov-activity p{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--text-2);margin:0}
   .ov-activity p:first-child{border-top:none}
-  .ov-activity time{font-family:var(--font-mono);font-size:12px;color:var(--text-3);white-space:nowrap;padding-top:1px}
+  .ov-activity .act-ico{width:16px;height:16px;color:var(--text-3);flex:none}
+  .ov-activity .act-ico.ok{color:var(--verified)}
+  .ov-activity .act-txt{flex:1;min-width:0}
+  .ov-activity time{margin-left:auto;font-family:var(--font-sans);font-size:13px;color:var(--text-3);white-space:nowrap}
   .ov-review{padding-top:0}
   .ov-h{font-size:18px;font-weight:700;letter-spacing:-.015em;margin:0}
 
@@ -1176,7 +1179,7 @@
   .erp-card{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
   .erp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .erp-top b{font-size:16px;color:var(--text)}
-  .ro-badge{font-family:var(--font-mono);font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);background:var(--verified-wash);color:var(--verified)}
+  .ro-badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);background:var(--verified-wash);color:var(--verified)}
 
   .brand-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start;margin-top:12px}
   .brand-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1215,6 +1218,58 @@
 
   @media (max-width:1100px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-split{grid-template-columns:1fr}}
   @media (max-width:720px){.diff-grid,.erp-grid,.plan-grid,.brand-form,.team-invite-row{grid-template-columns:1fr}}
+
+  /* ---- Unified 2026 Craft & emil-design-eng Motion Polish ---- */
+  :root{--cb-ease:cubic-bezier(0.23, 1, 0.32, 1)}
+  body,.sb,.card,.lg-right{transition:background-color 220ms var(--cb-ease), color 220ms var(--cb-ease), border-color 220ms var(--cb-ease)}
+  .lg-left{
+    background:linear-gradient(155deg, #041912 0%, #06251B 58%, #04130E 100%) !important;
+    position:relative;
+    overflow:hidden;
+    border-right:1px solid rgba(45,212,143,.18);
+  }
+  .lg-left::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(45,212,143,.10) 1px, transparent 1px);
+    background-size:26px 26px;
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 75%);
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 75%);
+  }
+  .lg-left>*{position:relative;z-index:2}
+  .lg-left .brand,.lg-left .brand b,.lg-left .wordmark,.lg-left .wordmark span{color:#F2F7F5 !important}
+  .lg-left .logo-mark path:last-child{stroke:#F2F7F5 !important}
+  .lg-left h2{color:#F2F7F5}
+  .lg-left p,.lg-left li{color:#B8CEC5}
+  .lg-left .lg-foot{color:#7FA496;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .lg-left .lg-foot a{color:#2DD48F;text-decoration:none;font-weight:600}
+  .lg-left .lg-foot a:hover{text-decoration:underline}
+  #lg-demo{
+    border:1px solid var(--line-strong) !important;
+    background:var(--surface-2) !important;
+    color:var(--text) !important;
+    cursor:pointer;
+    transition:transform 150ms var(--cb-ease), background-color 160ms var(--cb-ease), border-color 160ms var(--cb-ease);
+  }
+  @media(hover:hover) and (pointer:fine){
+    #lg-demo:hover{background:var(--surface-3) !important;border-color:var(--accent) !important}
+  }
+  .btn,.lg-btn,#lg-demo,.tab,.ov-step-btn{transition:transform 150ms var(--cb-ease), background-color 160ms var(--cb-ease), border-color 160ms var(--cb-ease), color 160ms var(--cb-ease)}
+  .btn:active,.lg-btn:active,#lg-demo:active,.ov-step-btn:active{transform:scale(0.97)}
+  #ctx-search,input[type="search"]{
+    width:100%;
+    padding:9px 12px;
+    border-radius:var(--r-sm);
+    border:1px solid var(--line-strong);
+    background:var(--bg);
+    color:var(--text);
+    font:inherit;
+    font-size:13.5px;
+    transition:border-color 160ms var(--cb-ease);
+  }
+  #ctx-search:focus,input[type="search"]:focus{outline:none;border-color:var(--accent)}
+  .view.on{animation:cbViewIn 170ms var(--cb-ease)}
+  @keyframes cbViewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){.view.on{animation:none}}
 </style>
 </head>
 <body>
@@ -1229,7 +1284,7 @@
       <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only ERP sync &amp; Hidden Words redaction before AI</li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>White-label Board Packs, Flux Workpapers &amp; accountless sign-off links</li>
     </ul>
-    <div class="lg-foot">Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</div>
+    <div class="lg-foot"><span>Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</span><a href="/">← Back to home</a></div>
   </div>
   <div class="lg-right">
     <h3 id="lg-title">Sign in</h3>
@@ -1267,7 +1322,10 @@
 <!-- Focus moves to <main> without touching the hash (the hash is the route). -->
 <a href="#main" class="skip-link" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
 <div class="demo-bar" id="demo-bar" style="display:none">
-  <span id="demo-bar-text">You're exploring the <b>demo</b>: sample data, read-only.</span>
+  <div class="demo-bar-lead">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    <span id="demo-bar-text">You're exploring the <b>demo</b>: sample data, read-only.</span>
+  </div>
   <div class="demo-bar-actions">
     <button id="demo-bar-exit" onclick="exitDemo()">Exit demo</button>
     <button class="primary" id="demo-bar-signup" onclick="exitDemo(true)">Sign up to use your data</button>
@@ -1353,7 +1411,7 @@
         <div class="mh-title">
           <h1 id="mh-title">Close</h1>
           <span class="mh-pill" id="mh-pill"></span>
-          <span class="mh-pill nbi-num" id="mh-unit-pill"></span>
+          <span class="mh-pill" id="mh-unit-pill"></span>
         </div>
         <div class="mh-actions">
           <button class="btn jump-btn" onclick="openPalette()" aria-keyshortcuts="Control+K" title="Jump to a KPI or page (Ctrl K)">
@@ -1426,10 +1484,13 @@
           <li class="cl"><span class="box"></span><div><b>Draft, check and approve the commentary</b><small>Every figure in a draft is checked against the computed numbers before anyone reads it.</small></div></li>
         </ol>
         <div class="welcome-actions write-only">
-          <button class="btn primary" onclick="nav('datahub')">Import your first file</button>
+          <button class="btn primary" onclick="nav('datahub')">Import a file</button>
           <button class="btn" onclick="importSample(this)">Try it with sample data</button>
         </div>
         <p class="welcome-ro">Nothing has been imported into this workspace yet. An analyst or admin can import the first file.</p>
+        <div class="welcome-actions" id="welcome-demo-row" style="display:none;margin-top:14px">
+          <button class="btn" id="welcome-demo-btn" onclick="enterDemo()">Open the sample close</button>
+        </div>
       </div>
       <div class="banner err" id="ov-scale-banner" style="display:none;margin-bottom:12px"></div>
       <div class="pane reclass-box" id="ov-reclass" style="display:none;margin-bottom:16px"></div>

@@ -9,61 +9,246 @@
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <script>try{var t=localStorage.getItem("cb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="stylesheet" href="/theme.css">
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  :focus-visible{outline:2px solid var(--select);outline-offset:2px;border-radius:4px}
-  a{color:var(--accent)}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 24px 80px}
-  .back{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text-2);text-decoration:none;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
-  .back:hover{color:var(--text);border-color:var(--line-strong)}
-  h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:750}
-  .updated{color:var(--text-3);font-size:14px;margin-top:10px}
-  .lede{font-size:18px;color:var(--text-2);margin-top:20px}
-  h2{font-size:20px;letter-spacing:-.015em;margin:36px 0 10px}
-  p,li{color:var(--text-2)}
-  p+p{margin-top:12px}
-  ul{margin:10px 0 0 20px;display:flex;flex-direction:column;gap:6px}
-  b{color:var(--text)}
-  footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--text-3);display:flex;gap:20px;flex-wrap:wrap}
-  footer a{color:var(--text-3)}
-</style>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<main class="wrap">
-  <a class="back" href="/">← Closebrief</a>
-  <h1>Terms</h1>
-  <p class="updated">Last updated 12 November 2026</p>
-  <p class="lede">Closebrief is a month-end variance commentary tool offering a free sandbox workspace and invoiced paid plans for finance teams and advisory firms. By signing in you agree to these terms. They're short on purpose.</p>
+<a class="skip" href="#main">Skip to content</a>
 
-  <h2>What it is</h2>
-  <p>Closebrief computes KPIs deterministically from the data you connect or import and uses AI to draft variance commentary for your team to review, approve, and export. Free workspaces are provided with a monthly AI allowance; paid plans (Pro, Team, and CAS Partner) are activated by invoice via <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> and can be cancelled at any time.</p>
+<header class="site-nav" id="site-nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/">
+      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="wordmark"><strong>close</strong><span>brief</span></span>
+    </a>
 
-  <h2>Check the numbers</h2>
-  <p>Figures are computed in code, and every figure in AI-drafted commentary is checked against them. Even so, commentary can be wrong or misleading. You're responsible for reviewing anything before you rely on it or share it. Don't use Closebrief as the source of record for real financial reporting.</p>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/#verification">Verification</a>
+      <a href="/#capabilities">Controls</a>
+      <a href="/#preview">Workbench</a>
+      <a href="/#lifecycle">Close flow</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/security">Security</a>
+    </nav>
 
-  <h2>Your data</h2>
-  <ul>
-    <li>Your data stays yours. You can export it or delete it at any time from Settings → Workspace and data.</li>
-    <li>Don't upload personal data about individuals (salaries by name, for example) or data you're not allowed to share with a service provider.</li>
-    <li>Only import data you have the right to use.</li>
-    <li>Your workspace is private to your account and the people you invite. A workspace unused for 12 months is deleted, as the <a href="/privacy">privacy page</a> explains.</li>
-  </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="site-theme-btn" type="button" aria-label="Switch to light theme">
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <a class="btn ghost sm" id="nav-signin" href="/app">Sign in</a>
+      <a class="btn primary sm" href="/app?demo=1">Try a live close</a>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
-  <h2>Fair use</h2>
-  <ul>
-    <li>Each account has a daily AI allowance; requests beyond it are refused until the next day.</li>
-    <li>Don't try to get around the allowance, access other people's workspaces, overload the service, or probe it for weaknesses. Accounts doing so may be removed without notice.</li>
-    <li>Found a security problem? Please report it through <a href="https://github.com/Adityabeecha/Closebrief/issues" rel="noopener">GitHub issues</a>, without including details that would let someone else exploit it.</li>
-  </ul>
+  <div class="site-menu" id="site-menu">
+    <div class="wrap">
+      <nav class="site-menu-links" aria-label="Mobile navigation">
+        <a href="/#verification">Verification</a>
+        <a href="/#capabilities">Controls</a>
+        <a href="/#preview">Workbench</a>
+        <a href="/#lifecycle">Close flow</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+      </nav>
+      <div class="site-menu-cta">
+        <a class="btn ghost md" href="/app">Sign in</a>
+        <a class="btn primary md" href="/app?demo=1">Try a live close</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+</header>
 
-  <h2>No warranty</h2>
-  <p>Closebrief is provided as is, without warranty of any kind. To the extent the law allows, its author isn't liable for any loss arising from using it, including decisions made on its figures or commentary.</p>
+<main class="doc-wrap" id="main">
+  <div class="doc-head">
+    <nav class="trust-nav" aria-label="Trust documentation">
+      <a href="/security">Security</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms" aria-current="page">Terms</a>
+    </nav>
+    <h1>Terms</h1>
+    <p class="doc-updated">Last updated 12 November 2026</p>
+    <p class="doc-lede">Closebrief is a month-end variance commentary tool offering a free sandbox workspace and invoiced paid plans for finance teams and advisory firms. By signing in you agree to these terms. They're short on purpose.</p>
+  </div>
 
-  <h2>Changes</h2>
-  <p>These terms may change. The date at the top shows the latest version; continuing to use Closebrief means you accept it.</p>
+  <details class="doc-toc-mobile">
+    <summary>
+      <span>On this page</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <ul>
+      <li><a href="#what-it-is">What it is</a></li>
+      <li><a href="#check-the-numbers">Check the numbers</a></li>
+      <li><a href="#your-data">Your data</a></li>
+      <li><a href="#fair-use">Fair use</a></li>
+      <li><a href="#no-warranty">No warranty</a></li>
+      <li><a href="#changes">Changes</a></li>
+    </ul>
+  </details>
 
-  <footer><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></footer>
+  <div class="doc-grid">
+    <nav class="doc-toc" aria-label="On this page">
+      <div class="doc-toc-title">On this page</div>
+      <ul>
+        <li><a href="#what-it-is">What it is</a></li>
+        <li><a href="#check-the-numbers">Check the numbers</a></li>
+        <li><a href="#your-data">Your data</a></li>
+        <li><a href="#fair-use">Fair use</a></li>
+        <li><a href="#no-warranty">No warranty</a></li>
+        <li><a href="#changes">Changes</a></li>
+      </ul>
+    </nav>
+
+    <article class="doc-body">
+      <h2 id="what-it-is">What it is</h2>
+      <p>Closebrief computes KPIs deterministically from the data you connect or import and uses AI to draft variance commentary for your team to review, approve, and export. Free workspaces are provided with a monthly AI allowance; paid plans (Pro, Team, and CAS Partner) are activated by invoice via <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> and can be cancelled at any time.</p>
+
+      <h2 id="check-the-numbers">Check the numbers</h2>
+      <p>Figures are computed in code, and every figure in AI-drafted commentary is checked against them. Even so, commentary can be wrong or misleading. You're responsible for reviewing anything before you rely on it or share it. Don't use Closebrief as the source of record for real financial reporting.</p>
+
+      <h2 id="your-data">Your data</h2>
+      <ul>
+        <li>Your data stays yours. You can export it or delete it at any time from Settings → Workspace and data.</li>
+        <li>Don't upload personal data about individuals (salaries by name, for example) or data you're not allowed to share with a service provider.</li>
+        <li>Only import data you have the right to use.</li>
+        <li>Your workspace is private to your account and the people you invite. A workspace unused for 12 months is deleted, as the <a href="/privacy">privacy page</a> explains.</li>
+      </ul>
+
+      <h2 id="fair-use">Fair use</h2>
+      <ul>
+        <li>Each account has a daily AI allowance; requests beyond it are refused until the next day.</li>
+        <li>Don't try to get around the allowance, access other people's workspaces, overload the service, or probe it for weaknesses. Accounts doing so may be removed without notice.</li>
+        <li>Found a security problem? Please report it through <a href="https://github.com/Adityabeecha/Closebrief/issues" rel="noopener">GitHub issues</a>, without including details that would let someone else exploit it.</li>
+      </ul>
+
+      <h2 id="no-warranty">No warranty</h2>
+      <p>Closebrief is provided as is, without warranty of any kind. To the extent the law allows, its author isn't liable for any loss arising from using it, including decisions made on its figures or commentary.</p>
+
+      <h2 id="changes">Changes</h2>
+      <p>These terms may change. The date at the top shows the latest version; continuing to use Closebrief means you accept it.</p>
+    </article>
+  </div>
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/">
+          <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="wordmark"><strong>close</strong><span>brief</span></span>
+        </a>
+        <p>Month-end variance commentary where every figure is computed in code and checked.</p>
+        <div class="foot-copy">© 2026 Closebrief</div>
+      </div>
+
+      <div class="foot-col">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="/app?demo=1">Live demo</a></li>
+          <li><a href="/#lifecycle">How it works</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h3>Trust</h3>
+        <ul>
+          <li><a href="/security">Security</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-monument" aria-hidden="true">closebrief</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var nav=document.getElementById("site-nav");
+  var prog=document.getElementById("scroll-progress");
+  function syncNav(){
+    var y=window.scrollY;
+    if(nav)nav.classList.toggle("scrolled",y>8);
+    if(prog){
+      var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+      prog.style.transform="scaleX("+Math.min(1,Math.max(0,y/max)).toFixed(4)+")";
+    }
+  }
+  syncNav();
+  window.addEventListener("scroll",syncNav,{passive:true});
+
+  var root=document.documentElement;
+  var tBtn=document.getElementById("site-theme-btn");
+  function syncThemeAria(){
+    var isLight=root.getAttribute("data-theme")==="light";
+    if(tBtn)tBtn.setAttribute("aria-label",isLight?"Switch to dark theme":"Switch to light theme");
+  }
+  syncThemeAria();
+  if(tBtn)tBtn.addEventListener("click",function(){
+    var next=root.getAttribute("data-theme")==="light"?"dark":"light";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("cb-theme",next);}catch(e){}
+    syncThemeAria();
+  });
+
+  var mBtn=document.getElementById("menu-btn");
+  var mPanel=document.getElementById("site-menu");
+  function setMenu(open){
+    if(!mBtn||!mPanel)return;
+    mPanel.classList.toggle("open",open);
+    mBtn.setAttribute("aria-expanded",open?"true":"false");
+  }
+  if(mBtn&&mPanel){
+    mBtn.addEventListener("click",function(){setMenu(!mPanel.classList.contains("open"));});
+    mPanel.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){setMenu(false);});});
+    document.addEventListener("click",function(e){
+      if(mPanel.classList.contains("open")&&!mPanel.contains(e.target)&&!mBtn.contains(e.target))setMenu(false);
+    });
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
+  }
+
+  var links=Array.prototype.slice.call(document.querySelectorAll(".doc-toc a"));
+  var headings=links.map(function(a){return document.querySelector(a.getAttribute("href"));}).filter(Boolean);
+  if(links.length&&"IntersectionObserver"in window){
+    links[0].classList.add("active");
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id="#"+en.target.id;
+          links.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")===id);});
+        }
+      });
+    },{rootMargin:"-96px 0px -65% 0px"});
+    headings.forEach(function(h){io.observe(h);});
+  }
+})();
+</script>
 </body>
 </html>

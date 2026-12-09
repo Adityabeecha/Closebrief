@@ -55,8 +55,18 @@ def share_image() -> FileResponse:
                         headers={"Cache-Control": "public, max-age=86400"})
 
 
-# The 30-second product tour on the home page (filmed on the live app), and its poster.
-_MEDIA = {"closebrief-tour.mp4": "video/mp4", "closebrief-tour.jpg": "image/jpeg"}
+# The 30-second product tour on the home page (filmed on the live app), its poster,
+# and captured product screenshots (dark & light themes).
+_MEDIA = {
+    "closebrief-tour.mp4": "video/mp4",
+    "closebrief-tour.jpg": "image/jpeg",
+    "product-kpis-dark.webp": "image/webp",
+    "product-kpis-light.webp": "image/webp",
+    "product-overview-dark.webp": "image/webp",
+    "product-overview-light.webp": "image/webp",
+    "product-boardpack-dark.webp": "image/webp",
+    "product-boardpack-light.webp": "image/webp",
+}
 
 
 @router.get("/media/{name}", include_in_schema=False)
@@ -71,6 +81,13 @@ def media(name: str) -> FileResponse:
 def ui_theme() -> FileResponse:
     # Design tokens shared by the home page and the app.
     return FileResponse(_UI_INDEX.parent / "theme.css", media_type="text/css",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/site.css", include_in_schema=False)
+def ui_site_css() -> FileResponse:
+    # Shared site chrome (nav, footer, buttons, base typography) for public pages.
+    return FileResponse(_UI_INDEX.parent / "site.css", media_type="text/css",
                         headers={"Cache-Control": "no-cache"})
 
 

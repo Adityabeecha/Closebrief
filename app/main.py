@@ -141,10 +141,13 @@ app.add_middleware(
 # the frontend needs to boot the login form, and the API docs.
 # /app.js is the shell's own script (split out of index.html): a browser cannot
 # attach a bearer token to <script src>, so gating it 401s the entire frontend.
-_OPEN_PATHS = {"/", "/app", "/theme.css", "/app.js", "/health", "/auth/config", "/auth/google",
+_OPEN_PATHS = {"/", "/app", "/theme.css", "/site.css", "/app.js", "/health", "/auth/config", "/auth/google",
                "/auth/session", "/auth/logout", "/privacy", "/terms", "/openapi.json", "/docs", "/redoc",
                "/samples/fpa.csv", "/og.png", "/security",
                "/media/closebrief-tour.mp4", "/media/closebrief-tour.jpg",
+               "/media/product-kpis-dark.webp", "/media/product-kpis-light.webp",
+               "/media/product-overview-dark.webp", "/media/product-overview-light.webp",
+               "/media/product-boardpack-dark.webp", "/media/product-boardpack-light.webp",
                "/approve", "/explain"}   # signed links for one close/KPI; the token is the permission
 
 
