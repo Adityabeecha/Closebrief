@@ -953,6 +953,7 @@ async function renderOverview(){
   const first=!currentPeriod;
   const grid=document.querySelector("#v-overview .ov-grid");
   if($("ov-welcome"))$("ov-welcome").style.display=first?"":"none";
+  if($("welcome-demo-row"))$("welcome-demo-row").style.display=(first&&appCfg&&appCfg.demo_enabled&&!document.body.classList.contains("demo"))?"":"none";
   if(grid)grid.style.display=first?"none":"";
   if(!$("v-overview")||!currentPeriod){if($("ov-checklist"))$("ov-checklist").innerHTML=currentPeriod?"":`<li class="cl"><span></span><div><b>No closes yet</b><small>Import a CSV or Excel export to start your first close.</small></div><button class="btn primary write-only" onclick="nav('datahub')">Import data</button></li>`;return;}
   const p=currentPeriod;
@@ -997,8 +998,14 @@ function paintOverview(){
   const fallback=[activeDatasetObj&&activeDatasetObj.created_at?{at:activeDatasetObj.created_at,text:`${datasetDisplayName(activeDatasetObj.name)||"Dataset"} imported`}:null,
     s.drafted?{at:null,text:`${s.drafted} of ${s.n} commentaries drafted`}:null,s.approved?{at:null,text:`${s.approved} approved`}:null].filter(Boolean);
   const rows=act&&act.length?act:fallback;
-  $("ov-activity").innerHTML=rows.length?rows.map(a=>`<p>${a.at?`<time>${esc(fmtDate(a.at))}</time>`:""}<span>${esc(a.text)}${a.actor?` · ${esc(a.actor)}`:""}</span></p>`).join("")
-    :`<p><span>Nothing has happened in this close yet.</span></p>`;
+  const _actIcon=t=>{
+    const s=(t||"").toLowerCase();
+    if(/approv/.test(s))return `<svg class="act-ico ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+    if(/import|sync/.test(s))return `<svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`;
+    return `<svg class="act-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+  };
+  $("ov-activity").innerHTML=rows.length?rows.map(a=>`<p>${_actIcon(a.text)}<span class="act-txt">${esc(a.text)}${a.actor?` · ${esc(a.actor)}`:""}</span>${a.at?`<time>${esc(fmtDate(a.at))}</time>`:""}</p>`).join("")
+    :`<p><span class="act-txt">Nothing has happened in this close yet.</span></p>`;
 }
 // Lock this close: after the digest is sent, freeze its figures and commentary.
 function paintLock(){
@@ -4225,7 +4232,7 @@ async function loadErpConnectors(show){
       <p class="psub">Closebrief requests read-only report scopes only and never posts journal entries or modifies your general ledger.</p>
       <div class="erp-grid">${items.map(p=>`<div class="erp-card">
         <div class="erp-top"><b>${esc(p.name)}</b><span class="ro-badge">READ-ONLY</span></div>
-        <div style="font-size:13px;color:var(--text-3)">${p.configured?'<span class="st-pill ok"><i></i>Ready to connect</span>':'<span class="st-pill neu"><i></i>OAuth credentials not configured</span>'}</div>
+        <div style="font-size:13px;color:var(--text-3)">${p.configured?'<span class="st-pill ok"><i></i>Ready to connect</span>':'<span class="st-pill neu"><i></i>Enabled on paid plans</span>'}</div>
         <div>${p.configured&&p.authorize_url
           ?`<a class="btn sm primary" href="${esc(p.authorize_url)}" target="_blank" rel="noopener">Connect ${esc(p.name)}</a>`
           :`<span style="font-size:12px;color:var(--text-3)">Available on Pro &amp; CAS Partner</span> <button type="button" class="btn sm" data-act="plan-contact" data-plan="Pro (In-House SMB)" data-price="$67/mo" style="margin-left:6px">Activate Pro</button>`}</div>

@@ -190,7 +190,7 @@ components:
 
 Closebrief is an instrument for reviewing a month's close, not a dashboard of tiles. Every screen is organised around one loop: a queue of KPIs ordered by what needs a decision, the selected KPI's commentary read as a document, and an inspector beside it that traces every figure in that document to its source. The home page shows the same instrument working, so a visitor sees the product before they read about it.
 
-It ships in two lightings of one instrument. **Precision** (light) is cool white, ink and slate with an electric-blue selection; **Night close** (dark) is warm charcoal with an emerald action and amber and rose states. The theme follows the visitor's system. Colour carries state and nothing else: emerald is the action and "verified", amber is "needs review", rose is "exception", blue is "selected". Every state colour travels with a word.
+It ships in two lightings of one instrument. **Night Close** (dark default) is deep midnight navy (`#04070d` ground, `#0a101b` pane) with mint emerald action and verified states, ice-blue selection, amber review, and coral exception; **Ledger Stone** (light) is warm stone (`#ecebe8` ground, `#ffffff` pane) with ink text, ledger green action, and pencil-blue selection. Colour carries state and nothing else: emerald is the action and "verified", amber is "needs review", coral/rose is "exception", blue is "selected". Every state colour travels with a word.
 
 It must not drift toward paper or ledger textures (the previous direction), a single flat green, a grid of equal KPI cards, neon-on-black developer tooling, or bland grey corporate.
 
@@ -199,29 +199,29 @@ It must not drift toward paper or ledger textures (the previous direction), a si
 - Hairline structure (1px lines), soft shadows on panes only, 8 to 16px radii, pill status chips.
 - Schibsted Grotesk set tight for words; Red Hat Mono for every figure.
 - Checked figures inside prose are highlighted and link to their trace.
-- Light and dark from the same semantic tokens in `ui/web/theme.css`.
+- Light and dark from the same semantic tokens in `ui/web/theme.css`; shared marketing/legal chrome in `ui/web/site.css`.
 
 ## Colors
 
 Restrained: calm neutrals, one action colour, and four state colours that always carry a word.
 
 ### Primary
-- **Ledger Emerald** (#047857 light / #34d399 night): the primary action, the brand ring of the logo, active navigation icons. The brand green commitment from PRODUCT.md.
-- **Deep Emerald** (#065f46 / #6ee7b7 night): hover state of the primary action.
+- **Mint / Ledger Green** (`#2dd48f` night / `#0a7a4b` stone): the primary action, the brand ring of the logo, active navigation icons. The brand green commitment from PRODUCT.md.
+- **Hover Green** (`#52e3a6` night / `#07613b` stone): hover state of the primary action.
 
 ### Secondary
-- **Selection Blue** (#2563eb / #8ab4ff night): the selected queue row, focus rings, inline links. Means "you are here", never a state.
+- **Selection Blue** (`#8cc8ff` night / `#3b5bff` stone): the selected queue row, focus rings, inline links. Means "you are here", never a state.
 
 ### Tertiary
-- **Review Amber** (#a1450a / #fbbf24 night): "needs review", "draft ready", deviations to look at.
-- **Exception Rose** (#c8281c / #fb7185 night): anomalies, failed figure checks, destructive actions.
-- **Verified** (#067647 / #34d399 night): figures and commentary that passed the check, approved items.
+- **Review Amber** (`#f5b749` night / `#b45309` stone): "needs review", "draft ready", deviations to look at.
+- **Exception Coral / Red** (`#ff6b6b` night / `#d42e1f` stone): anomalies, failed figure checks, destructive actions.
+- **Verified** (`#2dd48f` night / `#0a7a4b` stone): figures and commentary that passed the check, approved items.
 
 ### Neutral
-- **Cool White** (#fbfcfd) / **Warm Charcoal** (#141311): page ground.
-- **Pane** (#ffffff / #1c1a17), **Pane Inset** (#f8fafc / #191815), **Pane Sunken** (#f1f4f8 / #26231f): the three surface depths.
-- **Ink** (#0b1220 / #f3efe8), **Slate** (#344054 / #d6d3d1), **Muted** (#596579 / #a8a29e): text tiers; Muted still clears 4.5:1 on every surface.
-- **Hairline** (#e6e9ef / #2e2b27) and **Strong hairline** (#cfd5df / #44403c): structure.
+- **Midnight Navy** (`#04070d`) / **Ledger Stone** (`#ecebe8`): page ground.
+- **Pane** (`#0a101b` / `#ffffff`), **Pane Inset** (`#0d1524` / `#f4f3f0`), **Pane Sunken** (`#131e33` / `#e7e5df`): the three surface depths.
+- **Frost / Ink** (`#e8f1ff` / `#0a0a0a`), **Secondary** (`#b8cde8` / `#3f3e3a`), **Muted** (`#7b8fa8` / `#6a6861`): text tiers; Muted still clears 4.5:1 on every surface.
+- **Hairline** (`#1a2538` / `#dcdad4`) and **Strong hairline** (`#283852` / `#c4c1b8`): structure.
 
 ### Named Rules
 **The State Has A Word Rule.** No colour stands alone: every dot, pill or tint is paired with its label ("Exception", "Needs review", "Approved", "4 of 4 figures verified").
@@ -265,7 +265,9 @@ The app is a **Month Workspace**. Each close (a month, quarter or year) is one w
 - **Digest:** one document per close beside a 300px column of earlier digests.
 - **Analyze:** a 260px tool list beside the one open tool.
 
-The home page is a centred hero over a 1180px live preview of the month workspace, then sections at 104px intervals (72px on phones) in a 1240px container with 40px gutters (16px on phones).
+The marketing site (`ui/web/home.html` + `ui/web/site.css`) uses a 1200px container (32px gutters, 20px on phones) with 112px section spacing (72px on phones) and varied section topologies: full-width sticky site nav, centred hero over a real captured product screenshot frame (with inline 34-second tour video), sources line, 5/7 verification split, 6-step vertical close stepper + panel, alternating product feature rows (Overview screenshot, interactive working paper, Board pack screenshot), hairline-divided 3-column trust list, 3-tier pricing with cadence toggle and free strip, 4/8 FAQ split, full-bleed closing band, and a 4-column footer. Legal/trust pages (`/security`, `/privacy`, `/terms`) share the same site nav and footer in Read mode with a sticky 220px "On this page" outline beside a 68ch body column.
+
+**The Real Product Rule.** The marketing site shows real captured product screens labelled as sample data, never invented mock dashboards; the only HTML mock is the interactive working paper.
 
 ## Elevation & Depth
 

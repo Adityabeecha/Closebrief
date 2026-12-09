@@ -187,19 +187,22 @@ def approval_page(t: str) -> HTMLResponse:
 <meta name="robots" content="noindex"><title>Approve commentary · {title}</title>
 {favicon}
 <link rel="stylesheet" href="/theme.css">
-<style>{accent_override}body{{font-family:var(--font-sans,system-ui,-apple-system,sans-serif);max-width:680px;margin:36px auto;padding:0 16px 48px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+<style>{accent_override}:root{{--ease-out:cubic-bezier(0.23,1,0.32,1)}}body{{font-family:var(--font-sans,system-ui,-apple-system,sans-serif);max-width:680px;margin:0 auto;padding:0 16px 56px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+body::before{{content:"";display:block;height:4px;margin:0 -16px 32px;background:var(--accent)}}
 :focus-visible{{outline:2px solid var(--select,#2563eb);outline-offset:2px;border-radius:4px}}
 .brand-top{{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}}
 .brand-logo{{max-height:28px;max-width:140px;object-fit:contain}}
-h1{{font-size:26px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);margin:0 0 16px;font-size:14px}}
-.prog-bar{{margin:0 0 18px}}.prog-pill{{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--surface-3);color:var(--text-2);border:1px solid var(--line)}}
-article{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow)}}
+h1{{font-size:28px;letter-spacing:-.03em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);margin:0 0 18px;font-size:14.5px}}
+.prog-bar{{margin:0 0 18px}}.prog-pill{{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono,monospace);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--surface-3);color:var(--text-2);border:1px solid var(--line)}}
+article{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow);transition:border-color 180ms var(--ease-out)}}
+@media(hover:hover) and (pointer:fine){{article:hover{{border-color:var(--line-strong)}}}}
 h2{{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}}
-.st{{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--review-wash);color:var(--review)}}
+.st{{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--review-wash);color:var(--review);transition:background-color 180ms var(--ease-out),color 180ms var(--ease-out)}}
 .st.approved{{background:var(--verified-wash);color:var(--verified)}}.st.err,.st.changes_requested{{background:var(--exception-wash);color:var(--exception)}}
 .fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;color:var(--text-3,#596579);font-size:13px;margin:0 0 10px}}
 .act{{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}}
-button{{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}}
+button{{font:inherit;font-size:13.5px;font-weight:700;padding:9px 15px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform 150ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out)}}
+button:active{{transform:scale(0.97)}}
 button.ghost{{background:transparent;color:var(--accent)}}button:disabled{{opacity:.5;cursor:not-allowed}}
 label{{display:block;margin:0 0 16px;font-size:14px;font-weight:600}}
 input,textarea{{display:block;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);width:100%;max-width:340px;margin-top:6px;box-sizing:border-box}}
@@ -384,17 +387,20 @@ def explain_page(t: str) -> HTMLResponse:
 <meta name="robots" content="noindex"><title>Explain variance · {metric} · {period}</title>
 {favicon}
 <link rel="stylesheet" href="/theme.css">
-<style>{accent_override}body{{font-family:var(--font-sans,system-ui,sans-serif);max-width:680px;margin:36px auto;padding:0 16px 48px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+<style>{accent_override}:root{{--ease-out:cubic-bezier(0.23,1,0.32,1)}}body{{font-family:var(--font-sans,system-ui,sans-serif);max-width:680px;margin:0 auto;padding:0 16px 56px;color:var(--text,#0b1220);background:var(--bg,#fbfcfd);line-height:1.6}}
+body::before{{content:"";display:block;height:4px;margin:0 -16px 32px;background:var(--accent)}}
 :focus-visible{{outline:2px solid var(--select,#2563eb);outline-offset:2px;border-radius:4px}}
-.card{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow)}}
+.card{{background:var(--surface,#fff);border:1px solid var(--line,#e6e9ef);border-radius:14px;padding:26px 28px;box-shadow:var(--shadow)}}
 .brand-top{{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}}
 .brand-logo{{max-height:28px;max-width:140px;object-fit:contain}}
-h1{{font-size:24px;letter-spacing:-.025em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);font-size:14px;margin:0 0 18px}}
-.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--surface-2,#f8fafc);border:1px solid var(--line,#e6e9ef);border-radius:12px;padding:12px 14px;margin:0 0 16px}}
-.qbox{{background:var(--review-wash);color:var(--review);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}}
-label{{display:block;font-size:13px;font-weight:600;margin:0 0 12px}}input[type=text],textarea{{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);box-sizing:border-box}}
+h1{{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}}.sub{{color:var(--text-3,#596579);font-size:14.5px;margin:0 0 18px}}
+.fig{{font-family:var(--font-mono,monospace);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;background:var(--surface-2,#f8fafc);border:1px solid var(--line,#e6e9ef);border-radius:10px;padding:12px 14px;margin:0 0 16px}}
+.qbox{{background:var(--review-wash);color:var(--review);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}}
+label{{display:block;font-size:13px;font-weight:600;margin:0 0 12px}}input[type=text],textarea{{display:block;width:100%;margin-top:5px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--text);box-sizing:border-box;transition:border-color 160ms var(--ease-out)}}
+input[type=text]:focus,textarea:focus{{outline:none;border-color:var(--accent)}}
 textarea{{min-height:100px;resize:vertical}}.chk{{display:flex;align-items:center;gap:8px;font-weight:500;margin:12px 0 18px}}
-button{{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}}
+button{{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform 150ms var(--ease-out),background-color 160ms var(--ease-out)}}
+button:active{{transform:scale(0.97)}}
 button:disabled{{opacity:.5;cursor:not-allowed}}#st{{margin-top:12px;font-size:14px;font-weight:600}}.ok{{color:var(--verified)}}.err{{color:var(--exception)}}.foot{{margin-top:18px;font-size:12px;color:var(--text-3);text-align:center}}
 @media (pointer:coarse){{button,input{{min-height:40px}}}}</style></head>
 <body><div class="card"><div class="brand-top">{logo_html}<span>{brand_name}</span></div><h1>Explain {metric} ({period})</h1><p class="sub">{ds_name} · requested by {e(str(claims.get('by') or 'Finance'))}. No account needed.</p>
