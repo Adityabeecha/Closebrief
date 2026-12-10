@@ -32,24 +32,16 @@ artifacts/
 htmlcov/
 *.log
 
-# Local tooling: Claude Code settings and vendored skills, editor folders
+# Local tooling, skills, design scratch, and audit folders
 .claude/
 .agents/
+.impeccable/
 .playwright-cli/
+audit/
+live-test-kit/
 skills-lock.json
+/SKILL.md
 .vscode/
 .idea/
 Thumbs.db
 node_modules/
-
-# Impeccable working files (decision boards, mocks, review screenshots); the
-# design record itself (.impeccable/design.json, surfaces/) stays tracked
-.impeccable/mocks/
-.impeccable/review/
-.impeccable/questions/
-.impeccable/critique/
-.impeccable/live/
-.impeccable/studio/
-
-# A stray copy of a third-party skill file
-/SKILL.md

@@ -43,6 +43,9 @@
   /* Native controls (select dropdowns, date pickers, scrollbars) follow Night Stone. */
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="dark"] select,:root[data-theme="dark"] option{background:var(--card);color:var(--ink)}
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]),textarea,select){background:var(--card);color:var(--ink)}
+  :where(input,textarea)::placeholder{color:var(--mut2);opacity:1}
+  :root[data-theme="dark"] input:-webkit-autofill,:root[data-theme="dark"] textarea:-webkit-autofill,:root[data-theme="dark"] select:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
   :root[data-theme="dark"] .side{background:var(--surface);border-right-color:var(--line)}
   :root[data-theme="dark"] .ws-btn{background:var(--surface-2);border-color:var(--line-strong)}
   :root[data-theme="dark"] .card,:root[data-theme="dark"] .plan-tier{box-shadow:0 1px 0 rgba(0,0,0,.35)}
@@ -331,7 +334,7 @@
   .g-legend span{display:inline-flex;align-items:center;gap:5px}
   .g-legend i{width:14px;height:0;border-top:2px solid;display:inline-block}
   .qa{display:flex;gap:8px;margin-top:12px}
-  .qa input{flex:1;padding:9px 12px;border:1px solid var(--b12);border-radius:8px;font-size:13px}
+  .qa input{flex:1;padding:9px 12px;border:1px solid var(--b12);border-radius:8px;font-size:13px;background:var(--card);color:var(--ink)}
   /* Q&A conversation thread (Phase 3): chat-style question/answer turns. */
   .qa-thread{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto}
   .qa-turn{display:flex;flex-direction:column;gap:7px}
@@ -359,7 +362,8 @@
   .ctx-form.import-summary-form{grid-template-columns:1.4fr 1fr}
   .ctx-form.three-col-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
   label.lbl{font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:5px}
-  .ctx-form input,.ctx-form select,.ctx-form textarea{width:100%;padding:9px 11px;border:1px solid var(--b12);border-radius:8px;font-size:13px}
+  .ctx-form input,.ctx-form select,.ctx-form textarea{width:100%;padding:9px 11px;border:1px solid var(--b12);border-radius:8px;font-size:13px;background:var(--card);color:var(--ink);transition:border-color .16s,box-shadow .16s}
+  .ctx-form input:focus,.ctx-form select:focus,.ctx-form textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
   .ctx-form textarea{grid-column:1/-1;min-height:72px;resize:vertical}
   .ctx-full{grid-column:1/-1}
   table.ctx-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--b08);border-radius:16px;overflow:hidden}
@@ -1219,7 +1223,7 @@
   @media (max-width:1100px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-split{grid-template-columns:1fr}}
   @media (max-width:720px){.diff-grid,.erp-grid,.plan-grid,.brand-form,.team-invite-row{grid-template-columns:1fr}}
 
-  /* ---- Unified 2026 Craft & emil-design-eng Motion Polish ---- */
+  /* ---- Unified Motion & Surface Polish ---- */
   :root{--cb-ease:cubic-bezier(0.23, 1, 0.32, 1)}
   body,.sb,.card,.lg-right{transition:background-color 220ms var(--cb-ease), color 220ms var(--cb-ease), border-color 220ms var(--cb-ease)}
   .lg-left{

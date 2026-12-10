@@ -1,71 +1,44 @@
-# CloseBrief
+# Closebrief
 
-CloseBrief is a month-end close workspace for turning financial data into
-reviewed commentary and a leadership digest. Numbers are computed in code;
-AI drafts the commentary around those facts and the business context you add.
+Closebrief is a month-end close workspace for turning financial data into reviewed variance commentary, white-label board packs, and leadership digests. Every KPI and variance is computed deterministically in code; AI drafts only the prose around those computed facts and your team's business context.
 
-Every generated figure is checked against supplied facts or source context at
-its written precision. Checks also compare rise/fall wording with the direction
-of the computed change. The check covers the numbers; the reasons come from your
-own context notes. You inspect, edit, and approve each draft. The digest uses
-approved commentary; sending is blocked until every KPI in the close has approved
-commentary.
+Every generated figure is verified against supplied facts or source context at its written precision, and directional wording (rise/fall, beat/miss) is checked against the computed change. You inspect, edit, and approve each draft before anything is shared.
 
-CloseBrief does the last mile of month-end, the commentary. It isn't a planning,
-budgeting, or BI tool: your model stays in Excel or your FP&A system.
+Closebrief handles the last mile of month-end close commentary—your financial model stays in Excel, your ERP, or your FP&A system.
 
-## See it in action
+## Live Demo
 
-Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)**, with
-the sample close or your own data.
+Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)** with the built-in sample close or your own data.
 
-**Step-by-step walkthrough (2:45, with narration):**
-
-https://github.com/user-attachments/assets/e0c60456-1f06-4b65-a48e-e39603838072
-
-Filmed on the live app with Datadog's real SEC filing ($ in thousands, quarterly):
-
-| | |
+| Close Overview | Verified KPI Commentary |
 |---|---|
-| ![Each close opens on a checklist of what's left before it can be shared](docs/images/overview.png) | ![Import: CloseBrief guesses what each column holds; you confirm it and say the file is in thousands](docs/images/import.png) |
-| **Every close opens on a checklist**: what's imported, which movers need a look, which variances need a reason, what's left to approve. | **Import any export**: columns are matched for you, amounts "in thousands" are stored as real amounts, and a raw trial balance works too. |
-| ![A KPI's drafted commentary, every figure traced to the computed facts, with the department breakdown](docs/images/kpi-commentary.png) | ![The board pack: Q3 2026, built from computed figures and approved commentary only](docs/images/board-pack.png) |
-| **Drafts, checked**: every number in the commentary traces to a computed figure, and the departments behind the move are one scroll away. | **Board pack**: print-ready, built only from approved commentary, with Word, Excel, PowerPoint and PDF exports. |
+| ![Close overview checklist and period status](ui/web/media/product-overview-dark.webp) | ![KPI commentary with inline verified figures and breakdowns](ui/web/media/product-kpis-dark.webp) |
 
-![The year view: 2026 year to date, 3 of 4 quarters, with the quarters added up](docs/images/year-view.png)
+| White-Label Board Pack |
+|---|
+| ![Print-ready Board Pack built from approved commentary](ui/web/media/product-boardpack-dark.webp) |
 
-**Quarters and years add up for you**: amounts are summed, balances use the last period, and a year that isn't over is labelled as year to date.
+## Core Workflow
 
-## Main flow
+**Import -> review -> explain -> approve -> publish**
 
-**Import -> review -> add reasons -> approve -> send digest**
+1. **Import or sync data:** Upload CSV/Excel exports (long, wide, or raw trial balance), sync from Google Sheets, or connect read-only QuickBooks Online / Xero OAuth integrations. Columns and units (e.g. `$ in thousands`) are mapped and recorded in an import receipt.
+2. **Review variances & flags:** Inspect monthly, quarterly, and fiscal year-to-date actuals, plan/forecast deltas, department/product/region contributors, GL reclassification alerts, and YoY anomalies.
+3. **Capture context:** Add context notes directly or send accountless `/explain` magic links to department owners so they can explain a variance without creating an account. Hidden Words redaction strips sensitive terms before any LLM call.
+4. **Draft & verify commentary:** Generate plain-English commentary grounded in computed facts and context notes. Every figure is checked by the faithfulness guard, with full edit version history and prior-month comparison.
+5. **Approve & lock:** Review in-app or share accountless `/approve` sign-off links with reviewers. Lock the close once approved so later imports cannot alter finalized figures or prose.
+6. **Publish outputs:** Export white-label Board Packs (print/PDF, PowerPoint, Word), Auditor Flux Workpapers (Excel), or send approved leadership digests via email, Slack, or webhooks.
 
-1. Import a CSV or Excel workbook, map its columns, and choose the KPIs to track.
-2. Review the month's values, changes against plan, trends, and flagged movements.
-3. Add reasons as context notes for the relevant metrics and period, then draft
-   or revise commentary using those notes and computed facts.
-4. Review the figures and explanation, then approve each KPI's commentary.
-   Edits are recorded in version history.
-5. Preview the digest of approved commentary and who it goes to, then send it
-   through configured email, Slack, or webhook channels once all KPIs are approved.
-6. Lock the close so later imports or syncs can't change its figures or commentary.
+## Key Capabilities
 
-## What a close shows
+- **Deterministic computation:** Actuals, plan/forecast variances, MoM/YoY deltas, YTD rollups, PVM bridges, derived KPIs, and anomaly detection calculated in Python/pandas—never by the LLM.
+- **Multi-client & team ready:** Multi-Client Portfolio Command Center, workspace-scoped RLS, role-based access control (`admin`, `analyst`, `executive`, `viewer`), team invites, and audit activity logs.
+- **White-label deliverables:** Custom firm name, accent color, logo, and footer across Board Packs and external review links.
+- **Adaptive UI:** Night Close (dark) and Ledger Stone (light) themes with zero frontend build step.
 
-- **Each KPI:** actual, plan and forecast, variances, the prior month and year,
-  and fiscal year to date, in a review queue or as a statement grouped by category.
-- **Why it moved:** contributors by department, product, or region when the import
-  has a breakdown column, and anomalies judged against the same month last year.
-- **Needs a reason:** anomalies and variances past the dataset's threshold
-  (10% by default) are listed until a context note explains them.
-- **Control:** an import receipt with per-KPI totals, a log of every figure an
-  import changed, and an Activity history of approvals, sends, and locks.
-- **Outputs:** the leadership digest, a print-ready board pack, PDF, PowerPoint,
-  and an Excel workbook of the whole close.
+## Run Locally
 
-## Run locally
-
-Use Python 3.11 or later. From the repository root (PowerShell):
+Requires Python 3.11+. From the repository root (PowerShell):
 
 ```powershell
 python -m venv .venv
@@ -76,57 +49,33 @@ uvicorn app.main:app --reload
 
 On macOS/Linux, activate with `source .venv/bin/activate`.
 
-Open [the app](http://127.0.0.1:8000/app), or the
-[development API docs](http://127.0.0.1:8000/docs). With no `DATABASE_URL`, storage
-uses local SQLite and FAISS. With no sign-in provider configured, local requests
-use the development admin identity. Import and computed facts work without an
-LLM key; drafting new AI commentary requires a configured provider and API key
-(`OPENAI_API_KEY`, or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`).
+- App: [http://127.0.0.1:8000/app](http://127.0.0.1:8000/app)
+- Landing page: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- API docs (dev): [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-Import [data/sample_fpa.csv](data/sample_fpa.csv) to try the editable close flow;
-[data/sample_marketing.csv](data/sample_marketing.csv) is another sample.
-To seed separate demo datasets, set this before starting the server:
+With no `DATABASE_URL`, Closebrief runs locally on SQLite + FAISS. With no auth provider configured, local requests use the development admin identity. Import and deterministic computation work without an LLM key; drafting AI commentary requires `OPENAI_API_KEY` (or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`).
+
+Sample datasets are included in [data/sample_fpa.csv](data/sample_fpa.csv) and [data/sample_marketing.csv](data/sample_marketing.csv). To seed read-only demo workspaces at startup:
 
 ```powershell
 $env:DEMO_MODE = "true"
 ```
 
-When authentication is configured, **Open the demo close** on the home page
-opens those samples as a read-only visitor. Demo seeding runs in the background
-at startup; it does not replace uploaded datasets. See [DEPLOY.md](DEPLOY.md)
-for identity-provider and service configuration.
+See [DEPLOY.md](DEPLOY.md) for production Postgres/pgvector, Supabase Auth, Redis, Stripe, and Render deployment configuration.
 
-## Tests and evaluation
+## Tests & Evaluation
 
 ```powershell
 python -m pytest -q
 python -m ruff check app/ tests/ eval/
+node --check ui/web/app.js
 python -m eval.run --no-llm
 ```
 
-The test suite uses isolated test databases. Leave `TEST_DATABASE_URL` unset for
-SQLite; use only a dedicated disposable database to exercise PostgreSQL tests.
-The retrieval-only eval skips LLM generation. For a fully offline run, ensure
-`OPENAI_API_KEY` is absent from both shell and dotenv settings: embeddings use
-OpenAI whenever that key is configured, and local hashing otherwise.
-`python -m eval.run` also evaluates generated commentary and Q&A; it requires
-an LLM key and makes API calls.
+Tests run against isolated SQLite databases by default; set `TEST_DATABASE_URL` only to a dedicated disposable Postgres database to run the Postgres suite.
 
 ## Architecture
 
-- **API:** FastAPI serves the app, auth middleware, and feature routers.
-- **UI:** Vanilla JavaScript, HTML, and CSS in `ui/web/` call the same API.
-- **Import and compute:** `app/ingestion/` maps uploads; `app/compute/` calculates
-  KPI values, deltas, trends, anomalies, and bridges with pandas/numpy.
-- **Context:** `app/context/` and `app/retrieval/` store notes and retrieve
-  relevant context using FAISS locally or pgvector when configured.
-- **Drafting and checks:** `app/generation/` wraps the configured LLM provider,
-  builds prompts, and checks numeric precision, direction, and grounding.
-- **Review and digest:** `app/review.py` records decisions and versions;
-  `app/digest/` assembles approved commentary without another AI call.
-- **Storage and operations:** SQLite/PostgreSQL hold workspace-scoped data;
-  optional Redis caches responses, while scheduling, notifications, retention,
-  audit history, and usage metering live in their respective `app/` modules.
-
-Deployment instructions are in [DEPLOY.md](DEPLOY.md). Product requirements and
-the historical QA review are under [docs/](docs/).
+- **Backend (`app/`):** FastAPI app, feature routers (`app/routers/`), deterministic compute engine (`app/compute/`), ingestion/mapping (`app/ingestion/`), context & vector retrieval (`app/context/`, `app/retrieval/`), LLM drafting & faithfulness guard (`app/generation/`), digests & notifications (`app/digest/`, `app/notifications/`), and Postgres migrations (`app/migrations/`).
+- **Frontend (`ui/web/`):** Vanilla HTML, CSS, and JavaScript with self-hosted fonts and vendored browser libraries (`ui/web/vendor/`)—no bundler required.
+- **DevOps & CI:** [Dockerfile](Dockerfile), [render.yaml](render.yaml), [DEPLOY.md](DEPLOY.md), and GitHub Actions workflows in `.github/workflows/`.
