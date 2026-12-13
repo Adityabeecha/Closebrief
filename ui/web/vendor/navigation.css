@@ -130,3 +130,59 @@ body.v4-shell {
 @media(prefers-reduced-motion:reduce) {
   body.v4-shell *,body.v4-shell *::before,body.v4-shell *::after { scroll-behavior:auto!important; transition:none!important; animation:none!important }
 }
+
+/* Period and metric controls retain native keyboard and touch selection. */
+body.v4-shell #gran-seg button:disabled {opacity:.46;cursor:not-allowed}
+#period-help:not(:empty) {display:block;color:var(--text-2);font-size:12px;line-height:1.5;padding:5px 8px 10px}
+body.v4-shell #ov-bar #ov-period, #ov-trend #ov-metric {
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:7px 9px;cursor:pointer;min-width:0;text-overflow:ellipsis;color:var(--text)
+}
+#ov-trend .ov-controls {flex-wrap:wrap;gap:8px}
+#ov-trend #ov-metric {flex:1 1 155px;max-width:100%;font-size:15px}
+#ov-switches {flex:none}
+@supports (appearance:base-select) {
+  :is(#ov-metric,#ov-period), :is(#ov-metric,#ov-period)::picker(select) {appearance:base-select}
+  :is(#ov-metric,#ov-period)::picker(select) {
+    background:var(--surface);color:var(--text);border:1px solid var(--line);padding:6px;
+    border-radius:12px;box-shadow:0 14px 44px #00161236;margin-block:5px;
+    max-height:min(420px,60vh);width:min(290px,92vw);max-width:92vw
+  }
+  #ov-period::picker(select) {inset-inline:auto anchor(right)}
+  :is(#ov-metric,#ov-period) option {padding:10px;border-radius:6px;font:500 14px/1.4 var(--font-sans);white-space:normal}
+  :is(#ov-metric,#ov-period) option:is(:hover,:checked,:focus-visible) {background:var(--select-wash);color:var(--select)}
+  #ov-period option:disabled {color:var(--text-3);opacity:.65}
+  #ov-period optgroup {font:600 12px/1.5 var(--font-sans);padding:5px}
+}
+body.v4-shell .side #ov-pins {padding:7px 0 10px;margin:6px 0;border-block:1px solid var(--line)}
+body.v4-shell .side #ov-pins button {gap:7px;padding:7px 9px;font-size:13px;min-height:35px}
+body.v4-shell .side #ov-pins button:before {display:none}
+#ov-pins button span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ov-pins strong {margin-left:auto;font-size:12px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+body.v4-shell .side #ov-pins select {background:var(--surface-3);border-radius:6px;height:26px;padding:0}
+#v-costs #costs-stats .stat {gap:9px;padding:18px 16px}
+#v-costs #costs-stats .stat-lbl {min-height:2.6em;line-height:1.3}
+#v-costs #costs-stats .stat-hint {font-weight:400;color:var(--text-3)}
+#login-gate .lg-left {background:radial-gradient(ellipse at 48% 62%,var(--select-wash),transparent 68%),var(--bg) !important}
+#login-gate .lg-left h2 em {color:var(--accent)}
+.login-example {margin:24px 0;width:min(100%,540px);border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:20px 24px;box-shadow:0 20px 45px #00171112}
+.login-example figcaption {display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:12px}
+.login-example small {color:var(--text-3);font-weight:450}
+.login-example strong {font-size:30px;letter-spacing:-.04em}
+.login-example span {font-size:13px;color:var(--accent);margin-left:8px}
+.login-example svg {display:block;width:100%;margin-block:10px}
+.login-example div {border-top:1px solid var(--line);padding-top:12px;font-size:14px;line-height:1.5;color:var(--text-2)}
+@media (min-width:901px) {
+  #login-gate .lg-left {overflow-y:auto;justify-content:safe center;align-items:center}
+  #login-gate .lg-left :is(.brand,h2,p,.lg-foot) {width:min(100%,540px);max-width:none}
+  #login-gate .lg-left .brand {padding-bottom:24px}
+}
+@media (max-width:900px),(max-height:650px) {.login-example {display:none}}
+@media (max-width:900px) {
+  #login-gate .lg-left h2 {margin-top:16px}
+  #login-gate .lg-left p {font-size:14px}
+}
+@media (min-width:901px) {
+  #v-costs #costs-stats {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #v-costs #costs-stats .stat {padding-inline:clamp(8px,1vw,16px)}
+}

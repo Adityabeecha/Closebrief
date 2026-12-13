@@ -1071,7 +1071,15 @@ function paintWorkspaceShell(s){
   if(!bar?.nodeType)return;
   const hash=tab=>routeHash({tab,period:currentPeriod});
   const period=$("ov-period");
-  period.innerHTML=[...allPeriods].reverse().map(p=>`<option value="${esc(p)}">${esc(fmtPeriod(p,"long"))}</option>`).join("");
+  const units=["month","quarter","year"].map(unit=>{
+    const label=capFirst(unit)+(availableUnit(unit)?"":" · unavailable");
+    return `<option value="unit:${unit===datasetCadence?"month":unit}" ${availableUnit(unit)?"":"disabled"}>${label}</option>`;
+  }).join("");
+  const periods=[...allPeriods].reverse().map(p=>{
+    const span=datasetCadence==="quarter"&&granularity==="month"?" · "+cadenceSpan(p):"";
+    return `<option value="${esc(p)}">${esc(fmtPeriod(p,"long")+span)}</option>`;
+  }).join("");
+  period.innerHTML=`<optgroup label="View by">${units}</optgroup><optgroup label="${capFirst(cadenceUnit())}s">${periods}</optgroup>`;
   period.value=currentPeriod;
   $("ov-board").href=hash("boardpack");
   const monthly=granularity==="month"&&datasetCadence==="month";
@@ -1117,14 +1125,15 @@ function paintReviewPriorities(){
 }
 function paintOverviewPins(){
   const key=JSON.stringify(["closebrief-pins",currentUser.email,activeWorkspaceId,activeDatasetId]);
-  const metrics=(currentFacts||[]).filter(f=>f.has_data&&!f.unavailable).map(f=>f.metric);
+  const pinnedFacts=new Map((currentFacts||[]).filter(f=>f.has_data&&!f.unavailable).map(f=>[f.metric,f]));
+  const metrics=[...pinnedFacts.keys()];
   let saved;
   try{saved=JSON.parse(localStorage.getItem(key));}catch{}
   const pins=(Array.isArray(saved)?saved:metrics.filter(m=>/^(net revenue|revenue|ebitda|operating expenses)$/i.test(m))).filter(m=>metrics.includes(m));
   const el=$("ov-pins");
   if(!metrics.length){el.replaceChildren();return;}
   el.innerHTML=`<label>Pinned<select aria-label="Pin or unpin metric"><option value="">+</option>${metrics.map((m,i)=>`<option value="${i}">${pins.includes(m)?"Unpin":"Pin"} ${esc(m)}</option>`).join("")}</select></label>`+
-    pins.map(m=>`<button data-act="metric" data-arg="${esc(m)}" onclick="closeSidebar()">${esc(m)}</button>`).join("");
+    pins.map(m=>`<button data-act="metric" data-arg="${esc(m)}" onclick="closeSidebar()"><span>${esc(m)}</span><strong>${esc(fmt(pinnedFacts.get(m).value,pinnedFacts.get(m).unit))}</strong></button>`).join("");
   el.querySelector("select").onchange=e=>{
     if(!e.target.value)return;
     const m=metrics[+e.target.value];
@@ -1157,9 +1166,9 @@ function paintCloseTrend(){
   for(const opt of range.options)opt.textContent=plural(Math.min(history.length,+opt.value),cadenceUnit());
   const hasPlan=trend.some(t=>t.budget!=null),delta=deltaText(f,"budget");
   const th=chartTheme();
-  const switches=$("ov-switches"),bars=switches.dataset.mode==="bar";
+  const switches=$("ov-switches"),mode=switches.dataset.mode||"line",waterfall=mode==="waterfall",bars=mode!=="line";
   switches.innerHTML=(!range.hidden?[6,12].map(n=>`<button aria-pressed="${+range.value===n}" value="${n}" onclick="$('ov-range').value=this.value;paintCloseTrend()">${Math.min(history.length,n)}${cadenceUnit()[0].toUpperCase()}</button>`).join(""):"")+
-    ["line","bar"].map(mode=>`<button aria-label="${mode} chart" aria-pressed="${bars===(mode==="bar")}" value="${mode}" onclick="$('ov-switches').dataset.mode=this.value;paintCloseTrend()">${overviewIcon(mode==="line"?"M3 18l7-8 4 4 7-10M15 4h6v6":"M5 20V9m7 11V3m7 17v-7")}</button>`).join("");
+    ["line","bar","waterfall"].map(kind=>`<button title="${capFirst(kind)} chart" aria-label="${kind} chart" aria-pressed="${mode===kind}" value="${kind}" onclick="$('ov-switches').dataset.mode=this.value;paintCloseTrend()">${overviewIcon(kind==="waterfall"?"M3 20V9m6 0V4m6 0v8m6 0v8M3 9h6m0-5h6m0 8h6":kind==="line"?"M3 18l7-8 4 4 7-10M15 4h6v6":"M5 20V9m7 11V3m7 17v-7")}</button>`).join("");
   $("ov-value").innerHTML=`<strong>${fmt(f.value,f.unit)}</strong>${delta?`<span>${esc(delta)}</span> ${esc(vsPlan())}`:""}`;
   const gap=f.deltas?.budget_var_abs;
   $("ov-foot").innerHTML=`<span>${gap!=null&&gap!==0?fmt(Math.abs(gap),f.unit)+(gap<0?" below ":" above ")+esc(planName()):esc($("mh-unit-pill").textContent)}</span><button class="linkbtn" data-act="metric" data-arg="${esc(f.metric)}">View details →</button>`;
@@ -1183,6 +1192,35 @@ function paintCloseTrend(){
     });
     ctx.restore();
   }};
+  if(waterfall){
+    const points=trend.filter(t=>t.value!=null);
+    const labels=points.map(t=>fmtPeriod(t.period,"axis"));
+    const values=points.map((t,i)=>i?t.value-points[i-1].value:t.value);
+    const ranges=points.map((t,i)=>[i?points[i-1].value:0,t.value]);
+    labels.push("End");values.push(points.at(-1).value);ranges.push([0,points.at(-1).value]);
+    const total=i=>i===0||i===values.length-1;
+    const amount=i=>(!total(i)&&values[i]>0?"+":"")+fmt(values[i],f.unit);
+    $("ov-chart").setAttribute("aria-label",f.metric+" waterfall. Opening value, changes between reported periods and closing value.");
+    const links={id:"waterfallLinks",afterDatasetsDraw(chart){
+      const ctx=chart.ctx,bars=chart.getDatasetMeta(0).data;
+      ctx.save();ctx.strokeStyle=th.mut;ctx.setLineDash([3,3]);
+      points.forEach((point,i)=>{
+        const y=chart.scales.y.getPixelForValue(point.value);
+        ctx.beginPath();ctx.moveTo(bars[i].x+bars[i].width/2,y);
+        ctx.lineTo(bars[i+1].x-bars[i+1].width/2,y);ctx.stroke();
+      });
+      ctx.restore();
+    }};
+    mkChart("ov-chart",{type:"bar",plugins:[links],data:{labels,datasets:[{data:ranges,borderRadius:3,
+      backgroundColor:values.map((v,i)=>total(i)?th.mut:v>=0?th.accent:"#e49a52")}]},
+      options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:tooltipCfg(f.unit,{label:c=>amount(c.dataIndex)})},
+        scales:{y:{grid:{color:th.grid},ticks:{color:th.mut,callback:v=>fmt(v,f.unit)}},
+          x:{grid:{display:false},ticks:{color:th.mut,maxRotation:0,maxTicksLimit:7}}}}});
+    $("ov-figures").innerHTML=trendTable(trend,f.unit);
+    $("ov-foot").querySelector("span").innerHTML=`<span style="color:var(--accent)">●</span> Increase · <span style="color:#e49a52">●</span> Decrease`;
+    return;
+  }
   const short=trend.length<=12&&cadenceUnit()==="month";
   mkChart("ov-chart",{type:bars?"bar":"line",data:{labels:trend.map(t=>short?fmtPeriod(t.period,"axis").split(" ")[0]:fmtPeriod(t.period,"axis")),datasets},
     plugins:[endLabels],
@@ -2667,16 +2705,31 @@ async function switchPeriodLength(g){
 }
 function paintGranularity(){
   const group=$("gran-seg");if(!group?.nodeType)return;
-  const native=group.querySelector('[data-g="month"]');
-  native.title=native.textContent=capFirst(datasetCadence);
-  group.querySelector('[data-g="quarter"]').hidden=datasetCadence!=="month";
-  group.querySelector('[data-g="year"]').hidden=datasetCadence==="year";
-  group.hidden=datasetCadence==="year";
+  for(const b of group.querySelectorAll("button")){
+    const unit=b.dataset.g;
+    b.dataset.target=unit===datasetCadence?"month":unit;
+    b.disabled=!availableUnit(unit);
+    b.onclick=()=>switchPeriodLength(b.dataset.target);
+    b.setAttribute("aria-pressed",String(unit===cadenceUnit()));
+    b.classList.toggle("active",unit===cadenceUnit());
+  }
+  $("period-help").textContent=datasetCadence==="month"?"":datasetCadence==="quarter"
+    ?"Quarterly data only. Import monthly figures to see individual months."
+    :"Annual data only. Import finer periods for month or quarter views.";
+}
+function availableUnit(unit){
+  return unit==="year"||unit===datasetCadence||datasetCadence==="month";
+}
+function chooseOverviewPeriod(select){
+  const value=select.value;
+  if(!value.startsWith("unit:"))return selectClose(value);
+  select.value=currentPeriod;
+  return switchPeriodLength(value.slice(5));
 }
 function setGranularity(g){
   if(g===granularity)return Promise.resolve();granularity=g;
   document.body.classList.toggle("rollup",g!=="month");   // commentary is written on the close, not the roll-up
-  document.querySelectorAll("#gran-seg button").forEach(b=>{b.classList.toggle("active",b.dataset.g===g);b.setAttribute("aria-pressed",String(b.dataset.g===g));});
+  document.querySelectorAll("#gran-seg button").forEach(b=>{b.classList.toggle("active",!b.disabled&&b.dataset.g===cadenceUnit());b.setAttribute("aria-pressed",String(!b.disabled&&b.dataset.g===cadenceUnit()));});
   $("closes-label").textContent={month:"Closes",quarter:"Quarters",year:"Years"}[g];showAllCloses=false;
   return loadPeriods().then(()=>{
     if(currentPeriod&&currentPlace&&!currentPlace.place)
@@ -2920,9 +2973,9 @@ async function loadCosts(){
       tile("LLM calls",'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',"var(--accent)",c.total_llm_calls||0,"generations + digests"),
       // Drafts are saved, so reading a KPI never calls the model: the cache only catches an
       // identical request repeated without Regenerate. A low rate is normal, not a fault.
-      tile("Repeat requests served from cache",'<path d="M21 12a9 9 0 1 1-6.2-8.5"/><path d="M21 3v6h-6"/>',"var(--text-3)",hr==null?"—":Math.round(hr*100)+"%",`${cache.hits||0} of ${(cache.hits||0)+(cache.misses||0)} · drafts are saved, so opening a KPI costs nothing; first drafts and Regenerate always call the model`),
-      tile("Worst p95 latency",'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',worstP95>2000?"var(--red)":"var(--accent)",worstP95==null?"—":Math.round(worstP95)+" ms","slowest endpoint"),
-      tile("Alert latency p95",'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',al.within_30s===false?"var(--red)":"var(--green)",al.p95_ms==null?"—":(al.p95_ms/1000).toFixed(1)+" s",al.n?`${al.n} alerts · target < 30s`:"no alerts yet"),
+      tile("Cache hit rate",'<path d="M21 12a9 9 0 1 1-6.2-8.5"/><path d="M21 3v6h-6"/>',"var(--text-3)",hr==null?"—":Math.round(hr*100)+"%",`${cache.hits||0} of ${(cache.hits||0)+(cache.misses||0)} requests cached`),
+      tile("API latency · p95",'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',worstP95>2000?"var(--red)":"var(--accent)",worstP95==null?"—":Math.round(worstP95)+" ms","slowest endpoint"),
+      tile("Alert latency · p95",'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',al.within_30s===false?"var(--red)":"var(--green)",al.p95_ms==null?"—":(al.p95_ms/1000).toFixed(1)+" s",al.n?`${al.n} alerts · target < 30s`:"no alerts yet"),
     ].join("");
     // Spend-by-day chart (aggregate endpoints per day)
     const byDay={};(c.by_day||[]).forEach(r=>{byDay[r.day]=(byDay[r.day]||0)+(+r.cost_usd||0);});

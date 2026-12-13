@@ -23,17 +23,17 @@ The 35-second preview above loops silently. The full player has audio, captions 
 
 ## From variance to board pack
 
-**1. Find the exception.** December operating expenses came in $97,000 under plan. The overview shows how spending tracked against budget and which variances still need an explanation.
+**1. Find the exception.** December operating expenses came in $97,000 under plan. Use the waterfall chart to trace changes in spending from one month to the next. Pinned metrics keep the latest values in view.
 
-![December close overview with the expense trend and review priorities](docs/v4-overview.webp)
+![December close overview with the expense waterfall and review priorities](docs/v4-overview.webp)
 
 **2. Check the explanation.** The facilities team postponed an office refit until January. Review the figures and record the reason so a delay doesn?t get reported as a permanent saving.
 
 ![Operating Expenses review with actuals, plan, verified figures and the reason field](docs/v4-review.webp)
 
-**3. Share the approved report.** Check the reporting period and approval count, then present the board pack or export a copy.
+**3. Check the board pack.** Two of ten metrics have been approved. Return to the review queue to finish the remaining eight before presenting or exporting the report.
 
-![December board pack with all ten KPIs approved and the export controls visible](docs/v4-pack.webp)
+![December board pack with a warning about eight outstanding approvals](docs/v4-pack.webp)
 
 ## Features
 

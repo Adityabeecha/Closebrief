@@ -1253,20 +1253,26 @@ try {
 <link rel="stylesheet" href="/vendor/imports.css?v=6">
 <link rel="stylesheet" href="/vendor/reports-v4.css?v=7">
 <link rel="stylesheet" href="/vendor/account-v4.css?v=6">
-<link rel="stylesheet" href="/vendor/navigation.css?v=6">
+<link rel="stylesheet" href="/vendor/navigation.css?v=8">
 </head>
 <body class="v4-shell">
 <!-- ============ LOGIN GATE ============ -->
 <div id="login-gate">
   <div class="lg-left">
     <a class="brand" href="/" style="text-decoration:none;color:inherit" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
-    <h2>Board-ready close commentary in 10 minutes.</h2>
-    <p>Connect QuickBooks Online, Xero, or upload your trial balance. Closebrief computes every variance deterministically in code—AI writes only the words, and every figure is verified.</p>
-    <ul>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Zero hallucinated numbers — every figure checked against computed facts</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only ERP sync &amp; Hidden Words redaction before AI</li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>White-label Board Packs, Flux Workpapers &amp; accountless sign-off links</li>
-    </ul>
+    <h2>From the numbers<br>to the <em>why.</em></h2>
+    <p>Review the biggest changes, capture the reasons and send one approved report to the board.</p>
+    <figure class="login-example">
+      <figcaption>Operating expenses <small>December · Sample close</small></figcaption>
+      <strong>$2.05M</strong> <span>4.5% below plan</span>
+      <svg viewBox="0 0 520 110" role="img" aria-label="Illustrative expense trend ending below plan">
+        <path stroke="var(--line)" d="M0 20H520M0 55H520M0 90H520"/>
+        <path fill="none" stroke="var(--text-3)" stroke-dasharray="5 5" d="M0 90L47 66 94 51 141 62 188 45 235 57 282 56 329 33 376 48 423 10 470 29 512 27"/>
+        <path fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" d="M0 93L47 63 94 34 141 70 188 65 235 50 282 91 329 61 376 29 423 20 470 44 512 66"/>
+        <circle cx="512" cy="66" r="5" fill="var(--accent)"/>
+      </svg>
+      <div><b>Facilities</b> moved the office refit to January. The $97k difference is temporary.</div>
+    </figure>
     <div class="lg-foot"><span>Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</span><a href="/">← Back to home</a></div>
   </div>
   <div class="lg-right">
@@ -1341,6 +1347,7 @@ try {
     </div>
     <nav class="nav" aria-label="Main">
       <div id="ov-nav"></div>
+      <div id="ov-pins"></div>
       <details id="period-tools">
         <summary><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3"/></svg>Browse periods</summary>
       <div class="closes-head">
@@ -1351,6 +1358,7 @@ try {
           <button data-g="year" onclick="switchPeriodLength('year')" title="Years" aria-pressed="false">Year</button>
         </div>
       </div>
+      <small id="period-help"></small>
       <div class="closes" id="close-list" aria-labelledby="closes-label"><div class="close-skel"></div><div class="close-skel"></div></div>
       </details>
       <div class="workspace-tools">
@@ -1367,7 +1375,6 @@ try {
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
         <span id="nav-admin" hidden></span>
       </div>
-      <div id="ov-pins"></div>
     </nav>
     <button id="help-launcher" class="nav-item" onclick="closeSidebar();$('help-back').classList.add('open')" style="width:calc(100% - 24px);margin:2px 12px">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help and shortcuts</button>
@@ -1391,7 +1398,7 @@ try {
         <strong id="workspace-title" aria-live="polite">Overview</strong>
         <button onclick="openPalette()" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span> <kbd>Ctrl K</kbd></button>
         <button id="bar-theme" onclick="toggleTheme()" aria-label="Switch theme"></button>
-        <label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><select id="ov-period" aria-label="Close period" onchange="selectClose(this.value)"></select></label>
+        <label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><select id="ov-period" aria-label="Close period" onchange="chooseOverviewPeriod(this)"></select></label>
       </div>
     <header class="mh" id="month-head" style="display:none">
       <div class="mh-row">
@@ -2242,6 +2249,6 @@ try {
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/app.js?v=7"></script>
+<script src="/app.js?v=8"></script>
 </body>
 </html>
