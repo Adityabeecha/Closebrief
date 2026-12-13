@@ -135,3 +135,23 @@ def test_guest_button_only_shows_when_the_server_allows_guests():
       assert.equal($('lg-guest').style.display,'');
       assert.equal($('lg-guest-note').style.display,'');
     """)
+
+def test_revealed_password_is_masked_on_mode_change_and_cleared_on_exit():
+    run_js("function hideLogin()", "function showAuthErrors(", _DOM + """
+      let authMode='signin';
+      const showAuthErrors=()=>{};
+    """, """
+      const pass=$('lg-pass');
+      pass.type='password';
+      pass.value='sample';
+      togglePassword();
+      assert.equal(pass.type,'text');
+      toggleAuthMode();
+      assert.equal(pass.type,'password');
+      togglePassword();
+      $('login-gate').classList={remove(){}};
+      hideLogin();
+      assert.equal(pass.type,'password');
+      assert.equal(pass.value,'');
+      assert.equal($('lg-reveal').attrs['aria-pressed'],'false');
+    """)

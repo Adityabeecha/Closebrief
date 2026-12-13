@@ -665,6 +665,8 @@
     .home-v4 .v4-spark{display:none}
   }
 </style>
+<link rel="stylesheet" href="/vendor/horizon.css?v=1" media="screen">
+<script defer src="/vendor/depth.js?v=1"></script>
 </head>
 <body class="public-site home-v4">
 <a class="skip" href="#main">Skip to content</a>
@@ -710,9 +712,10 @@
 
 <main id="main">
   <!-- HERO -->
+  <div class="scene">
   <section class="v4-wrap v4-hero">
     <div class="v4-pitch">
-      <h1 id="hero-title">Explain the gap between actuals and plan.</h1>
+      <h1 id="hero-title" aria-label="Explain the gap between actuals and plan.">Explain the gap between <em>actuals and plan.</em></h1>
       <p>Upload your actuals and budget. Closebrief flags variances, collects notes from department leads and drafts commentary for the board.</p>
       <div class="v4-pitch-actions">
         <a class="v4-btn primary" href="/app?demo=1">
@@ -726,7 +729,8 @@
       </div>
     </div>
 
-    <!-- FLAT PINE INTERACTIVE FINANCIAL PANEL -->
+    <div class="report-stack">
+    <div class="sheet rear" aria-hidden="true"></div><div class="sheet middle" aria-hidden="true"></div>
     <div class="v4-pine-panel" id="example" aria-label="Interactive variance example">
       <div class="v4-panel-head">
         <div>Northstar</div>
@@ -834,15 +838,17 @@
         <button id="tab-draft" type="button" role="tab" aria-selected="false" aria-controls="pane-draft" data-sample-step="2" tabindex="-1">Draft</button>
       </div>
     </div>
+    </div>
   </section>
+  </div>
 
   <!-- SUPPORTED DATA SOURCES -->
   <section class="v4-wrap v4-sources" aria-label="Supported data sources">
     <h2>Supported data sources</h2>
-    <div>Excel &amp; CSV</div>
-    <div>Google Sheets</div>
-    <div>QuickBooks Online</div>
-    <div>Xero</div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4Z M4 9h16M4 15h16M10 9v12"/></svg>Excel &amp; CSV</div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l4 4v16H5Z M9 11h6v7H9ZM9 14h6"/></svg>Google Sheets</div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M10 9H8a3 3 0 0 0 0 6h2V9v9M14 6v9h2a3 3 0 0 0 0-6h-2"/></svg>QuickBooks Online</div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M8 8l8 8M16 8l-8 8"/></svg>Xero</div>
   </section>
 
   <!-- REPORT EXTRACT (APPROVED SAMPLE ENTRIES ONLY) -->

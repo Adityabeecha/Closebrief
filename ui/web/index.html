@@ -1253,61 +1253,61 @@ try {
 <link rel="stylesheet" href="/vendor/imports.css?v=6">
 <link rel="stylesheet" href="/vendor/reports-v4.css?v=7">
 <link rel="stylesheet" href="/vendor/account-v4.css?v=6">
-<link rel="stylesheet" href="/vendor/navigation.css?v=9">
+<link rel="stylesheet" href="/vendor/navigation.css?v=10">
+<link rel="stylesheet" href="/vendor/signin.css?v=1">
+<script defer src="/vendor/depth.js?v=1"></script>
 </head>
 <body class="v4-shell">
 <!-- ============ LOGIN GATE ============ -->
 <div id="login-gate">
   <div class="lg-left">
     <a class="brand" href="/" style="text-decoration:none;color:inherit" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
-    <h2>From the numbers <wbr>to the <em>why.</em></h2>
-    <p>See what changed, explain why, and share an approved report with the board.</p>
-    <figure class="login-example">
-      <figcaption>Operating expenses <small>December · Sample close</small></figcaption>
-      <div class="example-summary">
-        <strong>$2.05M</strong><span>4.5% below plan</span>
-        <small class="example-key">Actual</small><small class="example-key plan">Plan</small>
-      </div>
-      <div class="example-plot"><svg viewBox="0 0 520 110" preserveAspectRatio="none" role="img" aria-label="Illustrative expense trend ending below plan">
-        <path stroke="var(--line)" d="M0 20H520M0 55H520M0 90H520"/>
-        <path fill="none" stroke="var(--text-3)" stroke-dasharray="5 5" d="M0 90L47 66 94 51 141 62 188 45 235 57 282 56 329 33 376 48 423 10 470 29 512 27"/>
-        <path fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" d="M0 93L47 63 94 34 141 70 188 65 235 50 282 91 329 61 376 29 423 20 470 44 512 66"/>
-      </svg></div>
-      <div class="example-months" aria-hidden="true"><small>Jan</small><small>Feb</small><small>Mar</small><small>Apr</small><small>May</small><small>Jun</small><small>Jul</small><small>Aug</small><small>Sep</small><small>Oct</small><small>Nov</small><small>Dec</small></div>
-      <div class="example-note"><b>Facilities</b> moved the office refit to January. The $97k difference is temporary.</div>
-    </figure>
-    <div class="lg-foot"><span>Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</span><a href="/">← Back to home</a></div>
+    <div class="login-copy">
+      <h2>Close the books.<br><em>Tell the story.</em></h2>
+      <p>Give every variance a reason your board can follow.</p>
+    </div>
+    <a href="/" class="login-home">← Back to home</a>
   </div>
   <div class="lg-right">
-    <h3 id="lg-title">Sign in</h3>
-    <div class="psub" id="lg-psub">Welcome back. Sign in to your workspace.</div>
+    <div class="auth-stack">
+    <h3 id="lg-title">Welcome back</h3>
+    <div class="psub" id="lg-psub">Sign in to your Closebrief workspace.</div>
     <div class="lg-err" id="lg-err" role="alert"></div>
+    <!-- Google Sign-In (optional). Hidden unless /auth/config says it's enabled;
+         Google renders its own button inside #g-btn (their branding rules), and
+         the wrapper reserves its height so the form doesn't jump as it paints. -->
+    <div id="g-wrap" style="display:none">
+      <div id="g-btn" class="g-btn-slot"></div>
+      <div class="lg-note" id="g-note" style="display:none">
+        Google sign-in couldn’t load (an ad blocker may be blocking it). Use your email and password below.
+      </div>
+      <div class="lg-or"><span>or use email</span></div>
+    </div>
     <!-- A real form: Enter submits and password managers can fill it. -->
     <form id="lg-form" novalidate onsubmit="event.preventDefault();submitAuth()">
       <div class="lg-field"><label for="lg-email">Work email</label>
         <input id="lg-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@company.com" aria-describedby="lg-email-err">
         <div class="lg-ferr" id="lg-email-err" aria-live="polite"></div></div>
       <div class="lg-field"><label for="lg-pass">Password</label>
-        <input id="lg-pass" type="password" name="password" autocomplete="current-password" aria-describedby="lg-pass-err">
+        <div class="password-wrap"><input id="lg-pass" type="password" name="password" autocomplete="current-password" aria-describedby="lg-pass-err">
+          <button id="lg-reveal" type="button" aria-label="Show password" aria-pressed="false" onclick="togglePassword()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="slash" d="M3 3L21 21"/></svg>
+          </button></div>
         <div class="lg-ferr" id="lg-pass-err" aria-live="polite"></div></div>
       <button type="submit" class="lg-btn" id="lg-btn">Sign in</button>
     </form>
-    <!-- Google Sign-In (optional). Hidden unless /auth/config says it's enabled;
-         Google renders its own button inside #g-btn (their branding rules), and
-         the wrapper reserves its height so the form doesn't jump as it paints. -->
-    <div id="g-wrap" style="display:none">
-      <div class="lg-or"><span>or</span></div>
-      <div id="g-btn" class="g-btn-slot"></div>
-      <div class="lg-note" id="g-note" style="display:none">
-        Google sign-in couldn’t load (an ad blocker may be blocking it). Use your email and password above.
-      </div>
+    <div class="lg-toggle" id="lg-toggle">New to Closebrief? <button type="button" onclick="toggleAuthMode()">Create an account</button></div>
+    <div class="demo-entry">
+      <button type="button" id="lg-demo" style="display:none" onclick="enterDemo()">Explore the demo <span aria-hidden="true">↗</span></button>
+      <span id="lg-demo-note" style="display:none">No account needed</span>
     </div>
-    <p class="lg-sandbox" id="lg-sandbox">Each account gets its own private workspace. Your data is kept until you delete it (or after 12 months without use), you can export it any time, and you can hide company and customer names from the AI. By signing in you agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and <a href="/privacy" target="_blank" rel="noopener">privacy</a> notes.</p>
-    <div class="lg-toggle" id="lg-toggle">Need an account? <button type="button" onclick="toggleAuthMode()">Sign up</button></div>
-    <button id="lg-demo" style="display:none;margin-top:14px;width:100%;padding:11px;border-radius:8px;border:1.5px dashed var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:14px" onclick="enterDemo()">Demo</button>
     <button type="button" class="lg-guest" id="lg-guest" style="display:none" onclick="enterGuest()">Continue as guest</button>
     <div class="lg-note" id="lg-guest-note" style="display:none;text-align:center">Read-only. Sign in to generate, edit or approve commentary.</div>
-    <div id="lg-demo-note" style="display:none;margin-top:8px;text-align:center;font-size:12px;color:var(--mut);line-height:1.5">Explore sample data. No account needed. Sign up to add your own.</div>
+    <details id="lg-sandbox"><summary>How we handle your data</summary>
+      Each account gets a private workspace. You can export your data, delete it or hide names from AI. We delete data after 12 months of inactivity.
+    </details>
+    <p class="login-legal">By continuing, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    </div>
   </div>
 </div>
 
@@ -2252,6 +2252,6 @@ try {
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/app.js?v=8"></script>
+<script src="/app.js?v=10"></script>
 </body>
 </html>

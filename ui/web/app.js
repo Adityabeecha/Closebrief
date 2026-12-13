@@ -1698,17 +1698,32 @@ async function onGoogleCredential(resp){
 
 
 function showLogin(){routerReady=false;$("login-gate").classList.add("show");$("app-root").style.display="none";}
-function hideLogin(){$("login-gate").classList.remove("show");$("app-root").style.display="";}
+function hideLogin(){
+  const field=$("lg-pass");
+  if(field){
+    field.value="";
+    if(field.type==="text")togglePassword();
+  }
+  $("login-gate").classList.remove("show");$("app-root").style.display="";
+}
+function togglePassword(){
+  const field=$("lg-pass"),button=$("lg-reveal");
+  const reveal=field.type==="password";
+  field.type=reveal?"text":"password";
+  button.setAttribute("aria-pressed",String(reveal));
+  button.setAttribute("aria-label",reveal?"Hide password":"Show password");
+}
 function toggleAuthMode(){
+  if($("lg-pass").type==="text")togglePassword();
   authMode=authMode==="signin"?"signup":"signin";
   const up=authMode==="signup";
-  $("lg-title").textContent=up?"Create your account":"Sign in";
-  $("lg-psub").textContent=up?"The first account becomes the workspace admin.":"Welcome back. Sign in to your workspace.";
+  $("lg-title").textContent=up?"Create your account":"Welcome back";
+  $("lg-psub").textContent=up?"The first account becomes the workspace admin.":"Sign in to your Closebrief workspace.";
   $("lg-btn").textContent=up?"Create account":"Sign in";
   // Password managers offer to generate a password only for new-password.
   $("lg-pass").setAttribute("autocomplete",up?"new-password":"current-password");
   $("lg-toggle").innerHTML=up?'Have an account? <button type="button" onclick="toggleAuthMode()">Sign in</button>'
-    :'Need an account? <button type="button" onclick="toggleAuthMode()">Sign up</button>';
+    :'New to Closebrief? <button type="button" onclick="toggleAuthMode()">Create an account</button>';
   showAuthErrors({});
 }
 // Field problems, in words that say how to fix them. {} when the form is fine.
