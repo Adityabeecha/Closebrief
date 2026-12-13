@@ -103,10 +103,10 @@ function folding(root,strap){
     });
   };
 }
-export async function stage(canvas,kind,exporting=false){
+export async function stage(canvas,kind,exporting=false,context=undefined){
   const file=({hero:"executive",binder:"binder",fold:"fold"})[kind]||"emblems";
   const parts=await read(file);
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:exporting});
+  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true,preserveDrawingBuffer:exporting});
   const [w,h]=({hero:[9,7.5],binder:[11,8.25],fold:[13,5.85],signin:[11,5.5]})[kind]||[6,6];
   const size=exporting?canvas.width:Math.min(1400,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio*1.4)));
   renderer.setSize(size,Math.round(size*h/w),false);

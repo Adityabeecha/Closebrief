@@ -15,14 +15,33 @@
 
   // Lazy initialization keeps the signed-in workspace and small devices free
   // of WebGL work. A scene only draws in response to a visible change.
+  // Let the poster paint before the GPU driver compiles its first shader.
+  // Reuse the actual canvas context instead of allocating a probe context.
+  const painted=new Promise(resolve=>{
+    if(!window.PerformanceObserver?.supportedEntryTypes?.includes("paint")){
+      setTimeout(resolve,1000);
+      return;
+    }
+    const observer=new PerformanceObserver(list=>{
+      if(list.getEntriesByName("first-contentful-paint").length)finish();
+    });
+    const timeout=setTimeout(finish,2500);
+    function finish(){
+      clearTimeout(timeout);
+      observer.disconnect();
+      if(window.requestIdleCallback)requestIdleCallback(resolve,{timeout:700});
+      else setTimeout(resolve,50);
+    }
+    observer.observe({type:"paint",buffered:true});
+  });
   let supported;
-  function hardwareAvailable(){
-    if(supported!==undefined)return supported;
-    const gl=document.createElement("canvas").getContext("webgl2",{failIfMajorPerformanceCaveat:true});
+  function hardwareContext(canvas){
+    if(supported===false)return null;
+    const gl=canvas.getContext("webgl2",{alpha:true,antialias:true,failIfMajorPerformanceCaveat:true});
     const info=gl?.getExtension("WEBGL_debug_renderer_info");
     supported=!!gl && !(info && /swiftshader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return supported;
+    if(!supported)gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return supported ? gl : null;
   }
   const models = new Map();
   for (const el of document.querySelectorAll("[data-model]")) {
@@ -47,13 +66,17 @@
       if(loading)return;
       loading=true;
       try{
-        if(!hardwareAvailable())return;
-        const lib=await import("./folio.js");
-        await Promise.all(["Newsreader","Schibsted Grotesk","Red Hat Mono"].map(f=>document.fonts.load('32px "'+f+'"')));
+        await painted;
+        await el.querySelector("img").decode().catch(()=>{});
+        if(!visible||mobile.matches||reduced.matches){loading=false;return;}
         const canvas=el.querySelector("canvas");
+        const context=hardwareContext(canvas);
+        if(!context)return;
+        const lib=await import("./folio.js?v=2");
+        await Promise.all(["Newsreader","Schibsted Grotesk","Red Hat Mono"].map(f=>document.fonts.load('32px "'+f+'"')));
         canvas.addEventListener("webglcontextlost",()=>el.classList.remove("rendered"));
         canvas.addEventListener("webglcontextrestored",render);
-        draw=await lib.stage(canvas,kind);
+        draw=await lib.stage(canvas,kind,false,context);
         render();
       }catch(error){console.warn("Using still folio",error);}
     }
