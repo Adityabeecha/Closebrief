@@ -1,9 +1,12 @@
 """HTTP routes moved from app.main: ui."""
 
+import base64
+import re
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 router = APIRouter()
 
@@ -11,11 +14,28 @@ router = APIRouter()
 _UI_INDEX = Path(__file__).resolve().parent.parent.parent / "ui" / "web" / "index.html"
 
 
+_HOME_STYLES = ("theme.css", "site.css", "vendor/horizon.css", "vendor/materials.css")
+_HOME_FILES = tuple(_UI_INDEX.parent / name for name in ("home.html", *_HOME_STYLES, "vendor/hero.webp"))
+
+
+@lru_cache(maxsize=1)
+def _home_document(_modified: tuple[int, ...]) -> bytes:
+    """Serve the above-the-fold artwork and styles without extra render-blocking round trips."""
+    html = _HOME_FILES[0].read_text(encoding="utf-8")
+    for name in _HOME_STYLES:
+        css = (_UI_INDEX.parent / name).read_text(encoding="utf-8")
+        link = rf'<link rel="stylesheet" href="/{re.escape(name)}(?:\?[^"]*)?"([^>]*)>'
+        html = re.sub(link, lambda match: f"<style{match[1]}>{css}</style>", html)
+    poster = base64.b64encode(_HOME_FILES[-1].read_bytes()).decode("ascii")
+    return html.replace('src="/vendor/hero.webp"', f'src="data:image/webp;base64,{poster}"').encode("utf-8")
+
+
 @router.get("/", include_in_schema=False)
-def ui_home() -> FileResponse:
+def ui_home() -> HTMLResponse:
     # Public home page. Old deep links (/#metric=...) are forwarded to /app by
     # the page itself, since the fragment never reaches the server.
-    return FileResponse(_UI_INDEX.parent / "home.html", headers={"Cache-Control": "no-cache"})
+    content = _home_document(tuple(path.stat().st_mtime_ns for path in _HOME_FILES))
+    return HTMLResponse(content, headers={"Cache-Control": "no-cache"})
 
 
 @router.get("/app", include_in_schema=False)

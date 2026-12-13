@@ -33,3 +33,16 @@ def test_home_page_does_not_link_to_api_docs():
     from pathlib import Path
     html = (Path(__file__).resolve().parents[1] / "ui" / "web" / "home.html").read_text(encoding="utf-8")
     assert 'href="/docs"' not in html
+
+
+def test_home_first_frame_is_self_contained(make_client):  # noqa: F811
+    import base64
+
+    client = make_client(auth_on=True)
+    home = client.get("/")
+    poster = re.search(r'src="data:image/webp;base64,([^"]+)"', home.text)
+    assert poster
+    assert base64.b64decode(poster[1]) == client.get("/vendor/hero.webp").content
+    assert '<link rel="stylesheet"' not in home.text
+    assert '<style media="screen">' in home.text
+    assert "no-cache" in home.headers["cache-control"]
