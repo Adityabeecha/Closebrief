@@ -3,14 +3,8 @@
 #login-gate.show {padding:14px;gap:0;background:var(--bg)}
 #login-gate .lg-left {
   position:relative;isolation:isolate;overflow:hidden;border-radius:20px;
-  align-items:flex-start;justify-content:flex-start;background:#092c30!important;
+  align-items:flex-start;justify-content:flex-start;background:radial-gradient(ellipse at 65% 65%,#24523b,var(--bg-forest) 68%)!important;
   padding:clamp(28px,5vh,54px) clamp(32px,4vw,72px);color:#fffff4;
-}
-#login-gate .lg-left::before {
-  content:"";display:block!important;position:absolute;inset:-2%;z-index:-1;
-  background:linear-gradient(140deg,#00222270,transparent 60%),url(close-dusk.webp) 65% center/cover no-repeat;
-  transform:perspective(1300px) rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg));
-  transition:transform .65s ease-out;
 }
 #login-gate .lg-left .brand {margin:0;color:#fff!important}
 #login-gate .lg-left .brand .wordmark,#login-gate .lg-left .brand .wordmark span {color:#fff!important}
@@ -24,7 +18,7 @@
 #login-gate .login-home:hover {text-decoration:underline;text-underline-offset:5px}
 #login-gate .lg-right {width:46%;padding:32px clamp(32px,5vw,108px);background:var(--bg);border:0;align-items:center;justify-content:safe center}
 #login-gate .auth-stack {width:min(100%,384px);flex:none}
-#login-gate #lg-title {font-size:clamp(38px,3.4vw,52px);line-height:1.1;letter-spacing:-.045em}
+#login-gate #lg-title {font-size:clamp(31px,2.7vw,40px);line-height:1.1;letter-spacing:-.045em}
 #login-gate .lg-right .psub {margin:5px 0 26px;font-size:15px}
 #login-gate .lg-field input {background:var(--surface);min-height:46px;border-radius:9px;font-size:16px}
 #login-gate .lg-field input:focus {box-shadow:0 0 0 3px var(--select-wash)}
@@ -52,7 +46,7 @@
 @media (max-width:900px) {
   #login-gate.show {padding:8px}
   #login-gate .lg-left {padding:21px 22px 25px;flex:none;border-radius:14px}
-  #login-gate .lg-left::before {background:linear-gradient(90deg,#06282bf5,#06282bbd 47%,transparent),url(close-dusk.webp) 68% 58%/cover}
+
   #login-gate .login-copy {margin-top:24px}
   #login-gate .lg-left h2 {font-size:clamp(28px,6vw,40px);margin-bottom:7px}
   #login-gate .lg-left p {font-size:13px;max-width:27ch}
@@ -61,8 +55,44 @@
   #login-gate #lg-title {font-size:34px}
   #login-gate .lg-right .psub {margin-bottom:18px;font-size:14px}
 }
-@media (prefers-reduced-motion:no-preference) {
-  #login-gate.show .login-copy {animation:unfold .65s cubic-bezier(.2,.8,.25,1) both}
-  #login-gate.show .auth-stack {animation:unfold .45s cubic-bezier(.2,.8,.25,1) both}
-  @keyframes unfold {from {opacity:0;transform:perspective(900px) translateY(12px) rotateX(-5deg)}to{opacity:1;transform:none}}
+
+#login-gate .lg-left {transition:background-color .45s;perspective:1200px}
+#login-gate .lg-left em {color:#f3d597}
+#login-gate .lg-left .brand svg path:first-child {stroke:#f3d597}
+#login-gate .lg-left .login-copy {position:relative;z-index:1}
+#login-gate .lg-left h2 {font-size:clamp(40px,min(5vw,8vh),90px)}
+#login-gate .login-art {position:relative;flex:1;width:100%;min-height:180px;pointer-events:none;transform-style:preserve-3d}
+#login-gate .model {position:absolute;inset:0;margin:auto;transition:transform .7s var(--settle),opacity .38s;transform-origin:15% 50%;backface-visibility:hidden}
+#login-gate [data-model=signin] {width:126%;left:-13%;max-height:110%}
+#login-gate [data-model=signup] {height:100%;max-width:100%;opacity:0;transform:rotateY(96deg)}
+#login-gate:has([autocomplete=new-password]) [data-model=signin] {opacity:0;transform:rotateY(-96deg)}
+#login-gate:has([autocomplete=new-password]) [data-model=signup] {opacity:1;transform:rotateY(0)}
+#login-gate:has([autocomplete=new-password]) .lg-left {
+  background:linear-gradient(132deg,#fffcf4aa,transparent 60%,#a8865533),repeating-linear-gradient(174deg,#92795006 0 1px,transparent 1px 5px),var(--bg-stone)!important;
+}
+#login-gate:has([autocomplete=new-password]) .lg-left :is(h2,em,p,.login-home,.wordmark,.wordmark span) {color:#123727!important;text-shadow:none}
+#login-gate:has([autocomplete=new-password]) .lg-left .brand svg path {stroke:#14532d!important}
+#login-gate .lg-right {box-shadow:none}
+#login-gate .lg-right .psub {min-height:3em;margin-bottom:10px}
+#login-gate .auth-stack {width:min(100%,400px)}
+#login-gate .lg-btn {background:var(--accent);color:var(--on-accent)}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){
+  #login-gate.show .login-art {animation:breath 6s ease-in-out infinite}
+  @keyframes breath {50%{transform:translateY(-9px) rotateX(3deg)}}
+}
+@media(max-width:900px){
+  #login-gate .lg-left h2 {font-size:clamp(28px,6vw,40px)}
+  #login-gate .login-art {position:absolute;width:42%;height:105px;min-height:0;right:0;top:6px}
+  #login-gate [data-model=signin]{width:100%;left:0}
+  #login-gate .lg-left p {max-width:70%}
+}
+@media(max-width:460px){
+  #login-gate .login-art {height:80px;width:35%}
+  #login-gate #lg-title {font-size:clamp(26px,7.2vw,32px)}
+}
+@media(prefers-reduced-motion:reduce){#login-gate .model{transition:none}}
+
+@media(min-width:901px){
+ #login-gate #lg-title {font-size:clamp(29px,2.65vw,40px)}
+ #login-gate .lg-right .psub {font-size:clamp(13px,1.1vw,15px)}
 }

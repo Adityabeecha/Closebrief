@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "draco3d": "1.5.7",
+    "three": "0.160.1"
+  }
+}

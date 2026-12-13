@@ -76,136 +76,6 @@
   }
   .home-v4 .v4-pitch-actions .v4-btn{min-height:48px;padding-inline:20px}
 
-  /* ---- Flat Pine Interactive Panel ---- */
-  .home-v4 .v4-pine-panel{
-    background:var(--night);
-    color:var(--bright);
-    border-radius:13px;
-    min-width:0;
-    overflow:hidden;
-    padding:0 6%;
-  }
-  .home-v4 .v4-pine-panel :focus-visible{outline-color:var(--mint)}
-  .home-v4 .v4-panel-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    min-height:64px;
-    border-bottom:1px solid rgba(255,255,255,0.18);
-    font-size:15px;
-    font-weight:620;
-    color:#f5fff8;
-  }
-  .home-v4 .v4-panel-head span{
-    color:#c1d9d0;
-    font-size:13px;
-    font-weight:460;
-  }
-  .home-v4 .v4-stage{
-    display:flex;
-    flex-direction:column;
-    min-height:392px;
-    padding:24px 0 20px;
-  }
-  .home-v4 .v4-stage-pane{
-    display:none;
-    flex-direction:column;
-    flex:1;
-  }
-  .home-v4 .v4-stage-pane.active{display:flex}
-  .home-v4 .v4-stage-kicker{
-    font-size:15px;
-    font-weight:500;
-    color:#d7e9e1;
-    margin:0;
-  }
-  .home-v4 .v4-amount-line{
-    font-family:var(--serif);
-    font-weight:400;
-    font-size:clamp(34px, 3.4vw, 52px);
-    line-height:1.08;
-    letter-spacing:-0.032em;
-    color:#ffffff;
-    margin:10px 0 16px;
-  }
-  .home-v4 .v4-chart-head{
-    display:flex;
-    align-items:center;
-    gap:18px;
-    font-size:13px;
-    color:#d4e9e2;
-    margin-bottom:10px;
-  }
-  .home-v4 .v4-chart-head span{display:inline-flex;align-items:center;gap:7px}
-  .home-v4 .v4-chart-head .unit{margin-left:auto;color:#b6cdc6}
-  .home-v4 .v4-leg{width:18px;border-top:2px solid var(--mint)}
-  .home-v4 .v4-leg.plan{border-top:2px dashed #96b4ac}
-  .home-v4 .v4-chart-wrap{
-    width:100%;
-    height:156px;
-    margin-bottom:8px;
-  }
-  .home-v4 .v4-chart-wrap svg{width:100%;height:100%;display:block;overflow:visible}
-  .home-v4 .v4-chart-wrap text{font-family:var(--sans);font-size:12.5px;fill:#b8d4cb;font-weight:520}
-  .home-v4 .v4-chart-wrap text.end-actual{font-size:13px;fill:var(--mint);font-weight:660}
-  .home-v4 .v4-chart-wrap text.end-plan{font-size:13px;fill:#e2f2ec;font-weight:620}
-
-  .home-v4 .v4-owner-meta{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:20px 0 14px;
-    font-size:13.5px;
-    color:#d0e4da;
-  }
-  .home-v4 .v4-avatar{
-    width:30px;
-    height:30px;
-    border-radius:50%;
-    background:#f1e0cb;
-    color:#614327;
-    font-size:12px;
-    font-weight:650;
-    display:grid;
-    place-items:center;
-    flex:none;
-  }
-  .home-v4 .v4-quote{
-    font-family:var(--serif);
-    font-weight:400;
-    font-size:clamp(22px, 2.05vw, 30px);
-    line-height:1.36;
-    letter-spacing:-0.015em;
-    color:#ffffff;
-    margin:0;
-  }
-  .home-v4 .v4-stage-note{
-    margin-top:14px;
-    font-size:13px;
-    color:#9ec0b6;
-  }
-  .home-v4 .v4-stage-cta{
-    margin-top:auto;
-    padding-top:16px;
-    color:var(--mint);
-    font-size:14px;
-    font-weight:600;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    width:fit-content;
-    background:none;
-    border:0;
-    text-decoration:none;
-    cursor:pointer;
-  }
-  .home-v4 .v4-stage-cta svg{width:15px;height:15px;transition:transform 160ms var(--ease-out)}
-  @media(hover:hover) and (pointer:fine){
-    .home-v4 .v4-stage-cta:hover{text-decoration:underline;text-underline-offset:4px}
-    .home-v4 .v4-stage-cta:hover svg{transform:translateX(2px)}
-  }
-
   .home-v4 .v4-panel-tabs{
     display:flex;
     align-items:center;
@@ -284,71 +154,6 @@
     max-width:42ch;
     margin:20px 0 26px;
   }
-  .home-v4 .v4-extract{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:11px;
-    padding:26px 30px;
-  }
-  .home-v4 .v4-extract-top{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    font-size:13px;
-    color:var(--secondary);
-  }
-  .home-v4 .v4-extract-org{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    font-size:15px;
-    font-weight:630;
-    color:var(--ink);
-  }
-  .home-v4 .v4-extract-title{
-    font-family:var(--serif);
-    font-weight:400;
-    font-size:clamp(28px, 3vw, 38px);
-    line-height:1.12;
-    letter-spacing:-0.025em;
-    color:var(--ink);
-    margin:24px 0 16px;
-  }
-  .home-v4 .v4-extract-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
-    padding:14px 0;
-    border-top:1px solid var(--line);
-  }
-  .home-v4 .v4-extract-row b{
-    display:block;
-    font-size:14.5px;
-    font-weight:620;
-    color:var(--ink);
-  }
-  .home-v4 .v4-extract-row span{
-    font-size:13.5px;
-    color:var(--secondary);
-    font-variant-numeric:tabular-nums;
-  }
-  .home-v4 .v4-spark{width:76px;height:24px;flex:none;color:var(--chart)}
-  .home-v4 .v4-extract-foot{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin-top:14px;
-    padding-top:12px;
-    border-top:1px solid var(--line);
-    font-size:12.5px;
-    color:var(--quiet);
-    font-variant-numeric:tabular-nums;
-  }
-
-  /* ---- Walkthrough Video Section (preserved & styled in V4) ---- */
   .home-v4 .v4-tour-sec{
     padding:clamp(56px, 6vw, 84px) 0;
     border-top:1px solid var(--line);
@@ -636,8 +441,6 @@
     }
     .home-v4 .v4-pitch h1{font-size:clamp(38px, 11vw, 56px)}
     .home-v4 .v4-pitch p{font-size:16px;margin:16px 0 22px}
-    .home-v4 .v4-stage{min-height:376px;padding:20px 0 16px}
-    .home-v4 .v4-chart-wrap{height:142px}
     .home-v4 .v4-panel-tabs{gap:18px}
     .home-v4 .v4-sources{
       display:grid;
@@ -647,7 +450,6 @@
     }
     .home-v4 .v4-sources h2{grid-column:1 / -1}
     .home-v4 .v4-report-sec{grid-template-columns:1fr;gap:30px;padding:52px 0}
-    .home-v4 .v4-extract{padding:20px}
     .home-v4 .v4-plan-row{grid-template-columns:minmax(0, 1fr) auto;gap:8px 14px;padding:20px 0}
     .home-v4 .v4-plan-limits{grid-column:1 / -1;order:3;font-size:13.5px}
     .home-v4 .v4-plan-action{grid-column:1 / -1;order:4;margin-top:6px}
@@ -665,8 +467,11 @@
     .home-v4 .v4-spark{display:none}
   }
 </style>
-<link rel="stylesheet" href="/vendor/horizon.css?v=1" media="screen">
-<script defer src="/vendor/depth.js?v=1"></script>
+<link rel="stylesheet" href="/vendor/horizon.css?v=2" media="screen">
+<link rel="stylesheet" href="/vendor/materials.css?v=1">
+<script defer src="/vendor/gsap.min.js"></script>
+<script defer src="/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/vendor/depth.js?v=2"></script>
 </head>
 <body class="public-site home-v4">
 <a class="skip" href="#main">Skip to content</a>
@@ -715,8 +520,9 @@
   <div class="scene">
   <section class="v4-wrap v4-hero">
     <div class="v4-pitch">
+      <span class="kicker">FP&amp;A collaborative workspace</span>
       <h1 id="hero-title" aria-label="Explain the gap between actuals and plan.">Explain the gap between <em>actuals and plan.</em></h1>
-      <p>Upload your actuals and budget. Closebrief flags variances, collects notes from department leads and drafts commentary for the board.</p>
+      <p>Find the variances that matter, get answers from department leads and turn approved explanations into a board pack.</p>
       <div class="v4-pitch-actions">
         <a class="v4-btn primary" href="/app?demo=1">
           Try the sample close
@@ -729,115 +535,40 @@
       </div>
     </div>
 
-    <div class="report-stack">
-    <div class="sheet rear" aria-hidden="true"></div><div class="sheet middle" aria-hidden="true"></div>
-    <div class="v4-pine-panel" id="example" aria-label="Interactive variance example">
-      <div class="v4-panel-head">
-        <div>Northstar</div>
-        <span>December 2025 · Sample</span>
-      </div>
-
-      <div class="v4-stage" aria-live="polite">
-        <!-- Pane 0: Variance -->
+    <div id="example" aria-label="Interactive variance example">
+      <div class="folio-stage">
+        <div class="model" data-model="hero" aria-hidden="true"><img src="/vendor/hero.webp" alt="" fetchpriority="high"><canvas></canvas></div>
+        <svg class="filament" viewBox="0 0 600 500" aria-hidden="true">
+          <path pathLength="1" d="M205 255 C30 240 32 109 100 104 S235 97 305 158 S468 124 522 160"/>
+          <circle cx="207" cy="255" r="6"/><circle cx="304" cy="158" r="5"/>
+        </svg>
+        <button type="button" class="slip" data-sample-step="1"><b>Facilities</b>Office refit postponed to January.</button>
+        <div class="medal"><b>2 of 10</b>approved</div>
         <div class="v4-stage-pane active" id="pane-variance" role="tabpanel" aria-labelledby="tab-variance">
-          <h2 class="v4-stage-kicker">Operating expenses</h2>
-          <div class="v4-amount-line">$97k below plan</div>
-          <p class="sr">December 2025 operating expenses: $2,049,154.94 actual against $2,146,154.78 plan, which is $96,999.84 or 4.5% below plan.</p>
-          <div class="v4-chart-head">
-            <span><i class="v4-leg" aria-hidden="true"></i>Actual</span>
-            <span><i class="v4-leg plan" aria-hidden="true"></i>Plan</span>
-            <span class="unit">USD · 12 months</span>
-          </div>
-          <div class="v4-chart-wrap">
-            <svg viewBox="0 0 460 156" role="img" aria-labelledby="sample-chart-title sample-chart-desc">
-              <title id="sample-chart-title">Operating expenses actual versus plan over 12 months</title>
-              <desc id="sample-chart-desc">Twelve-month operating expenses from January to December 2025. December actual is $2,049,154.94 ($2.05M) against $2,146,154.78 ($2.15M) plan, $96,999.84 or 4.5% below plan.</desc>
-              <defs>
-                <linearGradient id="v4-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#49ebaf" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#49ebaf" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <!-- Horizontal dotted grid -->
-              <g stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="2 4">
-                <line x1="48" y1="16" x2="394" y2="16"/>
-                <line x1="48" y1="50" x2="394" y2="50"/>
-                <line x1="48" y1="84" x2="394" y2="84"/>
-                <line x1="48" y1="118" x2="394" y2="118"/>
-              </g>
-              <!-- Y-axis labels -->
-              <text x="0" y="20">$2.2M</text>
-              <text x="0" y="54">$2.1M</text>
-              <text x="0" y="88">$2.0M</text>
-              <text x="0" y="122">$1.9M</text>
-              <!-- Area under actual -->
-              <path d="M48,108 C70,92 84,78 111,64 C132,52 146,42 174,62 C196,78 214,66 237,56 C258,47 268,94 300,76 C322,63 336,28 363,44 C378,53 386,62 394,72 L394,118 L48,118 Z" fill="url(#v4-area)"/>
-              <!-- Plan dashed series -->
-              <path d="M48,94 C74,72 95,68 122,70 C150,72 175,68 206,66 C238,64 268,69 300,66 C332,63 356,56 394,38" fill="none" stroke="#96b4ac" stroke-width="1.6" stroke-dasharray="4 4"/>
-              <!-- Actual solid series -->
-              <path d="M48,108 C70,92 84,78 111,64 C132,52 146,42 174,62 C196,78 214,66 237,56 C258,47 268,94 300,76 C322,63 336,28 363,44 C378,53 386,62 394,72" fill="none" stroke="#76f6c3" stroke-width="2.2" stroke-linecap="round"/>
-              <!-- December endpoints -->
-              <circle cx="394" cy="38" r="3.5" fill="#d3e8e2"/>
-              <circle cx="394" cy="72" r="7.5" fill="#76f6c3" opacity="0.22"/>
-              <circle cx="394" cy="72" r="4" fill="#76f6c3" stroke="#092e2c" stroke-width="1.5"/>
-              <text x="404" y="42" class="end-plan">$2.15M</text>
-              <text x="404" y="76" class="end-actual">$2.05M</text>
-              <!-- X-axis month labels -->
-              <g text-anchor="middle">
-                <text x="48" y="144">Jan</text>
-                <text x="80" y="144">Feb</text>
-                <text x="111" y="144">Mar</text>
-                <text x="143" y="144">Apr</text>
-                <text x="174" y="144">May</text>
-                <text x="206" y="144">Jun</text>
-                <text x="237" y="144">Jul</text>
-                <text x="269" y="144">Aug</text>
-                <text x="300" y="144">Sep</text>
-                <text x="332" y="144">Oct</text>
-                <text x="363" y="144">Nov</text>
-                <text x="394" y="144">Dec</text>
-              </g>
-            </svg>
-          </div>
-          <button class="v4-stage-cta" type="button" data-sample-step="1">
-            Why were expenses lower?
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <button class="lens" type="button" aria-expanded="false" aria-controls="figures" aria-label="Operating expenses, $97k below plan. Inspect exact figures">
+            <span class="lens-label">Operating expenses</span>
+            <span><strong>$97k</strong> below plan</span>
+            <span class="lens-detail">−4.5% <span aria-hidden="true">·</span> <u>Inspect figures</u></span>
+            <span id="figures" hidden>
+              <span>Actual <b>$2,049,154.94</b></span>
+              <span>Plan <b>$2,146,154.78</b></span>
+              <span>Gap <b>−$96,999.84 / −4.5%</b></span>
+            </span>
           </button>
         </div>
-
-        <!-- Pane 1: Owner's note -->
         <div class="v4-stage-pane" id="pane-note" role="tabpanel" aria-labelledby="tab-note">
-          <h2 class="v4-stage-kicker">Note from Facilities</h2>
-          <div class="v4-owner-meta">
-            <span class="v4-avatar" aria-hidden="true">MC</span>
-            <span>Maya Chen · Facilities</span>
-          </div>
-          <blockquote class="v4-quote">“We moved the office refit to January. The contractor will invoice us then.”</blockquote>
-          <p class="v4-stage-note">Local sample note · no message is sent and no private workspace data is queried.</p>
-          <button class="v4-stage-cta" type="button" data-sample-step="2">
-            Read the proposed explanation
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
+          <aside class="glass"><b>Why were expenses lower?</b><p>Facilities moved the office refit to January. The cost is delayed.</p><button type="button" data-sample-step="2">See board draft →</button></aside>
         </div>
-
-        <!-- Pane 2: Draft -->
         <div class="v4-stage-pane" id="pane-draft" role="tabpanel" aria-labelledby="tab-draft">
-          <h2 class="v4-stage-kicker">Draft for review</h2>
-          <blockquote class="v4-quote" style="margin-top:20px">Operating expenses were $2.05M, 4.5% below plan ($96,999.84 under the $2.15M plan). Facilities delayed the office refit, which may shift cost into January.</blockquote>
-          <p class="v4-stage-note">Every figure verified against actual ($2,049,154.94) and plan ($2,146,154.78) before review.</p>
-          <a class="v4-stage-cta" href="/app?demo=1">
-            Review this draft in the sample close
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </a>
+          <aside class="glass"><b>Board draft</b><p>December expenses were $97k below plan (4.5%). The delayed office refit may shift that cost into January.</p><a href="/app?demo=1#tab=boardpack">View board pack →</a></aside>
         </div>
       </div>
 
       <div class="v4-panel-tabs" role="tablist" aria-label="Example steps">
         <button id="tab-variance" type="button" role="tab" aria-selected="true" aria-controls="pane-variance" data-sample-step="0">Variance</button>
         <button id="tab-note" type="button" role="tab" aria-selected="false" aria-controls="pane-note" data-sample-step="1" tabindex="-1">Owner’s note</button>
-        <button id="tab-draft" type="button" role="tab" aria-selected="false" aria-controls="pane-draft" data-sample-step="2" tabindex="-1">Draft</button>
+        <button id="tab-draft" type="button" role="tab" aria-selected="false" aria-controls="pane-draft" data-sample-step="2" tabindex="-1">Board draft</button>
       </div>
-    </div>
     </div>
   </section>
   </div>
@@ -852,72 +583,55 @@
   </section>
 
   <!-- REPORT EXTRACT (APPROVED SAMPLE ENTRIES ONLY) -->
+  <div class="forest">
   <section class="v4-wrap v4-report-sec" id="reports">
     <div class="v4-report-copy">
-      <h2 class="v4-display">What goes in the board pack?</h2>
-      <p>You decide which explanations to approve. The board sees the approved text and supporting figures. Private notes and earlier drafts stay with Finance.</p>
+      <span class="kicker">What goes in the board pack?</span>
+      <h2 class="v4-display">Your month-end story, <em>ready for the board.</em></h2>
+      <ol>
+        <li><strong>Executive summary</strong>See actuals against plan and the largest changes.</li>
+        <li><strong>Department explanations</strong>Connect each variance to the people behind it.</li>
+        <li><strong>Approved commentary</strong>Private notes and earlier drafts stay with Finance.</li>
+      </ol>
       <a class="v4-btn primary" href="/app?demo=1#tab=boardpack">
         Preview the board pack
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
       </a>
     </div>
 
-    <article class="v4-extract" aria-label="Sample board pack extract">
-      <div class="v4-extract-top">
-        <strong class="v4-extract-org">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
-          Northstar
-        </strong>
-        <span>December 2025</span>
-      </div>
-      <h3 class="v4-extract-title">Financial review</h3>
-
-      <div class="v4-extract-row">
-        <div>
-          <b>Operating expenses</b>
-          <span>$2.05M · 4.5% below plan</span>
-        </div>
-        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
-          <polyline points="2,20 12,15 22,10 34,14 46,11 58,6 74,14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-
-      <div class="v4-extract-row">
-        <div>
-          <b>Cash balance</b>
-          <span>$10.72M · 2.5% below plan</span>
-        </div>
-        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
-          <polyline points="2,18 14,15 26,8 38,14 50,12 62,19 74,16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-
-      <div class="v4-extract-row">
-        <div>
-          <b>Active customers</b>
-          <span>3,347 · 2.5% below plan</span>
-        </div>
-        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
-          <polyline points="2,21 15,18 28,15 41,13 54,10 65,8 74,5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-
-      <div class="v4-extract-foot">
-        <span>Sample extract · Approved entries only</span>
-        <span>3 of 10 approved</span>
-      </div>
-    </article>
+    <figure class="open-pack" aria-label="Financial review, 2 of 10 approved">
+      <div class="model" data-model="binder" aria-hidden="true"><img src="/vendor/binder.webp" alt="" ><canvas></canvas></div>
+      <svg class="ribbon" viewBox="0 0 320 110" aria-hidden="true">
+        <defs><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#10b981" stop-opacity=".62"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+        <path fill="url(#glow)" d="M4 91L43 75 85 83 125 50 162 73 205 33 247 53 305 10V110H4Z"/>
+        <path pathLength="1" stroke="#8bffd4" stroke-width="3" fill="none" d="M4 91L43 75 85 83 125 50 162 73 205 33 247 53 305 10"/>
+        <circle cx="305" cy="10" r="5" fill="white"/>
+      </svg>
+    </figure>
   </section>
+  </div>
 
   <!-- PRODUCT WALKTHROUGH (PRESERVED VIDEO, POSTER, CAPTIONS & CHAPTERS) -->
   <section class="v4-wrap v4-tour-sec" id="walkthrough">
-    <div class="v4-tour-head">
-      <div>
-        <h2 class="v4-display">See the 35-second close walkthrough</h2>
-        <p>Watch how Closebrief moves from imported figures to owner context, verified commentary and a print-ready board pack.</p>
+    <div class="tour-title">
+      <span class="kicker">35-second close walkthrough</span>
+      <h2 class="v4-display">Watch spreadsheets fold into <em>boardroom briefs.</em></h2>
+    </div>
+    <div class="fold-player">
+      <div class="model" data-model="fold" aria-hidden="true"><img src="/vendor/fold.webp" alt="" ><canvas></canvas></div>
+      <div class="fold-controls">
+        <button class="play-fold" type="button" aria-label="Play paper animation">▶</button>
+        <input type="range" min="0" max="35" step="0.1" value="0" aria-label="Paper animation in seconds">
+        <output>0:00</output>
+      </div>
+      <div class="milestones">
+        <button type="button" data-second="0">0:00<span>Ingest</span></button>
+        <button type="button" data-second="12">0:12<span>Flag variance</span></button>
+        <button type="button" data-second="25">0:25<span>Team review</span></button>
+        <button type="button" data-second="35">0:35<span>Lock pack</span></button>
       </div>
     </div>
-
+    <details class="film"><summary>Watch the captioned product film · 35s</summary>
     <div class="v4-tour-frame" id="hero-frame">
       <div class="tour-screen">
         <video id="tour-video" aria-label="Closebrief before the board meeting" controls playsinline preload="none" poster="/media/closebrief-tour.jpg">
@@ -935,12 +649,13 @@
         <a href="/app?demo=1">Try the demo →</a>
       </nav>
     </div>
+    </details>
   </section>
 
   <!-- PRICING -->
   <section class="v4-wrap v4-pricing" id="pricing">
     <div class="v4-pricing-head">
-      <h2 class="v4-display">Pricing</h2>
+      <span class="kicker">Pricing</span><h2 class="v4-display">Built for teams that brief executives.</h2>
       <div class="v4-switch" role="group" aria-label="Billing cadence">
         <button type="button" data-cadence="monthly" aria-pressed="false">Monthly</button>
         <button type="button" data-cadence="annual" aria-pressed="true">Annual</button>
@@ -989,7 +704,7 @@
           <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$2,544 billed annually">$2,544 billed annually</span>
         </div>
         <div class="v4-plan-action">
-          <button class="v4-btn outline open-plan" type="button" data-plan="CAS Partner">Activate CAS</button>
+          <button class="v4-btn outline open-plan" type="button" data-plan="CAS Partner">Activate Fractional CFO</button>
         </div>
       </div>
     </div>
@@ -999,8 +714,8 @@
         <h3>Free sandbox</h3>
         <p>One workspace · $0 · Upload your own CSV or Excel trial balance · No credit card required</p>
       </div>
-      <a class="v4-text-link" href="/app?demo=1">
-        Explore the sample
+      <a class="v4-text-link" href="/app">
+        Sign in or create an account
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </a>
     </div>
@@ -1116,18 +831,20 @@
     </div>
     <div class="v4-modal-actions">
       <a class="v4-btn primary" id="pm-mailto" href="mailto:b.aditya.741@gmail.com?subject=Closebrief%20Plan%20Activation">Email to activate</a>
-      <a class="v4-btn outline" href="/app?demo=1">Try free sandbox first</a>
+      <a class="v4-btn outline" href="/app?demo=1">Explore the read-only sample</a>
     </div>
   </div>
 </div>
 
 <script>
 (function(){
-  /* ---- Interactive Pine Sample Panel (local only, keyboard accessible) ---- */
+  /* ---- Interactive report (local only, keyboard accessible) ---- */
   var sampleTabs=Array.prototype.slice.call(document.querySelectorAll('.v4-panel-tabs [role="tab"]'));
   var samplePanes=Array.prototype.slice.call(document.querySelectorAll('.v4-stage-pane'));
   function setSampleStep(idx, focusTab){
     var i=Math.max(0,Math.min(sampleTabs.length-1,Number(idx)||0));
+    const lens=document.querySelector(".lens[aria-expanded=true]");
+    if(lens)lens.click();
     sampleTabs.forEach(function(tab,tIdx){
       var on=tIdx===i;
       tab.setAttribute("aria-selected",on?"true":"false");
