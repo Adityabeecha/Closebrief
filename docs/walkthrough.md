@@ -1,6 +1,6 @@
 # A month-end close in Closebrief
 
-[Watch the walkthrough](https://raw.githubusercontent.com/Adityabeecha/Closebrief/main/docs/closebrief-walkthrough.mp4) | [English captions](closebrief-walkthrough.vtt)
+[Watch the walkthrough](https://adityabeecha.github.io/Closebrief/) | [English captions](closebrief-walkthrough.vtt)
 
 This example uses a writable local workspace with synthetic data and an AI-generated voice. The public demo is read-only. The office refit is a hypothetical explanation for practice.
 

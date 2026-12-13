@@ -12,19 +12,25 @@ Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)** wi
 
 ### Watch a month-end close
 
-[![Watch the Closebrief walkthrough](docs/closebrief-walkthrough.jpg)](https://raw.githubusercontent.com/Adityabeecha/Closebrief/main/docs/closebrief-walkthrough.mp4)
+[![35-second captioned Closebrief tour showing how a finance team explains a variance](docs/tour.webp)](https://adityabeecha.github.io/Closebrief/)
 
-[Watch or download the walkthrough (4m 50s)](https://raw.githubusercontent.com/Adityabeecha/Closebrief/main/docs/closebrief-walkthrough.mp4) · [Chapters and transcript](docs/walkthrough.md) · [English captions](docs/closebrief-walkthrough.vtt)
+**[Play the full walkthrough with sound ? 4 min 50 sec](https://adityabeecha.github.io/Closebrief/)** ? [Chapters and transcript](docs/walkthrough.md) ? [English captions](docs/closebrief-walkthrough.vtt)
 
-The first 52 seconds explain who Closebrief helps, how it works with your spreadsheets and what you can export. Then follow one operating expense variance from import through review, sign-off and reporting. The walkthrough uses sample data and AI-generated narration. The public demo is read-only. Use a writable workspace to try the editing and approval steps.
+The 35-second preview above loops silently. The full player has audio, captions and 29 chapters. Both videos use sample data and AI-generated narration.
 
-| Close Overview | Verified KPI Commentary |
-|---|---|
-| ![Close overview checklist and period status](ui/web/media/product-overview-dark.webp) | ![KPI commentary with inline verified figures and breakdowns](ui/web/media/product-kpis-dark.webp) |
+### From variance to board pack
 
-| White-Label Board Pack |
-|---|
-| ![Print-ready Board Pack built from approved commentary](ui/web/media/product-boardpack-dark.webp) |
+**1. Find the exception.** December operating expenses came in $97,000 under plan. The overview shows how spending tracked against budget and which variances still need an explanation.
+
+![December close overview with the expense trend and review priorities](docs/v4-overview.webp)
+
+**2. Check the explanation.** The facilities team postponed an office refit until January. Review the figures and record the reason so a delay doesn?t get reported as a permanent saving.
+
+![Operating Expenses review with actuals, plan, verified figures and the reason field](docs/v4-review.webp)
+
+**3. Share the approved report.** Check the reporting period and approval count, then present the board pack or export a copy.
+
+![December board pack with all ten KPIs approved and the export controls visible](docs/v4-pack.webp)
 
 ## Core Workflow
 
