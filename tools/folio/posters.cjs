@@ -1,8 +1,16 @@
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright"),fs=require("fs");(async()=>{const browser=await chromium.launch({channel:"msedge",args:["--enable-unsafe-swiftshader"]});try{const p=await browser.newPage({viewport:{width:1440,height:900},colorScheme:"light"});p.on("pageerror",e=>console.error(e));p.on("console",m=>{if(m.type()==="error"||m.text().includes("folio"))console.log(m.text())});const base=process.env.HOME_TEST_URL||"http://127.0.0.1:8766/";await p.emulateMedia({reducedMotion:"reduce"});await p.goto(base);for(const kind of ["hero","binder","fold","security","privacy","terms","signin","signup"]){
-const frames=await p.evaluate(async kind=>{
-await Promise.all(["Newsreader","Schibsted Grotesk","Red Hat Mono"].map(font=>document.fonts.load('36px "'+font+'"')));
-const c=document.createElement("canvas");c.width=kind==="fold"?1600:kind==="hero"?1024:kind==="binder"||kind==="signin"?1280:800;
-const draw=await (await import("/vendor/folio.js")).stage(c,kind,true);
-return (kind==="fold"?[0,12,25,35]:[1]).map(t=>{draw(t);return c.toDataURL("image/webp",kind==="hero"?.84:.93).split(",")[1]})
-},kind);frames.forEach((s,i)=>fs.writeFileSync("ui/web/vendor/"+kind+(i||"")+".webp",Buffer.from(s,"base64")));console.log(kind)}
-}finally{await browser.close()}})()
+// Rebuild the static first frames and projected artwork from the mesh sources.
+const { execFileSync } = require("node:child_process");
+const python = process.env.PYTHON || "python";
+const allScenes = ["hero", "binder", "security", "privacy", "terms", "signin", "signup"];
+const requested = process.argv.slice(2);
+for (const name of requested) {
+  if (!allScenes.includes(name)) throw new Error("Unknown folio " + name);
+}
+for (const name of requested.length ? requested : allScenes) {
+  const settings = name === "binder" ? ["1440", "192"] : ["1280", "160"];
+  execFileSync(python, ["tools/folio/render.py", ...settings, name], { stdio: "inherit" });
+}
+import("./encode.mjs").catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

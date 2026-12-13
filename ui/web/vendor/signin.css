@@ -56,43 +56,66 @@
   #login-gate .lg-right .psub {margin-bottom:18px;font-size:14px}
 }
 
-#login-gate .lg-left {transition:background-color .45s;perspective:1200px}
+#login-gate .lg-left {perspective:1200px;background:radial-gradient(ellipse at 58% 64%,#295442,transparent 54%),linear-gradient(123deg,#102e25,#08251c 65%,#153c2e)!important}
 #login-gate .lg-left em {color:#f3d597}
-#login-gate .lg-left .brand svg path:first-child {stroke:#f3d597}
-#login-gate .lg-left .login-copy {position:relative;z-index:1}
-#login-gate .lg-left h2 {font-size:clamp(40px,min(5vw,8vh),90px)}
-#login-gate .login-art {position:relative;flex:1;width:100%;min-height:180px;pointer-events:none;transform-style:preserve-3d}
-#login-gate .model {position:absolute;inset:0;margin:auto;transition:transform .7s var(--settle),opacity .38s;transform-origin:15% 50%;backface-visibility:hidden}
-#login-gate [data-model=signin] {width:126%;left:-13%;max-height:110%}
-#login-gate [data-model=signup] {height:100%;max-width:100%;opacity:0;transform:rotateY(96deg)}
-#login-gate:has([autocomplete=new-password]) [data-model=signin] {opacity:0;transform:rotateY(-96deg)}
-#login-gate:has([autocomplete=new-password]) [data-model=signup] {opacity:1;transform:rotateY(0)}
-#login-gate:has([autocomplete=new-password]) .lg-left {
-  background:linear-gradient(132deg,#fffcf4aa,transparent 60%,#a8865533),repeating-linear-gradient(174deg,#92795006 0 1px,transparent 1px 5px),var(--bg-stone)!important;
-}
+#login-gate .lg-left .login-copy {position:relative;z-index:1;margin-top:clamp(26px,6vh,82px)}
+#login-gate .lg-left h2 {font-size:clamp(40px,min(5vw,8vh),90px);margin-bottom:12px}
+#login-gate .login-art {position:relative;flex:1;width:100%;min-height:156px;pointer-events:none;perspective:1150px;isolation:isolate}
+.login-art svg {position:absolute;inset:0 -25%;margin:auto;width:150%;height:100%;stroke:url(#login-gold);fill:none;stroke-width:2;overflow:visible}
+.login-art svg path+path {stroke-width:.75}
+.desk-book {position:absolute;inset:2% 1%;transform-style:preserve-3d;transition:transform .9s var(--settle)}
+.desk-side {position:absolute;inset:0;backface-visibility:hidden;filter:drop-shadow(5px 6px 3px #25150859) drop-shadow(16px 23px 10px #20140555);background:center/contain no-repeat}
+.desk-side.closed {transform:rotateY(180deg)}
+#login-gate.show .desk-side.open {background-image:url(desk-signin.webp)}
+#login-gate.show .desk-side.closed {background-image:url(desk-signup.webp)}
+#login-gate:has([autocomplete=new-password]) .desk-book {transform:rotateY(-180deg)}
+#login-gate .desk-tag {position:absolute;left:2%;bottom:11%;color:#153528;padding:13px 19px;background:#fffdf3e8;box-shadow:0 3px #c6b998,0 12px 24px #16130940,inset 0 0 0 1px ivory;border-radius:10px;transform:rotate(-7deg);transition:opacity .28s,transform .6s var(--settle)}
+.desk-tag span {display:block;font-size:12px;margin-bottom:4px}
+.desk-tag strong {font:500 clamp(17px,1.6vw,25px)/1.15 var(--serif)}
+.desk-tag i {display:block;height:3px;background:linear-gradient(to right,#126a49 20%,#ded8c9 20%);margin-top:8px}
+#login-gate .desk-tag.fresh,#login-gate:has([autocomplete=new-password]) .desk-tag:not(.fresh) {opacity:0;transform:translateY(8px) rotateX(85deg)}
+#login-gate:has([autocomplete=new-password]) .desk-tag.fresh {opacity:1;transform:rotate(-6deg);transition-delay:.28s}
+#login-gate .login-copy span+span,#login-gate:has([autocomplete=new-password]) .login-copy span:first-child {display:none}
+#login-gate:has([autocomplete=new-password]) .login-copy span+span {display:inline}
+#login-gate:has([autocomplete=new-password]) .lg-left {background:linear-gradient(132deg,#fffcf4aa,transparent 60%,#a8865533),repeating-linear-gradient(174deg,#92795006 0 1px,transparent 1px 5px),var(--bg-stone)!important}
 #login-gate:has([autocomplete=new-password]) .lg-left :is(h2,em,p,.login-home,.wordmark,.wordmark span) {color:#123727!important;text-shadow:none}
-#login-gate:has([autocomplete=new-password]) .lg-left .brand svg path {stroke:#14532d!important}
+#login-gate:has([autocomplete=new-password]) .lg-left .brand svg path:first-child {stroke:#14532d}
+#login-gate:has([autocomplete=new-password]) .lg-left .brand svg path:last-child {stroke:#131715!important}
 #login-gate .lg-right {box-shadow:none}
 #login-gate .lg-right .psub {min-height:3em;margin-bottom:10px}
 #login-gate .auth-stack {width:min(100%,400px)}
 #login-gate .lg-btn {background:var(--accent);color:var(--on-accent)}
-@media(min-width:901px) and (prefers-reduced-motion:no-preference){
-  #login-gate.show .login-art {animation:breath 6s ease-in-out infinite}
-  @keyframes breath {50%{transform:translateY(-9px) rotateX(3deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #login-gate.show .login-art svg path {animation:thread-in 1.7s var(--settle) backwards}
+ #login-gate.show .desk-book {animation:book-in 1s var(--settle) backwards}
+ #login-gate.show .login-copy span {animation:copy-in .6s var(--settle) backwards}
+ #login-gate.show .desk-tag i {animation:ink-in 1.4s .45s var(--settle) backwards;transform-origin:left}
+ @keyframes thread-in{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+ @keyframes book-in{from{translate:8% 10%;rotate:7deg;opacity:0}}
+ @keyframes copy-in{from{opacity:0}}
+ @keyframes ink-in{from{transform:scaleX(0)}}
+}
+@media (min-width:901px) and (prefers-reduced-motion:no-preference) {
+ #login-gate.show .login-art {animation:desk-rise 6s 1s ease-in-out}
+ #login-gate.show .login-art svg {transition:transform 1.1s var(--settle)}
+ #login-gate.show .lg-left:hover .login-art svg {transform:translate3d(-3%,1%,0) rotate(-4deg)}
+ #login-gate.show .lg-left:hover .desk-book {transform:rotateY(6deg) rotateX(-5deg) translateZ(16px)}
+ #login-gate.show:has([autocomplete=new-password]) .lg-left:hover .desk-book {transform:rotateY(-174deg) rotateX(5deg) translateZ(-16px)}
+ #login-gate.show .desk-side {transition:translate .65s var(--settle)}
+ #login-gate.show:has(.lg-field input:focus) .desk-side {translate:0 -2%}
+ @keyframes desk-rise {50%{translate:0 -3%;rotate:-1.5deg}}
 }
 @media(max-width:900px){
-  #login-gate .lg-left h2 {font-size:clamp(28px,6vw,40px)}
-  #login-gate .login-art {position:absolute;width:42%;height:105px;min-height:0;right:0;top:6px}
-  #login-gate [data-model=signin]{width:100%;left:0}
-  #login-gate .lg-left p {max-width:70%}
+ #login-gate .lg-left h2 {font-size:clamp(28px,6vw,40px)}
+ #login-gate .lg-left .login-copy {margin-top:22px}
+ #login-gate .login-art {position:absolute;width:42%;height:80%;min-height:0;right:1%;top:3%}
+ #login-gate .desk-tag,#login-gate .login-art svg {display:none}
+ #login-gate .lg-left p {max-width:61%}
 }
-@media(max-width:460px){
-  #login-gate .login-art {height:80px;width:35%}
-  #login-gate #lg-title {font-size:clamp(26px,7.2vw,32px)}
+@media(max-width:540px){
+ #login-gate .login-art {height:110px;width:39%;top:14px}
+ #login-gate #lg-title {font-size:clamp(26px,7.2vw,32px)}
+ #login-gate .lg-left p {max-width:100%;font-size:13px}
+ #login-gate .lg-left h2 {font-size:clamp(24px,6vw,31px)}
 }
-@media(prefers-reduced-motion:reduce){#login-gate .model{transition:none}}
-
-@media(min-width:901px){
- #login-gate #lg-title {font-size:clamp(29px,2.65vw,40px)}
- #login-gate .lg-right .psub {font-size:clamp(13px,1.1vw,15px)}
-}
+@media(prefers-reduced-motion:reduce){#login-gate :is(.desk-book,.desk-tag){transition:none}}

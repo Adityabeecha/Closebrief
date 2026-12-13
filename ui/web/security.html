@@ -18,11 +18,11 @@ try {
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/site.css">
 <script defer src="/vendor/public.js?v=5"></script>
-<link rel="stylesheet" href="/vendor/horizon.css?v=2" media="screen">
-<link rel="stylesheet" href="/vendor/materials.css?v=1">
-<script defer src="/vendor/depth.js?v=3"></script>
+<link rel="stylesheet" href="/vendor/horizon.css?v=12" media="screen">
+<link rel="stylesheet" href="/vendor/materials.css?v=12">
+<script defer src="/vendor/depth.js?v=12"></script>
 </head>
-<body class="public-site documents">
+<body class="public-site documents security">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="v4-header" id="site-nav">
@@ -76,17 +76,22 @@ try {
     </button>
   </div>
   <header class="doc-head">
-    <div class="doc-object"><div class="model" data-model="security" aria-hidden="true"><img src="/vendor/security.webp" alt="" ><canvas></canvas></div></div>
+    <div class="doc-object">
+      <div class="model" data-model="security" aria-hidden="true"><img src="/vendor/desk-security.webp" alt="" fetchpriority="high"></div>
+      <svg class="doc-line" aria-hidden="true" viewBox="0 0 480 320"><path pathLength="1" d="M80 215 Q30 80 180 131"/><circle cx="180" cy="131" r="5"/></svg>
+      <a href="#trust-kit" class="doc-slip"><strong>Read-only sync</strong><span>See accounting access ↘</span></a>
+    </div>
+    <span class="kicker">Trust center &nbsp; / &nbsp; 01</span>
     <h1>Security and governance</h1>
     <p>How Closebrief handles your financial data, checks draft commentary and records approvals.</p>
     <span class="doc-updated">Last updated 14 November 2026</span>
-    <dl class="security-facts">
+  </header>
+  <dl class="security-facts">
       <div><dt>Accounting connections</dt><dd>Read-only access</dd></div>
       <div><dt>AI commentary</dt><dd>Figures checked against data</dd></div>
       <div><dt>Change history</dt><dd>Linked audit entries</dd></div>
       <div><dt>Independent audit</dt><dd><a href="#not-in-place-yet">No SOC 2 audit <span aria-hidden="true">↘</span></a></dd></div>
-    </dl>
-  </header>
+  </dl>
   <div class="doc-grid">
     <nav class="doc-toc" aria-label="On this page">
       <button id="sections-btn" aria-expanded="false" aria-controls="section-links" type="button">On this page <span aria-hidden="true">⌄</span></button>

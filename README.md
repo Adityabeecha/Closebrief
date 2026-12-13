@@ -9,7 +9,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
 
-[**Live demo**](https://closebrief.onrender.com/app?demo=1) ? [**Watch the walkthrough**](https://adityabeecha.github.io/Closebrief/) ? [Quickstart](#run-locally) ? [Deployment](DEPLOY.md)
+[**Live demo**](https://closebrief.onrender.com/app?demo=1) · [**Watch the walkthrough**](https://adityabeecha.github.io/Closebrief/) · [Quickstart](#run-locally) · [Deployment](DEPLOY.md)
 
 </div>
 
@@ -17,7 +17,7 @@ Closebrief turns a financial export into a reviewed board pack. Python computes 
 
 [![35-second captioned Closebrief tour showing how a finance team explains a variance](docs/tour.webp)](https://adityabeecha.github.io/Closebrief/)
 
-**[Play the full walkthrough with sound ? 4 min 50 sec](https://adityabeecha.github.io/Closebrief/)** ? [Chapters and transcript](docs/walkthrough.md) ? [English captions](docs/closebrief-walkthrough.vtt)
+**[Play the full walkthrough with sound · 4 min 50 sec](https://adityabeecha.github.io/Closebrief/)** · [Chapters and transcript](docs/walkthrough.md) · [English captions](docs/closebrief-walkthrough.vtt)
 
 The 35-second preview above loops silently. The full player has audio, captions and 29 chapters. Both videos use sample data and AI-generated narration.
 
@@ -27,7 +27,7 @@ The 35-second preview above loops silently. The full player has audio, captions 
 
 ![December close overview with the expense waterfall and review priorities](docs/v4-overview.webp)
 
-**2. Check the explanation.** The facilities team postponed an office refit until January. Review the figures and record the reason so a delay doesn?t get reported as a permanent saving.
+**2. Check the explanation.** The facilities team postponed an office refit until January. Review the figures and record the reason so a delay doesn't get reported as a permanent saving.
 
 ![Operating Expenses review with actuals, plan, verified figures and the reason field](docs/v4-review.webp)
 

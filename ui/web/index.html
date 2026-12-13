@@ -1254,9 +1254,9 @@ try {
 <link rel="stylesheet" href="/vendor/reports-v4.css?v=7">
 <link rel="stylesheet" href="/vendor/account-v4.css?v=6">
 <link rel="stylesheet" href="/vendor/navigation.css?v=10">
-<link rel="stylesheet" href="/vendor/signin.css?v=2">
-<link rel="stylesheet" href="/vendor/materials.css?v=1">
-<script defer src="/vendor/depth.js?v=3"></script>
+<link rel="stylesheet" href="/vendor/signin.css?v=12">
+<link rel="stylesheet" href="/vendor/materials.css?v=12">
+
 </head>
 <body class="v4-shell">
 <!-- ============ LOGIN GATE ============ -->
@@ -1264,10 +1264,21 @@ try {
   <div class="lg-left">
     <a class="brand" href="/" style="text-decoration:none;color:inherit" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
     <div class="login-copy">
-      <h2>Close the books.<br><em>Tell the story.</em></h2>
-      <p>Give every variance a reason your board can follow.</p>
+      <h2><span>Close the books.<br><em>Tell the story.</em></span><span>Start your first<br><em>monthly close.</em></span></h2>
+      <p><span>Give every variance a reason your board can follow.</span><span>Bring your own numbers or explore a sample close.</span></p>
     </div>
-    <div class="login-art"><div class="model" data-model="signin" aria-hidden="true"><img src="/vendor/signin.webp" alt="" ><canvas></canvas></div><div class="model" data-model="signup" aria-hidden="true"><img src="/vendor/signup.webp" alt="" ><canvas></canvas></div></div>
+    <div class="login-art" aria-hidden="true">
+      <svg viewBox="0 0 740 410" focusable="false">
+        <defs><linearGradient id="login-gold"><stop stop-color="#835823"/><stop offset=".4" stop-color="#f6dfa7"/><stop offset=".8" stop-color="#ad752d"/><stop offset="1" stop-color="#fee6b7"/></linearGradient></defs>
+        <path pathLength="1" d="M-80 137 C190 450 286 -18 516 72 S670 299 845 111"/>
+        <path pathLength="1" d="M-80 154 C190 467 286 8 516 87 S670 316 845 125"/>
+      </svg>
+      <div class="desk-book">
+        <div class="desk-side open"></div><div class="desk-side closed"></div>
+      </div>
+      <div class="desk-tag"><span>December close</span><strong>2 of 10 approved</strong><i></i></div>
+      <div class="desk-tag fresh"><span>New workspace</span><strong>Ready to import</strong></div>
+    </div>
     <a href="/" class="login-home">← Back to home</a>
   </div>
   <div class="lg-right">

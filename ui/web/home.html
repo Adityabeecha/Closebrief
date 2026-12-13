@@ -467,11 +467,9 @@
     .home-v4 .v4-spark{display:none}
   }
 </style>
-<link rel="stylesheet" href="/vendor/horizon.css?v=2" media="screen">
-<link rel="stylesheet" href="/vendor/materials.css?v=1">
-<script defer src="/vendor/gsap.min.js"></script>
-<script defer src="/vendor/ScrollTrigger.min.js"></script>
-<script defer src="/vendor/depth.js?v=3"></script>
+<link rel="stylesheet" href="/vendor/horizon.css?v=12" media="screen">
+<link rel="stylesheet" href="/vendor/materials.css?v=12">
+<script defer src="/vendor/depth.js?v=12"></script>
 </head>
 <body class="public-site home-v4">
 <a class="skip" href="#main">Skip to content</a>
@@ -487,10 +485,10 @@
     </a>
 
     <nav class="v4-nav" id="product-nav" aria-label="Product">
-      <a href="#example">See an example</a>
+      <a href="#example">Example</a>
       <a href="#reports">Reports</a>
       <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+      <a href="#walkthrough">Watch</a>
       <a href="/security">Security</a>
     </nav>
 
@@ -521,8 +519,8 @@
   <section class="v4-wrap v4-hero">
     <div class="v4-pitch">
       <span class="kicker">FP&amp;A collaborative workspace</span>
-      <h1 id="hero-title" aria-label="Explain the gap between actuals and plan.">Explain the gap between <em>actuals and plan.</em></h1>
-      <p>Find the variances that matter, get answers from department leads and turn approved explanations into a board pack.</p>
+      <h1 id="hero-title" aria-label="Explain the gap between actuals and plan.">Explain the gap <br>between actuals <br>and plan.</h1>
+      <p>Compare actuals with plan, collect explanations from department leads and turn approved commentary into a board pack.</p>
       <div class="v4-pitch-actions">
         <a class="v4-btn primary" href="/app?demo=1">
           Try the sample close
@@ -536,14 +534,22 @@
     </div>
 
     <div id="example" aria-label="Interactive variance example">
-      <div class="folio-stage">
-        <div class="model" data-model="hero" aria-hidden="true"><img src="/vendor/hero.webp" alt="" fetchpriority="high"><canvas></canvas></div>
+      <div class="folio-stage" data-step="0">
+        <div class="model" data-model="hero" aria-hidden="true"><img src="/vendor/hero.webp" alt="" fetchpriority="high"></div>
         <svg class="filament" viewBox="0 0 600 500" aria-hidden="true">
-          <path pathLength="1" d="M205 255 C30 240 32 109 100 104 S235 97 305 158 S468 124 522 160"/>
-          <circle cx="207" cy="255" r="6"/><circle cx="304" cy="158" r="5"/>
+          <defs><linearGradient id="brass-line"><stop stop-color="#a2722a"/><stop offset=".56" stop-color="#eac083"/><stop offset="1" stop-color="#a57328"/></linearGradient></defs>
+          <path class="thread" pathLength="1" d="M135 260 Q43 209 109 156 C143 100 191 100 254 167"/>
+          <circle cx="254" cy="167" r="5"/><circle cx="135" cy="260" r="5"/>
+          <circle class="pulse" cx="0" cy="0" r="4"/>
         </svg>
         <button type="button" class="slip" data-sample-step="1"><b>Facilities</b>Office refit postponed to January.</button>
         <div class="medal"><b>2 of 10</b>approved</div>
+        <button type="button" id="motion-toggle" aria-label="Pause animation" title="Pause animation" hidden>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+            <path class="play" d="M6 3v18l14-9z"/>
+          </svg>
+        </button>
         <div class="v4-stage-pane active" id="pane-variance" role="tabpanel" aria-labelledby="tab-variance">
           <button class="lens" type="button" aria-expanded="false" aria-controls="figures" aria-label="Operating expenses, $97k below plan. Inspect exact figures">
             <span class="lens-label">Operating expenses</span>
@@ -557,10 +563,10 @@
           </button>
         </div>
         <div class="v4-stage-pane" id="pane-note" role="tabpanel" aria-labelledby="tab-note">
-          <aside class="glass"><b>Why were expenses lower?</b><p>Facilities moved the office refit to January. The cost is delayed.</p><button type="button" data-sample-step="2">See board draft →</button></aside>
+          <aside class="glass"><b>Why were expenses lower?</b><p>Facilities moved the office refit to January.</p><button type="button" data-sample-step="2">See board draft →</button></aside>
         </div>
         <div class="v4-stage-pane" id="pane-draft" role="tabpanel" aria-labelledby="tab-draft">
-          <aside class="glass"><b>Board draft</b><p>December expenses were $97k below plan (4.5%). The delayed office refit may shift that cost into January.</p><a href="/app?demo=1#tab=boardpack">View board pack →</a></aside>
+          <aside class="glass"><b>Board draft</b><p>Expenses were $97k below plan. The refit cost may shift to January.</p><a href="/app?demo=1#tab=boardpack">View board pack →</a></aside>
         </div>
       </div>
 
@@ -574,8 +580,8 @@
   </div>
 
   <!-- SUPPORTED DATA SOURCES -->
-  <section class="v4-wrap v4-sources" aria-label="Supported data sources">
-    <h2>Supported data sources</h2>
+  <section class="v4-wrap v4-sources" id="sources" aria-label="Supported data sources">
+    <h2>Works with your financial stack</h2>
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4Z M4 9h16M4 15h16M10 9v12"/></svg>Excel &amp; CSV</div>
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l4 4v16H5Z M9 11h6v7H9ZM9 14h6"/></svg>Google Sheets</div>
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M10 9H8a3 3 0 0 0 0 6h2V9v9M14 6v9h2a3 3 0 0 0 0-6h-2"/></svg>QuickBooks Online</div>
@@ -587,7 +593,7 @@
   <section class="v4-wrap v4-report-sec" id="reports">
     <div class="v4-report-copy">
       <span class="kicker">What goes in the board pack?</span>
-      <h2 class="v4-display">Your month-end story, <em>ready for the board.</em></h2>
+      <h2 class="v4-display">Your month-end story, ready for the board.</h2>
       <ol>
         <li><strong>Executive summary</strong>See actuals against plan and the largest changes.</li>
         <li><strong>Department explanations</strong>Connect each variance to the people behind it.</li>
@@ -600,7 +606,7 @@
     </div>
 
     <figure class="open-pack" aria-label="Financial review, 2 of 10 approved">
-      <div class="model" data-model="binder" aria-hidden="true"><img loading="lazy" src="/vendor/binder.webp" alt="" ><canvas></canvas></div>
+      <div class="model" data-model="binder" aria-hidden="true"><img loading="lazy" src="/vendor/binder.webp?v=12" alt="" ></div>
       <svg class="ribbon" viewBox="0 0 320 110" aria-hidden="true">
         <defs><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#10b981" stop-opacity=".62"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
         <path fill="url(#glow)" d="M4 91L43 75 85 83 125 50 162 73 205 33 247 53 305 10V110H4Z"/>
@@ -614,27 +620,12 @@
   <!-- PRODUCT WALKTHROUGH (PRESERVED VIDEO, POSTER, CAPTIONS & CHAPTERS) -->
   <section class="v4-wrap v4-tour-sec" id="walkthrough">
     <div class="tour-title">
-      <span class="kicker">35-second close walkthrough</span>
-      <h2 class="v4-display">Watch spreadsheets fold into <em>boardroom briefs.</em></h2>
+      <span class="kicker">Product film</span>
+      <h2 class="v4-display">From spreadsheet to board pack in 35 seconds.</h2>
     </div>
-    <div class="fold-player">
-      <div class="model" data-model="fold" aria-hidden="true"><img loading="lazy" src="/vendor/fold.webp" alt="" ><canvas></canvas></div>
-      <div class="fold-controls">
-        <button class="play-fold" type="button" aria-label="Play paper animation">▶</button>
-        <input type="range" min="0" max="35" step="0.1" value="0" aria-label="Paper animation in seconds">
-        <output>0:00</output>
-      </div>
-      <div class="milestones">
-        <button type="button" data-second="0">0:00<span>Ingest</span></button>
-        <button type="button" data-second="12">0:12<span>Flag variance</span></button>
-        <button type="button" data-second="25">0:25<span>Team review</span></button>
-        <button type="button" data-second="35">0:35<span>Lock pack</span></button>
-      </div>
-    </div>
-    <details class="film"><summary>Watch the captioned product film · 35s</summary>
     <div class="v4-tour-frame" id="hero-frame">
       <div class="tour-screen">
-        <video id="tour-video" aria-label="Closebrief before the board meeting" controls playsinline preload="none" poster="/media/closebrief-tour.jpg">
+        <video width="1920" height="1080" id="tour-video" aria-label="Closebrief before the board meeting" controls playsinline preload="none" poster="/media/closebrief-tour.jpg">
           <source src="/media/closebrief-tour.mp4" type="video/mp4">
           <track kind="captions" src="/media/closebrief-tour.vtt" srclang="en" label="English">
         </video>
@@ -649,7 +640,6 @@
         <a href="/app?demo=1">Try the demo →</a>
       </nav>
     </div>
-    </details>
   </section>
 
   <!-- PRICING -->
@@ -668,7 +658,7 @@
           <h3>Pro</h3>
           <div class="v4-plan-for">In-house controllers</div>
         </div>
-        <div class="v4-plan-limits">1 workspace · QBO &amp; Xero read-only sync · /explain &amp; /approve links</div>
+        <ul class="v4-plan-limits"><li>1 workspace</li><li>Read-only QuickBooks &amp; Xero sync</li><li>Owner and approval links</li></ul>
         <div class="v4-plan-price">
           <b class="p-val" data-m="$79" data-a="$67">$67</b><span class="v4-per"> / mo</span>
           <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$804 billed annually">$804 billed annually</span>
@@ -680,10 +670,10 @@
 
       <div class="v4-plan-row">
         <div>
-          <h3>Team</h3>
+          <h3>Team <span>5 seats</span></h3>
           <div class="v4-plan-for">FP&amp;A teams</div>
         </div>
-        <div class="v4-plan-limits">3 entities · 5 seats · Auditor flux (.xlsx) &amp; Board Pack (.pptx)</div>
+        <ul class="v4-plan-limits"><li>3 entities and 5 seats</li><li>Excel workpapers for auditors</li><li>PowerPoint board packs</li></ul>
         <div class="v4-plan-price">
           <b class="p-val" data-m="$199" data-a="$169">$169</b><span class="v4-per"> / mo</span>
           <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$2,028 billed annually">$2,028 billed annually</span>
@@ -698,7 +688,7 @@
           <h3>Fractional CFO</h3>
           <div class="v4-plan-for">Advisory practices &amp; CAS firms</div>
         </div>
-        <div class="v4-plan-limits">10 client workspaces · Portfolio command center · White-label Board Packs</div>
+        <ul class="v4-plan-limits"><li>10 client workspaces</li><li>Portfolio overview</li><li>Client-branded board packs</li></ul>
         <div class="v4-plan-price">
           <b class="p-val" data-m="$249" data-a="$212">$212</b><span class="v4-per"> / mo</span>
           <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$2,544 billed annually">$2,544 billed annually</span>
@@ -792,6 +782,7 @@
 
 <footer class="v4-footer">
   <div class="v4-footer-in">
+    <div class="foot-intro">
     <a class="v4-brand" href="/">
       <svg viewBox="0 0 36 36" aria-hidden="true">
         <path class="ring" d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke-width="3.4" stroke-linecap="round"/>
@@ -800,18 +791,13 @@
       <span>closebrief</span>
     </a>
 
-    <nav class="v4-foot-links" aria-label="Footer">
-      <a href="/security">Security</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
-      <a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a>
-      <a href="mailto:b.aditya.741@gmail.com">Contact</a>
-    </nav>
-
-    <a class="v4-text-link" href="/app?demo=1">
-      Try the sample close
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-    </a>
+      <p>Financial close reporting for finance teams.</p>
+    </div>
+    <nav aria-label="Product links"><b>Product</b><a href="#example">Example</a><a href="#reports">Reports</a><a href="#pricing">Pricing</a><a href="#sources">Integrations</a></nav>
+    <nav aria-label="Workspace links"><b>Workspace</b><a href="/app">Sign in</a><a href="/app?demo=1">Sample close</a><a href="/app?demo=1#tab=boardpack">Board pack</a></nav>
+    <nav aria-label="Trust links"><b>Trust</b><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a><a href="/security">Security</a></nav>
+    <nav aria-label="Resources"><b>Resources</b><a href="#walkthrough">Product film</a><a href="https://adityabeecha.github.io/Closebrief/">Walkthrough</a><a href="#faq">FAQ</a><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></nav>
+    <div class="foot-base"><span>© 2026 Closebrief</span><a href="mailto:b.aditya.741@gmail.com">Contact ↗</a></div>
   </div>
 </footer>
 
@@ -845,6 +831,7 @@
     var i=Math.max(0,Math.min(sampleTabs.length-1,Number(idx)||0));
     const lens=document.querySelector(".lens[aria-expanded=true]");
     if(lens)lens.click();
+    document.querySelector(".folio-stage").dataset.step=String(i);
     sampleTabs.forEach(function(tab,tIdx){
       var on=tIdx===i;
       tab.setAttribute("aria-selected",on?"true":"false");
@@ -875,7 +862,14 @@
   var hFrame=document.getElementById("hero-frame"), tourVideo=document.getElementById("tour-video");
   if(hFrame&&tourVideo){
     var demoLink=hFrame.querySelector(".tour-open");
+    const chapters=Array.from(hFrame.querySelectorAll("[data-time]"));
     tourVideo.addEventListener("timeupdate",function(){
+      const active=chapters.findLast(btn=>Number(btn.dataset.time)<=tourVideo.currentTime);
+      chapters.forEach(btn=>{
+        if(btn===active)btn.setAttribute("aria-current","step");
+        else btn.removeAttribute("aria-current");
+      });
+      hFrame.style.setProperty("--watched",tourVideo.currentTime/35);
       if(demoLink)demoLink.hidden=tourVideo.currentTime<32;
     });
     hFrame.querySelectorAll("[data-time]").forEach(function(button){

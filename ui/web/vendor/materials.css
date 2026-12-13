@@ -12,14 +12,30 @@
 }
 .public-site .v4-header {view-transition-name:navbar;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(16px)}
 .v4-header .v4-brand,#login-gate.show .lg-left .brand {view-transition-name:brand}
+.documents .doc-object {view-transition-name:trust-object}
+.documents .trust-nav {view-transition-name:trust-navigation}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-group(navbar),::view-transition-group(brand),::view-transition-group(trust-object) {animation-duration:.42s;animation-timing-function:var(--settle)}
+  ::view-transition-new(trust-object){animation:arrive .48s var(--settle) both}
+  ::view-transition-old(trust-object){animation:depart .28s ease-in both}
+  @keyframes arrive{from{opacity:0;transform:perspective(1200px) translateX(6%) rotateY(-22deg)}}
+  @keyframes depart{to{opacity:0;transform:perspective(1200px) translateX(-5%) rotateY(14deg)}}
+}
 .model {position:relative;pointer-events:none;aspect-ratio:1;filter:drop-shadow(5px 6px 3px #26170952) drop-shadow(22px 28px 15px #24140952)}
 .model :is(img,canvas) {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.model canvas,.model.rendered img {visibility:hidden}
-.model.rendered canvas {visibility:visible}
+.model canvas {opacity:0}
+.model.rendered canvas {opacity:1}
+.model.rendered img {opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .model :is(img,canvas) {transition:opacity .28s var(--settle)}
+}
 [data-model=hero]{aspect-ratio:6/5}
 [data-model=binder]{aspect-ratio:4/3}
-[data-model=fold]{aspect-ratio:20/9}
-[data-model=signin]{aspect-ratio:2}
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media print {
+  .public-site :is(.doc-object,.doc-shortcuts,.open-pack,.folio-stage,.v4-sources svg,.v4-switch,.v4-plan-action){display:none!important}
+  .home-v4 .v4-hero,.home-v4 .v4-report-sec {display:block;padding:18px 0}
+  .home-v4 .v4-plan-row {break-inside:avoid}
 }
