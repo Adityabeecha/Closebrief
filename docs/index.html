@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A month-end close • Closebrief</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1520px;background:#061917;color:#faf9ef;padding:clamp(14px,4vw,64px);font:17px/1.45 system-ui}
+a,time{color:#79f5c3}nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}a{text-underline-offset:5px}
+h1{font:normal clamp(32px,4vw,64px) Georgia;margin:.75em 0 .55em}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#021110;border-radius:12px}section{max-height: min(68vh,52vw);overflow:auto}button{display:block;text-align:left;cursor:pointer;background:none;border:0;border-bottom:1px solid #24423c;color:inherit;font:inherit;font-size:15px;width:100%;padding:13px 8px}
+time{font:14px monospace;margin-right:16px}button:hover,button[aria-current]{background:#15443b}p{font-size:15px;color:#b3cdc5} @media(max-width:900px){main{display:block}section{max-height:42vh}}
+</style><nav><strong>closebrief</strong><a href="https://github.com/Adityabeecha/Closebrief">Back to GitHub</a></nav>
+<h1>A month-end close in Closebrief</h1>
+<main><div><video aria-label="Closebrief product walkthrough" controls playsinline preload="metadata" poster="closebrief-walkthrough.jpg" src="closebrief-walkthrough.mp4"><track kind="captions" src="closebrief-walkthrough.vtt" srclang="en" label="English"></video>
+<p>4 min 50 sec · Sample data · AI narration</p><nav><a href="https://github.com/Adityabeecha/Closebrief/blob/main/docs/walkthrough.md">Read transcript</a><a href="https://closebrief.onrender.com/app?demo=1">Try the sample close →</a></nav></div>
+<section aria-label="Chapters"><button data-t="0.0"><time>00:00</time>What is Closebrief?</button>
+<button data-t="11.167"><time>00:11</time>Where it fits</button>
+<button data-t="20.458"><time>00:20</time>What the AI does</button>
+<button data-t="31.333"><time>00:31</time>What you take away</button>
+<button data-t="41.458"><time>00:41</time>Follow along</button>
+<button data-t="52.5"><time>00:52</time>The December close</button>
+<button data-t="60.875"><time>01:00</time>Start a close</button>
+<button data-t="68.708"><time>01:08</time>Choose a source</button>
+<button data-t="78.5"><time>01:18</time>Check the mapping</button>
+<button data-t="92.042"><time>01:32</time>Set the rules</button>
+<button data-t="103.333"><time>01:43</time>Choose your KPIs</button>
+<button data-t="113.625"><time>01:53</time>Read the checklist</button>
+<button data-t="123.083"><time>02:03</time>Check coverage</button>
+<button data-t="130.75"><time>02:10</time>Find the exception</button>
+<button data-t="140.0"><time>02:20</time>Read the numbers</button>
+<button data-t="151.625"><time>02:31</time>Look beyond the total</button>
+<button data-t="159.75"><time>02:39</time>Ask the owner</button>
+<button data-t="169.292"><time>02:49</time>Record the reason</button>
+<button data-t="180.083"><time>03:00</time>Keep the source</button>
+<button data-t="190.542"><time>03:10</time>Regenerate the draft</button>
+<button data-t="202.208"><time>03:22</time>Verify the explanation</button>
+<button data-t="211.875"><time>03:31</time>Edit the wording</button>
+<button data-t="222.25"><time>03:42</time>Review and approve</button>
+<button data-t="231.542"><time>03:51</time>Check the digest</button>
+<button data-t="242.417"><time>04:02</time>Confirm delivery</button>
+<button data-t="253.792"><time>04:13</time>Preview the board pack</button>
+<button data-t="261.667"><time>04:21</time>Present and export</button>
+<button data-t="271.875"><time>04:31</time>Lock the close</button>
+<button data-t="282.125"><time>04:42</time>Your first close</button>
+</section></main>
+<script>
+const video=document.querySelector('video'),buttons=[...document.querySelectorAll('button')];
+for(const btn of buttons)btn.onclick=()=>{video.currentTime=Number(btn.dataset.t);video.play()};
+video.ontimeupdate=()=>{const current=buttons.filter(b=>Number(b.dataset.t)<=video.currentTime).pop();for(const b of buttons){if(b===current)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')}};
+</script></html>

@@ -1,16 +1,19 @@
+<div align="center">
+
 # Closebrief
 
-Closebrief is a month-end close workspace for turning financial data into reviewed variance commentary, white-label board packs, and leadership digests. Every KPI and variance is computed deterministically in code; AI drafts only the prose around those computed facts and your team's business context.
+**Financial close reporting for finance teams**
 
-Every generated figure is verified against supplied facts or source context at its written precision, and directional wording (rise/fall, beat/miss) is checked against the computed change. You inspect, edit, and approve each draft before anything is shared.
+[![CI](https://github.com/Adityabeecha/Closebrief/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Adityabeecha/Closebrief/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
 
-Closebrief handles the last mile of month-end close commentary—your financial model stays in Excel, your ERP, or your FP&A system.
+[**Live demo**](https://closebrief.onrender.com/app?demo=1) ? [**Watch the walkthrough**](https://adityabeecha.github.io/Closebrief/) ? [Quickstart](#run-locally) ? [Deployment](DEPLOY.md)
 
-## Live Demo
+</div>
 
-Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)** with the built-in sample close or your own data.
-
-### Watch a month-end close
+Closebrief turns a financial export into a reviewed board pack. Python computes the variances, an optional writing assistant drafts commentary from the figures and team notes, and a reviewer approves the explanation before publication.
 
 [![35-second captioned Closebrief tour showing how a finance team explains a variance](docs/tour.webp)](https://adityabeecha.github.io/Closebrief/)
 
@@ -18,7 +21,7 @@ Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)** wi
 
 The 35-second preview above loops silently. The full player has audio, captions and 29 chapters. Both videos use sample data and AI-generated narration.
 
-### From variance to board pack
+## From variance to board pack
 
 **1. Find the exception.** December operating expenses came in $97,000 under plan. The overview shows how spending tracked against budget and which variances still need an explanation.
 
@@ -32,23 +35,15 @@ The 35-second preview above loops silently. The full player has audio, captions 
 
 ![December board pack with all ten KPIs approved and the export controls visible](docs/v4-pack.webp)
 
-## Core Workflow
+## Features
 
-**Import -> review -> explain -> approve -> publish**
-
-1. **Import or sync data:** Upload CSV/Excel exports (long, wide, or raw trial balance), sync from Google Sheets, or connect read-only QuickBooks Online / Xero OAuth integrations. Columns and units (e.g. `$ in thousands`) are mapped and recorded in an import receipt.
-2. **Review variances & flags:** Inspect monthly, quarterly, and fiscal year-to-date actuals, plan/forecast deltas, department/product/region contributors, GL reclassification alerts, and YoY anomalies.
-3. **Capture context:** Add context notes directly or send accountless `/explain` magic links to department owners so they can explain a variance without creating an account. Hidden Words redaction strips sensitive terms before any LLM call.
-4. **Draft & verify commentary:** Generate plain-English commentary grounded in computed facts and context notes. Every figure is checked by the faithfulness guard, with full edit version history and prior-month comparison.
-5. **Approve & lock:** Review in-app or share accountless `/approve` sign-off links with reviewers. Lock the close once approved so later imports cannot alter finalized figures or prose.
-6. **Publish outputs:** Export white-label Board Packs (print/PDF, PowerPoint, Word), Auditor Flux Workpapers (Excel), or send approved leadership digests via email, Slack, or webhooks.
-
-## Key Capabilities
-
-- **Deterministic computation:** Actuals, plan/forecast variances, MoM/YoY deltas, YTD rollups, PVM bridges, derived KPIs, and anomaly detection calculated in Python/pandas—never by the LLM.
-- **Multi-client & team ready:** Multi-Client Portfolio Command Center, workspace-scoped RLS, role-based access control (`admin`, `analyst`, `executive`, `viewer`), team invites, and audit activity logs.
-- **White-label deliverables:** Custom firm name, accent color, logo, and footer across Board Packs and external review links.
-- **Adaptive UI:** Night Close (dark) and Ledger Stone (light) themes with zero frontend build step.
+| Workflow | What you can do |
+| --- | --- |
+| Import | Map CSV, Excel and trial balance files or sync Google Sheets, QuickBooks Online and Xero. |
+| Analyze | Compare actuals to plan, inspect anomalies and trace price, volume and mix effects. |
+| Explain | Request context from an owner, attach source notes and verify figures in a draft. |
+| Review | Track edits, share sign-off links and lock completed periods. |
+| Publish | Export board packs, slides and Excel workpapers or send a leadership digest. |
 
 ## Run Locally
 
@@ -67,7 +62,7 @@ On macOS/Linux, activate with `source .venv/bin/activate`.
 - Landing page: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 - API docs (dev): [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-With no `DATABASE_URL`, Closebrief runs locally on SQLite + FAISS. With no auth provider configured, local requests use the development admin identity. Import and deterministic computation work without an LLM key; drafting AI commentary requires `OPENAI_API_KEY` (or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`).
+With no `DATABASE_URL`, Closebrief runs locally on SQLite + FAISS. With no auth provider configured, local requests use the development admin identity. Import and deterministic computation work without an LLM key. Drafting AI commentary requires `OPENAI_API_KEY` (or `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`).
 
 Sample datasets are included in [data/sample_fpa.csv](data/sample_fpa.csv) and [data/sample_marketing.csv](data/sample_marketing.csv). To seed read-only demo workspaces at startup:
 
