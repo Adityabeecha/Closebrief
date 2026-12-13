@@ -11,20 +11,24 @@ const SUN='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap=
 const MOON='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
-  const b=$("theme-btn");
-  if(b){
+  for(const b of [$("theme-btn"),$("bar-theme")]){
+    if(!b)continue;
     b.innerHTML=t==="dark"?SUN:MOON;
-    b.title=t==="dark"?"Switch to Ledger Stone (light) (d)":"Switch to Night Close (dark) (d)";
+    const label=t==="dark"?"Switch to light theme":"Switch to dark theme";
+    b.title=label+" (D)";
+    b.setAttribute("aria-label",label);
   }
 }
 function initTheme(){
-  const saved=localStorage.getItem("cb-theme");
-  const t=(saved==="light"||saved==="dark")?saved:"dark";
+  let saved;try{saved=localStorage.getItem("cb-theme");}catch{}
+  const t=(saved==="light"||saved==="dark")?saved:(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches?"dark":"light");
   applyTheme(t);
 }
 function toggleTheme(){
   const t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
-  localStorage.setItem("cb-theme",t);applyTheme(t);
+  try{localStorage.setItem("cb-theme",t);}catch{}
+  applyTheme(t);
+  if($("ov-trend")&&!$("ov-trend").hidden&&$("v-overview").style.display!=="none")paintCloseTrend();
   // Chart.js bakes colors at build time — rebuild the open charts.
   if(detailFact&&$("v-detail").style.display!=="none"){
     const cd=detailFact.chart_data||{};
@@ -50,69 +54,90 @@ function reportDelta(label,v,downGood,text){
 function buildReportHTML(facts){
   const withData=facts.filter(f=>f.has_data);
   const anom=withData.filter(f=>f.is_anomaly).length;
+  const approvedCount=withData.filter(f=>f.review_status==="approved").length;
+  const dsNameStr=typeof activeDatasetObj!=="undefined"&&activeDatasetObj&&activeDatasetObj.name?datasetDisplayName(activeDatasetObj.name):"Closebrief";
+  const periodTitle=currentPeriod&&typeof fmtPeriodTitle==="function"?fmtPeriodTitle(currentPeriod):(currentPeriod||"—");
   // Same rule as the board pack: largest % gap to plan, rates (margins) left out.
   const mover=withData.filter(f=>f.deltas&&f.deltas.budget_var_pct!=null&&!["%","percent"].includes(String(f.unit||"").toLowerCase())).sort((a,b)=>Math.abs(b.deltas.budget_var_pct)-Math.abs(a.deltas.budget_var_pct))[0];
   const cards=withData.map(f=>{
-    const dg=f.direction_good==="down",col=catColor(f.category)||"#8a948c";
-    const spark=(f.chart_data&&f.chart_data.trend)?sparkline(f.chart_data.trend,f.direction_good,150,40,f.unit):"";
-    const src=(f.sources||[]).map(s=>`<span class="src">${esc(s.title||s.id)}</span>`).join("");
-    return`<div class="rcard" style="border-left:3px solid ${col}">
+    const dg=f.direction_good==="down",col=catColor(f.category)||"#00664b";
+    const spark=(f.chart_data&&f.chart_data.trend)?sparkline(f.chart_data.trend,f.direction_good,144,36,f.unit):"";
+    const isApproved=f.review_status==="approved";
+    const src=isApproved?(f.sources||[]).map(s=>`<span class="src">${esc(s.title||s.id)}</span>`).join(""):"";
+    const statusBadge=f.faithfulness==="failed"
+      ?'<span class="st warn">Figure check flagged</span>'
+      :isApproved?'<span class="st ok">Approved</span>'
+      :'<span class="st wait">Pending approval</span>';
+    const prose=isApproved&&f.narrative
+      ?esc(f.narrative)
+      :`<i class="pending-note">Commentary pending approval — unapproved drafts are omitted from board-facing exports.</i>`;
+    return`<div class="rcard">
       <div class="rc-top"><span class="rc-dot" style="background:${col}"></span><span class="rc-name">${esc(f.metric)}</span>
-        <span class="rc-cat">${esc(f.category||"")}</span></div>
+        ${statusBadge}</div>
       <div class="rc-vrow"><span class="rc-val">${fmt(f.value,f.unit)}</span>${spark}</div>
-      <div class="rc-deltas">${reportDelta(priorPeriodLabel(),f.deltas.mom_pct,dg,deltaText(f,"mom"))}${reportDelta((globalThis.vsPlan?vsPlan():"vs plan"),f.deltas.budget_var_pct,dg,deltaText(f,"budget"))}${f.is_anomaly?'<span class="rd" style="color:#b42e2c;background:#faeeed">ANOMALY</span>':""}</div>
-      <div class="rc-narr">${f.narrative?esc(f.narrative):"<i>No narrative generated for this metric.</i>"}</div>
-      ${f.faithfulness==="failed"?'<div class="rd" style="color:#b42e2c">Numbers need review — unverified narrative</div>':""}
+      <div class="rc-deltas">${reportDelta(priorPeriodLabel(),f.deltas.mom_pct,dg,deltaText(f,"mom"))}${reportDelta((globalThis.vsPlan?vsPlan():"vs plan"),f.deltas.budget_var_pct,dg,deltaText(f,"budget"))}${f.is_anomaly?'<span class="rd anom">Anomaly</span>':""}</div>
+      ${f.faithfulness==="failed"?'<div class="rc-warn">Numbers need review — unverified figure flagged</div>':""}
+      <div class="rc-narr">${prose}</div>
       ${src?`<div class="rc-src">${src}</div>`:""}
     </div>`;
   }).join("");
   const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
-  return`<!doctype html><html><head><meta charset="utf-8"><title>Closebrief Report ${esc(currentPeriod||"")}</title>
+  return`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(dsNameStr)} · ${esc(periodTitle)} — Closebrief</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
-    :root{--green2:${BRAND.green};--red:${BRAND.red};--mut2:#8a948c}
-    body{font-family:'Schibsted Grotesk',system-ui,-apple-system,Segoe UI,sans-serif;color:#16211b;padding:28px 32px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    :root{--pine:#092e2c;--accent:#00664b;--mint:#76f6c3;--paper:#fafbf8;--ink:#102e2a;--sec:#465f58;--line:#dbe4de;--green2:#00664b;--red:#aa4434;--mut2:#5c6f68}
+    @font-face{font-family:'Newsreader';font-weight:400;src:url(/vendor/fonts/Newsreader.ttf) format('truetype')}
     @font-face{font-family:'Schibsted Grotesk';font-weight:400 900;src:url(/vendor/fonts/schibsted-grotesk.woff2) format('woff2')}
     @font-face{font-family:'Red Hat Mono';font-weight:400 700;src:url(/vendor/fonts/redhat-mono.woff2) format('woff2')}
-    .rhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid ${BRAND.green};padding-bottom:14px;margin-bottom:18px}
-    .rhead .mark{display:inline-flex;align-items:center;gap:9px}
-    .rhead .mk{width:26px;height:26px;border-radius:8px;background:${BRAND.green};display:inline-flex;align-items:center;justify-content:center}
-    .rhead h1{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:20px;font-weight:600;letter-spacing:-.005em}
-    .rhead .sub{font-size:12px;color:#5c6a62;margin-top:2px}
-    .rhead .r{text-align:right;font-size:12px;color:#5c6a62;line-height:1.6}
-    .rsummary{display:flex;gap:26px;background:#f4f7f4;border:1px solid #e2e8e2;border-radius:8px;padding:13px 18px;margin-bottom:20px}
-    .rsummary div{font-size:12px;color:#5c6a62;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-    .rsummary b{display:block;font-family:'Red Hat Mono',Menlo,monospace;font-size:20px;color:#16211b;font-weight:500;margin-top:3px;text-transform:none;letter-spacing:0}
+    body{font-family:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);padding:28px 34px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;background:var(--pine);color:#f4faf6;border-radius:12px;padding:22px 26px;margin-bottom:18px;border:1px solid var(--pine)}
+    .rhead .kick{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mint);margin-bottom:6px}
+    .rhead h1{font-family:'Newsreader',Georgia,serif;font-size:28px;font-weight:400;letter-spacing:-.025em;line-height:1.1;color:#f4faf6}
+    .rhead .sub{font-size:12.5px;color:#c2d5d0;margin-top:5px}
+    .rhead .r{text-align:right;font-size:12px;color:#c2d5d0;line-height:1.6}
+    .rsummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:18px}
+    .rsummary div{font-size:11.5px;color:var(--sec);font-weight:600}
+    .rsummary b{display:block;font-family:'Red Hat Mono',Menlo,monospace;font-size:18px;color:var(--ink);font-weight:600;margin-top:4px}
     .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .rcard{border:1px solid #e2e8e2;border-radius:12px;padding:15px 16px;break-inside:avoid}
-    .rc-top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+    .rcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;break-inside:avoid}
+    .rc-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
     .rc-dot{width:8px;height:8px;border-radius:50%;flex:none}
-    .rc-name{font-weight:700;font-size:14px}
-    .rc-cat{margin-left:auto;font-size:12px;color:#8a948c;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .rc-name{font-weight:700;font-size:14.5px;color:var(--ink)}
+    .st{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;border:1px solid var(--line)}
+    .st.ok{background:#dcefe5;color:#00664b;border-color:#b8decb}
+    .st.wait{background:#f3f6f4;color:#465f58}
+    .st.warn{background:#fdeeed;color:#aa4434;border-color:#efc2bc}
     .rc-vrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:9px}
-    .rc-val{font-family:'Red Hat Mono',Menlo,monospace;font-size:24px;font-weight:500;letter-spacing:-.02em}
-    .rc-deltas{display:flex;gap:7px;margin-bottom:9px}
-    .rd{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px}
-    .rd.flat{color:#5c6a62;background:#f1f3f0}
-    .rc-narr{font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:14px;line-height:1.6;color:#33413a}
+    .rc-val{font-family:'Red Hat Mono',Menlo,monospace;font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+    .rc-deltas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .rd{font-size:11.5px;font-weight:600;padding:3px 7px;border-radius:5px;border:1px solid #dbe4de}
+    .rd.flat{color:#465f58;background:#f3f6f4}
+    .rd.anom{color:#976012;background:#fef3dc;border-color:#ead29f}
+    .rc-warn{margin-bottom:8px;padding:6px 9px;border-radius:6px;background:#fdeeed;color:#aa4434;border:1px solid #efc2bc;font-size:12px;font-weight:600}
+    .rc-narr{font-family:'Newsreader',Georgia,serif;font-size:14.5px;line-height:1.58;color:#1b332f}
+    .pending-note{font-family:'Schibsted Grotesk',sans-serif;font-size:12.5px;color:var(--sec)}
     .rc-src{margin-top:9px;display:flex;flex-wrap:wrap;gap:5px}
-    .src{font-size:9.5px;font-weight:700;color:${BRAND.green};background:#e9f3ee;border:1px solid #c6ddd1;padding:2px 7px;border-radius:4px}
-    .rfoot{margin-top:22px;padding-top:12px;border-top:1px solid #e2e8e2;font-size:12px;color:#8a948c;text-align:center}
+    .src{font-size:10px;font-weight:600;color:#00664b;background:#eaf4ef;border:1px solid #c6ddd1;padding:2px 7px;border-radius:4px}
+    .rfoot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sec);display:flex;justify-content:space-between}
     @page{margin:14mm}
-    @media print{.rcard{break-inside:avoid}}
+    @media print{
+      body{background:#fff;color:#102e2a;padding:0}
+      .rhead{border:1.5px solid #092e2c}
+      .rcard{break-inside:avoid}
+    }
   </style></head><body>
     <div class="rhead">
-      <div class="mark"><span class="mk"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M5 19v-6M12 19V9M19 19V6.5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg></span>
-        <div><h1>Closebrief · FP&amp;A Executive Report</h1><div class="sub">Period ${esc(currentPeriod||"—")}</div></div></div>
-      <div class="r">Generated ${today}<br>Confidential</div>
+      <div><div class="kick">Closebrief · Executive KPI Report</div><h1>${esc(dsNameStr)} — ${esc(periodTitle)}</h1><div class="sub">Deterministic close figures and approved variance commentary</div></div>
+      <div class="r">Prepared ${today}<br>${approvedCount} of ${withData.length} KPIs approved<br>Confidential</div>
     </div>
     <div class="rsummary">
-      <div>KPIs tracked<b>${withData.length}</b></div>
+      <div>KPIs reported<b>${withData.length}</b></div>
+      <div>Approved<b>${approvedCount} / ${withData.length}</b></div>
       <div>Anomalies<b>${anom}</b></div>
-      <div>Top mover vs plan<b style="font-size:14px">${mover?esc(mover.metric)+" ("+(deltaText(mover,"budget")||"–")+")":"—"}</b></div>
+      <div>Largest variance<b style="font-size:13.5px">${mover?esc(mover.metric)+" ("+(deltaText(mover,"budget")||"–")+")":"—"}</b></div>
     </div>
-    <div class="rgrid">${cards||'<p style="color:#8a948c">No KPI data for this period.</p>'}</div>
-    <div class="rfoot">Generated by Closebrief · ${today} · Confidential</div>
+    <div class="rgrid">${cards||'<p style="color:#465f58">No KPI data for this period.</p>'}</div>
+    <div class="rfoot"><span>Closebrief · Deterministic figures, verified commentary</span><span>${today} · Confidential</span></div>
   </body></html>`;
 }
 function _blockUnconfirmedExport(){
@@ -123,7 +148,8 @@ function _blockUnconfirmedExport(){
   return false;
 }
 function exportPDF(){
-  $("export-menu").classList.remove("open");
+  $("export-menu")?.classList.remove("open");
+  $("bp-export-menu")?.classList.remove("open");
   if(_blockUnconfirmedExport())return;
   const facts=currentFacts.length?currentFacts:shownFacts;
   const w=window.open("","_blank");
@@ -133,40 +159,56 @@ function exportPDF(){
   setTimeout(()=>{try{w.focus();w.print();}catch(e){}},450);
 }
 /* ---- Commentary where analysts actually send it: a pasteable table and a Word memo ---- */
-// Approved commentary first; drafts only when nothing is approved yet (and they're marked).
+// Board-facing exports include approved commentary only; unapproved KPIs show Pending approval.
 function commentaryRows(){
-  const withText=(currentFacts||[]).filter(f=>f.has_data&&f.narrative);
-  const approved=withText.filter(f=>f.review_status==="approved");
-  const rows=(approved.length?approved:withText).map(f=>({metric:f.metric,actual:fmt(f.value,f.unit),
-    plan:f.deltas&&f.deltas.budget_var_pct!=null?deltaText(f,"budget"):"",prior:f.deltas&&f.deltas.mom_pct!=null?deltaText(f,"mom"):"",
-    text:f.narrative,draft:f.review_status!=="approved"}));
-  return {rows,approved:approved.length>0};
+  const withData=(currentFacts||[]).filter(f=>f.has_data);
+  const approved=withData.filter(f=>f.review_status==="approved"&&f.narrative);
+  const rows=withData.map(f=>{
+    const ok=f.review_status==="approved"&&!!f.narrative;
+    return {metric:f.metric,actual:fmt(f.value,f.unit),
+      plan:f.deltas&&f.deltas.budget_var_pct!=null?deltaText(f,"budget"):"—",
+      prior:f.deltas&&f.deltas.mom_pct!=null?deltaText(f,"mom"):"—",
+      status:f.faithfulness==="failed"?"Figure check flagged":ok?"Approved":"Pending approval",
+      text:ok?f.narrative:"Pending approval — commentary omitted until approved.",
+      draft:!ok,flagged:f.faithfulness==="failed"};
+  });
+  return {rows,approvedCount:approved.length,totalCount:withData.length,approved:approved.length>0};
 }
 function commentaryHtml(){
-  const {rows,approved}=commentaryRows(),title=fmtPeriodTitle(currentPeriod);
-  const cell="border:1px solid #bbb;padding:6px 8px;vertical-align:top;font-family:Calibri,Arial,sans-serif;font-size:11pt";
-  return `<h2 style="font-family:Calibri,Arial,sans-serif">${esc(title)}: commentary</h2>`
-    +(approved?"":`<p style="font-family:Calibri,Arial,sans-serif;color:#a15c00">Drafts, not yet approved.</p>`)
-    +`<table style="border-collapse:collapse"><tr>${["KPI","Actual","Vs plan",capFirst(priorPeriodLabel()),"Commentary"].map(h=>`<th style="${cell};background:#eef3ef;text-align:left">${esc(h)}</th>`).join("")}</tr>`
-    +rows.map(r=>`<tr><td style="${cell}"><b>${esc(r.metric)}</b></td><td style="${cell}">${esc(r.actual)}</td><td style="${cell}">${esc(r.plan)}</td><td style="${cell}">${esc(r.prior)}</td><td style="${cell}">${esc(r.text)}</td></tr>`).join("")+`</table>`;
+  const {rows,approvedCount,totalCount}=commentaryRows(),title=fmtPeriodTitle(currentPeriod);
+  const ds=activeDatasetObj&&activeDatasetObj.name?datasetDisplayName(activeDatasetObj.name):"Closebrief";
+  const today=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  const cell="border:1px solid #dbe4de;padding:8px 10px;vertical-align:top;font-family:'Schibsted Grotesk',Calibri,Arial,sans-serif;font-size:10.5pt;color:#102e2a";
+  const numCell=cell+";font-family:'Red Hat Mono',Consolas,monospace;text-align:right;white-space:nowrap";
+  const headCell="border:1px solid #092e2c;padding:9px 10px;background:#092e2c;color:#f4faf6;font-family:'Schibsted Grotesk',Calibri,Arial,sans-serif;font-size:10pt;font-weight:700;text-align:left";
+  return `<div style="border-bottom:2px solid #00664b;padding-bottom:10px;margin-bottom:14px">
+      <div style="font-family:'Schibsted Grotesk',Calibri,Arial,sans-serif;font-size:9pt;font-weight:700;color:#00664b;letter-spacing:0.06em;text-transform:uppercase">Closebrief · Executive Variance Memo</div>
+      <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:20pt;font-weight:400;color:#092e2c;margin:4px 0">${esc(ds)} — ${esc(title)}</h1>
+      <div style="font-family:'Schibsted Grotesk',Calibri,Arial,sans-serif;font-size:9.5pt;color:#465f58">${approvedCount} of ${totalCount} KPIs approved · Prepared ${esc(today)} · Confidential</div>
+    </div>`
+    +(approvedCount<totalCount?`<p style="font-family:'Schibsted Grotesk',Calibri,Arial,sans-serif;font-size:10pt;color:#976012;background:#fef3dc;border:1px solid #ead29f;padding:8px 10px;margin-bottom:12px">Unapproved drafts are omitted from this board-facing memo (${totalCount-approvedCount} KPIs pending approval).</p>`:"")
+    +`<table style="border-collapse:collapse;width:100%"><tr>${["KPI","Actual",capFirst((globalThis.vsPlan?vsPlan():"vs plan")),capFirst(priorPeriodLabel()),"Status","Approved commentary"].map(h=>`<th style="${headCell}">${esc(h)}</th>`).join("")}</tr>`
+    +rows.map(r=>`<tr><td style="${cell}"><b>${esc(r.metric)}</b></td><td style="${numCell}">${esc(r.actual)}</td><td style="${numCell}">${esc(r.plan)}</td><td style="${numCell}">${esc(r.prior)}</td><td style="${cell};color:${r.flagged?"#aa4434":r.draft?"#465f58":"#00664b"};font-weight:600">${esc(r.status)}</td><td style="${cell}${r.draft?";color:#465f58;font-style:italic":""}">${r.flagged?'<b style="color:#aa4434">Figure check flagged. </b>':""}${esc(r.text)}</td></tr>`).join("")+`</table>`;
 }
 async function copyCommentary(){
-  const menu=$("export-menu");if(menu)menu.classList.remove("open");
+  $("export-menu")?.classList.remove("open");
+  $("bp-export-menu")?.classList.remove("open");
   if(_blockUnconfirmedExport())return;
-  const {rows}=commentaryRows();if(!rows.length){toast("No commentary to copy yet");return;}
-  const text=rows.map(r=>`${r.metric}\t${r.actual}\t${r.plan}\t${r.prior}\t${r.text}`).join("\n");
+  const {rows,approvedCount}=commentaryRows();if(!rows.length){toast("No KPI figures to copy yet");return;}
+  const text=rows.map(r=>`${r.metric}\t${r.actual}\t${r.plan}\t${r.prior}\t${r.status}\t${r.text}`).join("\n");
   try{
     if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
       await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([commentaryHtml()],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);
     }else await navigator.clipboard.writeText(text);
-    toast(`Copied ${plural(rows.length,"KPI")}: paste into PowerPoint, Word or an email`);
+    toast(approvedCount?`Copied ${plural(approvedCount,"approved KPI")} (${rows.length} total) to clipboard`:`Copied ${plural(rows.length,"KPI")} (all pending approval) to clipboard`);
   }catch{toast("Couldn't copy: your browser blocked the clipboard");}
 }
 // A .doc Word opens and edits (Word reads this HTML natively), named after the close.
 function exportWord(){
-  const menu=$("export-menu");if(menu)menu.classList.remove("open");
+  $("export-menu")?.classList.remove("open");
+  $("bp-export-menu")?.classList.remove("open");
   if(_blockUnconfirmedExport())return;
-  const {rows}=commentaryRows();if(!rows.length){toast("No commentary to export yet");return;}
+  const {rows}=commentaryRows();if(!rows.length){toast("No KPI figures to export yet");return;}
   const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(fmtPeriodTitle(currentPeriod))}</title></head><body>${commentaryHtml()}</body></html>`;
   const name=`Closebrief - ${(activeDatasetObj&&datasetDisplayName(activeDatasetObj.name))||"Dataset"} - ${fmtPeriodTitle(currentPeriod)}.doc`.replace(/[\\/:*?"<>|]+/g," ");
   const url=URL.createObjectURL(new Blob(["\ufeff",doc],{type:"application/msword"})),a=document.createElement("a");
@@ -176,7 +218,8 @@ function exportWord(){
 // The close as an Excel workbook, built on the server from the same figures as the screen.
 function exportFluxExcel(btn){return exportExcel(btn,true);}
 async function exportExcel(btn,includeFlux=false){
-  const menu=$("export-menu");if(menu)menu.classList.remove("open");
+  $("export-menu")?.classList.remove("open");
+  $("bp-export-menu")?.classList.remove("open");
   if(!currentPeriod){toast("Pick a close first");return;}
   if(btn)btn.disabled=true;
   try{
@@ -201,7 +244,8 @@ function loadPptx(){
   return _pptxLoading;
 }
 async function exportPPTX(){
-  $("export-menu").classList.remove("open");
+  $("export-menu")?.classList.remove("open");
+  $("bp-export-menu")?.classList.remove("open");
   if(typeof scaleMismatch==="function"&&scaleMismatch(activeDatasetObj)){
     toast("Confirm the dataset's units in the banner before exporting.");
     return;
@@ -209,51 +253,53 @@ async function exportPPTX(){
   try{
     toast("Building PowerPoint…");
     await loadPptx();
-    const facts=shownFacts.filter(f=>f.has_data);
-    // Decks are read on projectors and printed: always the light palette.
-    const INK="0B1220",TXT="344054",MUT="596579",LINE="E6E9EF",ACC=BRAND.green.slice(1).toUpperCase(),RED=BRAND.red.slice(1).toUpperCase(),OK="067647",AMB="A1450A";
-    const F="Segoe UI",M="Consolas";
+    const facts=(typeof currentFacts!=="undefined"&&currentFacts.length?currentFacts:shownFacts).filter(f=>f.has_data);
+    // Closebrief V4 board palette: Pine, Paper, Mint, Accent.
+    const PINE="092E2C",PAPER="FAFBF8",MINT="76F6C3",INK="102E2A",TXT="2B443E",MUT="465F58",LINE="DBE4DE",ACC="00664B",RED="AA4434",OK="00664B",AMB="976012";
+    const S="Georgia",F="Segoe UI",M="Consolas";
     const title=currentPeriod?fmtPeriodTitle(currentPeriod):"Close";
+    const ds=typeof activeDatasetObj!=="undefined"&&activeDatasetObj&&activeDatasetObj.name?datasetDisplayName(activeDatasetObj.name):"Workspace";
     const p=new PptxGenJS();p.layout="LAYOUT_16x9";   // 10 x 5.63in
     const foot=(s,n)=>{s.addShape(p.ShapeType.line,{x:0.6,y:5.15,w:8.8,h:0,line:{color:LINE,width:0.75}});
-      s.addText([{text:"close",options:{bold:true}},{text:"brief"}],{x:0.6,y:5.2,w:3,h:0.3,fontSize:10,color:INK,fontFace:F});
-      s.addText(`${title} · ${n}`,{x:5.4,y:5.2,w:4,h:0.3,fontSize:10,color:MUT,fontFace:F,align:"right"});};
-    // Title slide
-    let s=p.addSlide();s.background={color:"FFFFFF"};
-    s.addShape(p.ShapeType.rect,{x:0.6,y:1.45,w:0.6,h:0.08,fill:{color:ACC},line:{color:ACC}});
-    s.addText(title,{x:0.6,y:1.65,w:8.8,h:0.9,fontSize:38,bold:true,color:INK,fontFace:F});
-    s.addText("Variance commentary. Every figure computed in code and checked against the source.",{x:0.6,y:2.55,w:8.8,h:0.5,fontSize:16,color:TXT,fontFace:F});
-    s.addText(`${activeDatasetObj&&activeDatasetObj.name?datasetDisplayName(activeDatasetObj.name)+" · ":""}Prepared ${fmtDate(new Date().toISOString())}`,{x:0.6,y:4.6,w:8.8,h:0.4,fontSize:12,color:MUT,fontFace:F});
-    s.addText([{text:"close",options:{bold:true}},{text:"brief"}],{x:0.6,y:0.5,w:3,h:0.4,fontSize:16,color:INK,fontFace:F});
-    // At a glance: the movers against plan, largest first
+      s.addText([{text:"close",options:{bold:true,color:PINE}},{text:"brief",options:{color:ACC}}],{x:0.6,y:5.2,w:3,h:0.3,fontSize:10,fontFace:F});
+      s.addText(`${ds} · ${title} · Confidential · ${n}`,{x:4.4,y:5.2,w:5,h:0.3,fontSize:9.5,color:MUT,fontFace:F,align:"right"});};
+    // Cover slide (Pine V4)
+    let s=p.addSlide();s.background={color:PINE};
+    s.addText("CLOSEBRIEF · BOARD PACK",{x:0.6,y:0.7,w:8.8,h:0.35,fontSize:11,bold:true,color:MINT,fontFace:F});
+    s.addText(title,{x:0.6,y:1.55,w:8.8,h:0.95,fontSize:40,color:"F4FAF6",fontFace:S});
+    s.addText("Deterministic close figures and approved variance commentary.",{x:0.6,y:2.55,w:8.8,h:0.5,fontSize:16,color:"C2D5D0",fontFace:F});
     const anom=facts.filter(f=>f.is_anomaly).length,approved=facts.filter(f=>f.review_status==="approved").length;
+    s.addText(`${ds} · ${approved} of ${facts.length} KPIs approved · Prepared ${fmtDate(new Date().toISOString())} · Confidential`,{x:0.6,y:4.65,w:8.8,h:0.4,fontSize:11.5,color:"C2D5D0",fontFace:F});
+    // At a glance: the movers against plan, largest first
     const movers=facts.slice().sort((a,b)=>Math.abs((b.deltas&&b.deltas.budget_var_pct)||0)-Math.abs((a.deltas&&a.deltas.budget_var_pct)||0)).slice(0,8);
-    s=p.addSlide();s.background={color:"FFFFFF"};
-    s.addText("At a glance",{x:0.6,y:0.4,w:8.8,h:0.6,fontSize:24,bold:true,color:INK,fontFace:F});
-    s.addText(`${plural(facts.length,"KPI","KPIs")} · ${plural(anom,"anomaly","anomalies")} · ${approved} of ${facts.length} approved`,{x:0.6,y:0.95,w:8.8,h:0.35,fontSize:13,color:MUT,fontFace:F});
-    const head=["KPI","Actual","Vs plan",capFirst(priorPeriodLabel()),"Status"].map(t=>({text:t,options:{bold:true,color:MUT,fontSize:11,fontFace:F}}));
+    s=p.addSlide();s.background={color:PAPER};
+    s.addText("At a glance",{x:0.6,y:0.38,w:8.8,h:0.6,fontSize:26,color:PINE,fontFace:S});
+    s.addText(`${plural(facts.length,"KPI","KPIs")} · ${plural(anom,"anomaly","anomalies")} · ${approved} of ${facts.length} approved`,{x:0.6,y:0.95,w:8.8,h:0.35,fontSize:12.5,color:MUT,fontFace:F});
+    const head=["KPI","Actual",capFirst((globalThis.vsPlan?vsPlan():"vs plan")),capFirst(priorPeriodLabel()),"Status"].map(t=>({text:t,options:{bold:true,color:"F4FAF6",fill:{color:PINE},fontSize:10.5,fontFace:F}}));
     const tone=(f,v)=>v==null||v===0?TXT:((f.direction_good==="down"?v<0:v>0)?OK:RED);
     const body=movers.map(f=>[
-      {text:f.metric,options:{color:INK,fontSize:12,fontFace:F}},
-      {text:fmt(f.value,f.unit),options:{color:INK,fontSize:12,fontFace:M,align:"right"}},
-      {text:deltaText(f,"budget")||"–",options:{color:tone(f,f.deltas.budget_var_pct),fontSize:12,fontFace:M,align:"right"}},
-      {text:deltaText(f,"mom")||"–",options:{color:tone(f,f.deltas.mom_pct),fontSize:12,fontFace:M,align:"right"}},
-      {text:f.faithfulness==="failed"?"Needs review":f.review_status==="approved"?"Approved":f.narrative?"Draft":"Not drafted",options:{color:f.faithfulness==="failed"?AMB:MUT,fontSize:11,fontFace:F}}]);
+      {text:f.metric,options:{color:INK,fontSize:11.5,fontFace:F}},
+      {text:fmt(f.value,f.unit),options:{color:INK,fontSize:11.5,fontFace:M,align:"right"}},
+      {text:deltaText(f,"budget")||"–",options:{color:tone(f,f.deltas.budget_var_pct),fontSize:11.5,fontFace:M,align:"right"}},
+      {text:deltaText(f,"mom")||"–",options:{color:tone(f,f.deltas.mom_pct),fontSize:11.5,fontFace:M,align:"right"}},
+      {text:f.faithfulness==="failed"?"Needs review":f.review_status==="approved"?"Approved":"Pending approval",options:{color:f.faithfulness==="failed"?RED:f.review_status==="approved"?OK:MUT,fontSize:10.5,fontFace:F}}]);
     s.addTable([head,...body],{x:0.6,y:1.45,w:8.8,colW:[3.4,1.5,1.2,1.2,1.5],border:{type:"solid",color:LINE,pt:0.75},rowH:0.36});
     foot(s,2);
-    // One slide per KPI
+    // One slide per KPI (approved commentary only)
     facts.forEach((f,i)=>{
-      const s=p.addSlide();s.background={color:"FFFFFF"};
-      const state=f.faithfulness==="failed"?["Needs review",AMB]:f.review_status==="approved"?["Approved",OK]:f.narrative?["Draft",MUT]:["Not drafted",MUT];
-      s.addText(f.metric,{x:0.6,y:0.4,w:7,h:0.6,fontSize:22,bold:true,color:INK,fontFace:F});
-      s.addText(state[0],{x:7.6,y:0.48,w:1.8,h:0.4,fontSize:12,bold:true,color:state[1],fontFace:F,align:"right"});
-      s.addText(f.category||"",{x:0.6,y:0.95,w:8.8,h:0.35,fontSize:12,color:MUT,fontFace:F});   // PPTX text is not HTML — no esc()
-      s.addText(fmt(f.value,f.unit),{x:0.6,y:1.4,w:5,h:0.9,fontSize:40,bold:true,color:INK,fontFace:M});
-      const figs=[["Vs plan",f.deltas.budget_var_pct,"budget"],[capFirst(priorPeriodLabel()),f.deltas.mom_pct,"mom"]];
-      figs.forEach(([l,v,key],k)=>{s.addText(l,{x:6.2,y:1.45+k*0.45,w:1.7,h:0.4,fontSize:12,color:MUT,fontFace:F});
-        s.addText(deltaText(f,key)||"–",{x:7.9,y:1.45+k*0.45,w:1.5,h:0.4,fontSize:13,bold:true,color:tone(f,v),fontFace:M,align:"right"});});
-      s.addText((f.faithfulness==="failed"?"Numbers need review — unverified narrative\n\n":"")+(f.narrative||"No narrative generated."),{x:0.6,y:2.55,w:8.8,h:2.3,fontSize:14,color:TXT,fontFace:F,valign:"top",paraSpaceAfter:6});
-      if(f.sources&&f.sources.length)s.addText("Sources: "+f.sources.map(x=>x.title||x.id).join(", "),{x:0.6,y:4.75,w:8.8,h:0.35,fontSize:10,italic:true,color:MUT,fontFace:F});
+      const s=p.addSlide();s.background={color:PAPER};
+      const isApp=f.review_status==="approved";
+      const state=f.faithfulness==="failed"?["Figure check flagged",RED]:isApp?["Approved",OK]:["Pending approval",MUT];
+      s.addText(f.metric,{x:0.6,y:0.38,w:6.8,h:0.6,fontSize:24,color:PINE,fontFace:S});
+      s.addText(state[0],{x:7.4,y:0.48,w:2.0,h:0.4,fontSize:11.5,bold:true,color:state[1],fontFace:F,align:"right"});
+      s.addText(f.category||"",{x:0.6,y:0.95,w:8.8,h:0.35,fontSize:11.5,color:MUT,fontFace:F});
+      s.addText(fmt(f.value,f.unit),{x:0.6,y:1.4,w:5,h:0.9,fontSize:38,bold:true,color:INK,fontFace:M});
+      const figs=[[capFirst((globalThis.vsPlan?vsPlan():"vs plan")),f.deltas.budget_var_pct,"budget"],[capFirst(priorPeriodLabel()),f.deltas.mom_pct,"mom"]];
+      figs.forEach(([l,v,key],k)=>{s.addText(l,{x:6.0,y:1.45+k*0.45,w:1.8,h:0.4,fontSize:11.5,color:MUT,fontFace:F});
+        s.addText(deltaText(f,key)||"–",{x:7.8,y:1.45+k*0.45,w:1.6,h:0.4,fontSize:13,bold:true,color:tone(f,v),fontFace:M,align:"right"});});
+      const narrText=isApp&&f.narrative?f.narrative:"Commentary pending approval — unapproved drafts are omitted from board-facing exports.";
+      s.addText((f.faithfulness==="failed"?"Numbers need review — unverified figure flagged\n\n":"")+narrText,{x:0.6,y:2.55,w:8.8,h:2.1,fontSize:14,color:isApp?TXT:MUT,italic:!isApp,fontFace:isApp?S:F,valign:"top",paraSpaceAfter:6});
+      if(isApp&&f.sources&&f.sources.length)s.addText("Sources: "+f.sources.map(x=>x.title||x.id).join(", "),{x:0.6,y:4.75,w:8.8,h:0.35,fontSize:10,italic:true,color:MUT,fontFace:F});
       foot(s,i+3);
     });
     await p.writeFile({fileName:`Closebrief_${(currentPeriod||"report").replace(/[^0-9A-Za-z_-]/g,"")}.pptx`});
@@ -323,14 +369,14 @@ function renderKpim(){
   const dirOpt=v=>`<option value="up"${v==="up"?" selected":""}>Up is good</option><option value="down"${v==="down"?" selected":""}>Down is good</option>`;
   const aggOpt=v=>rollupOptions(v||"flow");
   $("kpim-rows").innerHTML=kpimState.selected.length?`
-    <div class="kpi-grid hdr" style="grid-template-columns:1.1fr 1.2fr .9fr .8fr .9fr 1.05fr .3fr"><span>Source metric</span><span>Display name</span><span>Category</span><span>Unit</span><span>Direction</span><span title="How the months combine into a quarter or year">Over a quarter</span><span></span></div>`
+    <div class="kpi-grid hdr" style="grid-template-columns:1.1fr 1.2fr .9fr .8fr .9fr 1.05fr .3fr"><span>Source metric</span><span>Display name</span><span>Category</span><span>Unit</span><span>Direction</span><span title="How to combine values across periods">Rollup</span><span></span></div>`
     +kpimState.selected.map((k,i)=>`<div class="kpi-grid" data-i="${i}" style="grid-template-columns:1.1fr 1.2fr .9fr .8fr .9fr 1.05fr .3fr">
       <span style="font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis" title="${esc(k.source_metric)}">${esc(k.source_metric)}</span>
       <input value="${esc(k.display_name)}" data-f="display_name">
       <input value="${esc(k.category)}" data-f="category">
       <select data-f="unit" aria-label="Unit for ${esc(k.display_name)}" onchange="onUnitChange(this)">${unitOptions(k.unit)}</select>
       <select data-f="direction_good">${dirOpt(k.direction_good)}</select>
-      <select data-f="aggregation_type" class="k-agg" data-suggested="${esc(k.aggregation_type||"flow")}" data-touched="1" aria-label="How ${esc(k.display_name)} adds up over a quarter">${aggOpt(k.aggregation_type)}</select>
+      <select data-f="aggregation_type" class="k-agg" data-suggested="${esc(k.aggregation_type||"flow")}" data-touched="1" aria-label="How ${esc(k.display_name)} rolls up across periods">${aggOpt(k.aggregation_type)}</select>
       <button class="write-only row-del" title="Remove from board" onclick="kpimRemove(${i})">${XICON}</button>
     </div>`).join("")
     :'<div class="empty-state" style="padding:26px">No KPIs selected — add one below.</div>';
@@ -458,7 +504,7 @@ async function api(path,opts,_retried){
   // Tenant scope: the server validates membership, so a spoofed id can't leak data.
   if(activeWorkspaceId!=null)opts.headers={...(opts.headers||{}),"X-Workspace-Id":String(activeWorkspaceId)};
   // The dataset this tab is looking at; the server checks it belongs to the caller.
-  if(activeDatasetId!=null)opts.headers={...(opts.headers||{}),"X-Dataset-Id":String(activeDatasetId)};
+  if(activeDatasetId!=null)opts.headers={"X-Dataset-Id":String(activeDatasetId),...(opts.headers||{})};
   const r=await fetch(path,opts);
   if(r.status===401){
     // The session cookie expired (12 hours) or was cleared: sign in again.
@@ -468,7 +514,9 @@ async function api(path,opts,_retried){
   if(!r.ok){
     let data=null;try{data=await r.json();}catch{}
     if(r.status===503&&path==="/generate-insight"&&data&&typeof data.metric==="string"&&
-      typeof data.period==="string"&&Number.isFinite(data.value)&&data.narrative===null&&data.faithfulness==="unchecked")return data;
+      typeof data.period==="string"&&Number.isFinite(data.value)&&data.narrative===null&&data.faithfulness==="unchecked"){
+      return {...data,_providerFailed:true,_error:(data.detail||"AI provider unavailable — computed figures are still shown.")};
+    }
     const err=new Error((data&&data.detail)||r.statusText||"Request failed");err.status=r.status;throw err;
   }
   if(opts.raw)return r;
@@ -573,7 +621,7 @@ function cadenceSpan(p){   // "Jul–Sep 2026" for a quarter ending in September
 function fmtPeriodTitle(p){
   if(!p)return"Dashboard";
   if(/^\d{4}-\d{2}$/.test(p))return datasetCadence==="month"?`${MONTHS[+p.slice(5,7)-1]} ${p.slice(0,4)} close`
-    :`${cadenceName(p)} close`;
+    :`${fmtPeriod(p,"long")} close`;
   if(/^\d{4}-Q\d$/.test(p))return `Q${p.slice(6)} ${fyLabel(p.slice(0,4))} overview`;
   if(/^\d{4}$/.test(p)){const m=typeof closeMonths!=="undefined"&&closeMonths[p];
     return `${fyLabel(p)} ${m&&m.partial?"year to date":"overview"}`;}
@@ -586,7 +634,13 @@ function partialNote(m){return m&&m.partial?`${m.month_count} of ${plural(m.expe
 function fmtPeriod(p,style="short"){
   if(!p)return"—";
   let m=/^(\d{4})-(\d{2})$/.exec(p);
-  if(m){const name=MONTHS[+m[2]-1];
+  if(m){
+    if(typeof datasetCadence!=="undefined"&&datasetCadence!=="month"&&style!=="date"){
+      const aligned=datasetCadence==="year"?(+m[2]-fiscalStart()+1)%12===0:(+m[2]-fiscalStart()+1)%3===0;
+      if(!aligned)return style==="axis"?MONTHS[+m[2]-1].slice(0,3)+" "+m[1].slice(2):cadenceSpan(p);
+      return style==="axis"?String(cadenceName(p)).replace(/ 20(\d\d)$/," ’$1"):String(cadenceName(p));
+    }
+    const name=MONTHS[+m[2]-1];
     return style==="long"?`${name} ${m[1]}`:style==="axis"?`${name.slice(0,3)} ${m[1].slice(2)}`:`${name.slice(0,3)} ${m[1]}`;}
   m=/^(\d{4})-Q(\d)$/.exec(p);
   if(m)return style==="axis"?`Q${m[2]} ${fiscalStart()===1?m[1].slice(2):"FY"+m[1].slice(2)}`:`Q${m[2]} ${fyLabel(m[1])}`;
@@ -645,7 +699,7 @@ function hideTip(){tip.style.opacity=0;}
 /* ---------- nav ---------- */
 const sidebarMedia=window.matchMedia("(max-width: 900px)");
 function sidebarFocusable(){
-  return [...$("side-nav").querySelectorAll("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")]
+  return [...$("side-nav").querySelectorAll("button,[href],input,select,textarea,summary,[tabindex]:not([tabindex='-1'])")]
     .filter(el=>!el.disabled&&el.getClientRects().length);
 }
 function syncSidebarA11y(){
@@ -714,7 +768,7 @@ function routeHash(r){
 function landingTab(role){return role==="executive"||(role==="viewer"&&!demoSession)?"digest":"overview";}
 // Every view is linkable: navigation pushes a history entry so Back works,
 // and popstate (Back/Forward, a pasted link) routes without pushing again.
-function pushRoute(h){if(location.hash!==h)history.pushState(null,"",h);}
+function pushRoute(h){if(location.hash!==h){history.pushState(null,"",h);_lastRouteHash=h;}}
 let currentPlace={tab:"overview"};
 async function route(){
   const r=parseRoute(location.hash)||{tab:landingTab(currentUser&&currentUser.role)};
@@ -755,7 +809,11 @@ function resolveNav(t){
 const canReview=()=>!!currentUser&&!["viewer","executive"].includes(currentUser.role);
 function nav(t,{fromRoute=false}={}){
   closeSidebar();   // dismiss the mobile drawer on navigation
-  const r=resolveNav(t);currentPlace=r;
+  const r=resolveNav(t),previous=currentPlace;currentPlace=r;
+  if(previous&&(previous.tab!==r.tab||previous.place!==r.place||!!previous.detail!==!!r.detail)){
+    const main=$("main");if(main?.nodeType)main.scrollTop=0;
+    if(typeof window!=="undefined"&&window.scrollY)window.scrollTo({top:0,behavior:"instant"});
+  }
   const v=r.place?PLACES.find(p=>p[0]===r.place)[1]:MONTH_TABS.find(x=>x[0]===r.tab)[2];
   const inMonth=!r.place;
   document.body.classList.toggle("in-month",inMonth);
@@ -765,7 +823,12 @@ function nav(t,{fromRoute=false}={}){
   $("settings-head").style.display=inSettings?"":"none";
   document.querySelectorAll("#settings-head .mtabs a").forEach(a=>{
     if(a.dataset.place===r.place)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-  // Overview carries the review queue beneath the checklist for people who approve.
+  const jump=$("settings-jump");
+  if(inSettings&&jump?.nodeType){
+    jump.innerHTML=[...document.querySelectorAll("#settings-head .mtabs a")].filter(a=>!a.classList.contains("admin-only")||currentUser.role==="admin")
+      .map(a=>`<option value="${esc(a.dataset.place)}">${esc(a.textContent)}</option>`).join("");
+    jump.value=r.place;
+  }
   for(const s of VIEWS)$("v-"+s).style.display=s===v?"":"none";
   // The KPIs tab and the open KPI share one workspace: queue + document + inspector.
   $("v-detail").style.display=(r.detail||(v==="dashboard"&&detailFact))?"":"none";
@@ -773,7 +836,7 @@ function nav(t,{fromRoute=false}={}){
   $("ws-split").classList.toggle("has-detail",!!r.detail);
   $("v-dashboard").classList.toggle("detail-open",!!r.detail);
   document.querySelectorAll(".nav-item[data-view]").forEach(item=>{
-    const on=item.dataset.view===r.place||(item.dataset.group==="settings"&&inSettings);item.classList.toggle("active",on);
+    const on=item.dataset.view===r.place||(item.dataset.view==="analytics"&&r.place==="analyze")||(item.dataset.group==="settings"&&inSettings);item.classList.toggle("active",on);
     if(on)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
   });
   markCloses();renderMonthHead();
@@ -788,7 +851,7 @@ function nav(t,{fromRoute=false}={}){
   if(v==="analytics")loadAnalytics();
   if(v==="digest")loadDigest(false);
   if(v==="boardpack")loadBoardPack();
-  if(v==="import"){renderDataHealth();paintImportLocks();if(r.place){const rp=$("receipt-pane");if(rp){rp.style.display="none";rp.innerHTML="";}}
+  if(v==="import"){renderDataHealth();paintImportLocks();paintImportStep();if(r.place){const rp=$("receipt-pane");if(rp){rp.style.display="none";rp.innerHTML="";}}
     const sp=$("sync-panel");if(sp){sp.hidden=r.place!=="datahub"||importStep!==1;if(!sp.hidden)loadSyncSources();}
     if(typeof loadErpConnectors==="function")loadErpConnectors(r.place==="datahub"&&importStep===1);}
   if(v==="portfolio"&&typeof loadPortfolio==="function")loadPortfolio();
@@ -829,10 +892,11 @@ function renderCloses(){
   if(currentPeriod&&!shown.includes(currentPeriod))shown.push(currentPeriod);
   el.innerHTML=shown.map(p=>{
     const s=closeStateFor(p),[word,cls]=CLOSE_STATUS[s?s.status:"not_started"]||CLOSE_STATUS.not_started;
-    const so=granularity==="month"?(datasetCadence!=="month"?cadenceSpan(p):""):partialNote(closeMonths[p]);
+    const name=fmtPeriod(p,"long");
+    const so=granularity==="month"?(datasetCadence!=="month"&&name!==cadenceSpan(p)?cadenceSpan(p):""):partialNote(closeMonths[p]);
     const sub=[so,s&&s.n?`${s.approved} of ${s.n}${granularity==="month"?"":" commentaries"} approved`:""].filter(Boolean).join(" · ");
     return `<button class="ci" data-p="${esc(p)}" data-act="close" data-arg="${esc(p)}">
-      <b>${esc(granularity==="month"&&datasetCadence!=="month"?cadenceName(p):fmtPeriod(p,"long"))}</b>${s?`<span class="cs ${cls}">${word}</span>`:""}
+      <b>${esc(name)}</b>${s?`<span class="cs ${cls}">${word}</span>`:""}
       ${sub?`<small>${sub}</small>`:""}${s&&s.n&&!["not_started","empty"].includes(s.status)?`<span class="cbar" aria-hidden="true"><i style="width:${Math.round(s.progress*100)}%"></i></span>`:""}</button>`;
   }).join("")+(newest.length>6?`<button class="more" onclick="showAllCloses=!showAllCloses;renderCloses()">${showAllCloses?"Show fewer":`Show all ${newest.length}`}</button>`:"");
   markCloses();
@@ -845,11 +909,14 @@ function markCloses(){
   });
 }
 async function selectClose(p){
-  if(!await leaveImport())return;
+  if(!await leaveImport()){if($("ov-period"))$("ov-period").value=currentPeriod;return;}
   const sel=$("period-select");
   const tab=currentPlace.place?"overview":(currentPlace.tab||"overview");
+  const keepMetric=currentPlace.detail&&detailFact?.metric;
   if(sel.value!==p){sel.value=p;detailFact=null;await loadFacts();}
-  nav(tab);
+  if(sel.value!==p)return;
+  const i=keepMetric?shownFacts.findIndex(f=>f.metric===keepMetric&&f.has_data):-1;
+  if(i>=0)openDetail(i);else nav(tab);
 }
 async function loadCloseMeta(){
   // Optional server summaries: per-close status (/close/months) and which closes have a digest.
@@ -896,6 +963,16 @@ function closeNextStep(s){
 }
 function renderMonthHead(){
   const head=$("month-head");if(!head)return;
+  if($("ov-bar")?.nodeType){
+    document.body.classList.add("v4-shell");
+    document.body.classList.toggle("v4-empty",!currentPeriod);
+    if(!currentPeriod){
+      $("workspace-title").textContent=PLACES.find(p=>p[0]===currentPlace.place)?.[3]||"Getting started";
+      $("ov-nav").innerHTML=`<button ${currentPlace.tab==="overview"?'aria-current="page"':""} onclick="requestImportView('overview')">${overviewIcon("M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z")}Getting started</button>`;
+      $("ov-pins").replaceChildren();
+      document.body.classList.remove("v4-overview");
+    }
+  }
   if(!currentPeriod){head.style.display="none";return;}
   const s=currentCloseState();
   $("mh-title").textContent=fmtPeriodTitle(currentPeriod);
@@ -909,7 +986,7 @@ function renderMonthHead(){
   $("mh-sub").textContent=(roll
     ?[ds,`${plural(roll.distinct_kpis??s.n,"KPI","KPIs")} across ${roll.partial?partialNote(roll):plural(roll.month_count||1,roll.cadence||(datasetCadence==="quarter"?"quarter":"month"))}`,s.n?`${s.approved} of ${plural(s.n,datasetCadence==="quarter"?"quarterly commentary":"monthly commentary",datasetCadence==="quarter"?"quarterly commentaries":"monthly commentaries")} approved`:null]
     :s.loading?[ds,"Loading this close…"]
-    :[ds,s.n?`${plural(s.n,"KPI","KPIs")} computed in code`:null,s.n?`${s.approved} of ${s.n} approved`:null]).concat(dataAsOf()).filter(Boolean).join(" · ");
+    :[ds,s.n?`${s.approved} of ${plural(s.n,"KPI","KPIs")} approved`:null]).concat(dataAsOf()).filter(Boolean).join(" · ");
   const locked=closeLocked();
   document.body.classList.toggle("close-locked",locked);
   const next=!canReview()||locked||s.loading?null:granularity==="month"?closeNextStep(s):rollupNextStep(),btn=$("mh-next");
@@ -926,6 +1003,7 @@ function renderMonthHead(){
     a.href=routeHash({tab:a.dataset.tab,period:currentPeriod});
     if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
   });
+  paintWorkspaceShell(s);
 }
 const BOXTICK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 // The close checklist: the server's steps when it has them, otherwise derived from the facts.
@@ -937,10 +1015,10 @@ function overviewSteps(s,server){
   const step=(id,title,detail,state,count,tab)=>({id,title,detail,state,count,target:routeHash({tab,period:P})});
   return [
     step("import","Import actuals and budget",s.n?`${plural(s.n,"KPI","KPIs")} imported · open Data to check coverage`:"Import actuals on the Data tab to start this close",s.n?"done":"todo",s.n,"data"),
-    step("review","Review the biggest movers",flagged?`${plural(flagged,"draft has","drafts have")} a figure to check · open KPIs`:undrafted?`${plural(undrafted,"KPI is","KPIs are")} not drafted yet · open KPIs`:"Numbers match the data · open KPIs to review movers",flagged||undrafted?"todo":"done",flagged+undrafted,"kpis"),
-    step("reasons",needs?`Add reasons for ${plural(needs,"variance")}`:"Every variance has a reason",needs?`${plural(needs,"variance needs","variances need")} a reason · open Context`:"Reasons recorded · open Context to review notes",needs?"todo":"done",needs,"context"),
-    step("approve",pending?`Approve ${plural(pending,"draft")}`:"Approve the drafts",pending?`${plural(pending,"draft needs","drafts need")} approval · open KPIs`:remaining?"Draft commentary on KPIs before approving":"Drafts approved · open KPIs to read commentary",!remaining?"done":pending?"todo":"blocked",pending,"kpis"),
-    step("share","Send the digest",s.shared?"Digest sent · open Digest to read it":!remaining?"Open Digest to prepare the leadership summary":"Approve the drafts on KPIs before sharing",s.shared?"done":!remaining?"todo":"blocked",+s.shared,"digest"),
+    step("review","Review the biggest movers",flagged?`${plural(flagged,"draft has","drafts have")} a figure to check · open Review queue`:undrafted?`${plural(undrafted,"KPI is","KPIs are")} not drafted yet · open Review queue`:"Numbers match the data · open Review queue to review movers",flagged||undrafted?"todo":"done",flagged+undrafted,"kpis"),
+    step("reasons",needs?`Add reasons for ${plural(needs,"variance")}`:"Every variance has a reason",needs?`${plural(needs,"variance needs","variances need")} a reason · open Close notes`:"Reasons recorded · open Close notes to review notes",needs?"todo":"done",needs,"context"),
+    step("approve",pending?`Approve ${plural(pending,"draft")}`:"Approve the drafts",pending?`${plural(pending,"draft needs","drafts need")} approval · open Review queue`:remaining?"Draft commentary in Review queue before approving":"Drafts approved · open Review queue to read commentary",!remaining?"done":pending?"todo":"blocked",pending,"kpis"),
+    step("share","Send the digest",s.shared?"Digest sent · open Digest to read it":!remaining?"Open Digest to prepare the leadership summary":"Approve the drafts in Review queue before sharing",s.shared?"done":!remaining?"todo":"blocked",+s.shared,"digest"),
   ];
 }
 let overviewStatus=null,overviewFor=null,overviewChanges=null,glanceAll=false;
@@ -967,9 +1045,158 @@ async function renderOverview(){
   if(granularity==="month"&&typeof loadReclassifications==="function")loadReclassifications(p);
   else{const rb=$("ov-reclass");if(rb){rb.style.display="none";rb.innerHTML="";}}
 }
+// Use the facts already scoped to this dataset and close. Never connect missing observations.
+function overviewIcon(path){
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+function overviewState(f){
+  if(granularity!=="month")return "Rollup";
+  if(f.review_status==="approved")return "Approved";
+  if(needsReason(f))return "Needs a reason";
+  if(!f.narrative)return "Awaiting draft";
+  if(f.faithfulness==="failed")return "Check draft";
+  return "Ready for review";
+}
+function overviewSpark(f){
+  const series=(f.chart_data?.trend||[]).slice(-12).map(t=>t.value);
+  const values=series.filter(Number.isFinite);
+  if(values.length<2)return "—";
+  const min=Math.min(...values),span=Math.max(...values)-min;
+  const path=series.map((v,i)=>Number.isFinite(v)?(Number.isFinite(series[i-1])?"L":"M")+
+    (i*80/(series.length-1)).toFixed(1)+" "+(span?24-22*(v-min)/span:13).toFixed(1):"").join("");
+  return `<svg width="84" height="26" viewBox="-2 0 84 26" aria-hidden="true"><path d="${path}" stroke="var(--accent)" stroke-width="1.6" fill="none"/></svg>`;
+}
+function paintWorkspaceShell(s){
+  const bar=$("ov-bar");
+  if(!bar?.nodeType)return;
+  const hash=tab=>routeHash({tab,period:currentPeriod});
+  const period=$("ov-period");
+  period.innerHTML=[...allPeriods].reverse().map(p=>`<option value="${esc(p)}">${esc(fmtPeriod(p,"long"))}</option>`).join("");
+  period.value=currentPeriod;
+  $("ov-board").href=hash("boardpack");
+  const monthly=granularity==="month"&&datasetCadence==="month";
+  $("ov-progress").innerHTML=`<b role="heading" aria-level="1">${esc(monthly?MONTHS[+currentPeriod.slice(5,7)-1]+" close":fmtPeriodTitle(currentPeriod))}</b>
+    <span>${s.n?`<i style="--done:${100*s.approved/s.n}%"></i>${s.approved} of ${s.n} approved`:esc($("mh-pill").textContent)}</span>`;
+  const nav=[
+    ["overview","Overview","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+    ["kpis","Review queue","M3 12l3-8h12l3 8v8H3zM3 12h5l2 3h4l2-3h5"],
+    ["boardpack","Board pack","M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
+    ["data","Source data","M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"],
+    ["context","Close notes","M3 4h18v13H9l-6 4zM7 9h10M7 13h6"],
+    ["digest","Digest","M3 4h18v16H3zM7 9h10M7 14h6"]
+  ];
+  const {tab:active,place}=currentPlace;
+  const title=place?PLACES.find(p=>p[0]===place)?.[3]:nav.find(n=>n[0]===active)?.[1];
+  $("workspace-title").textContent=currentPlace.detail?"Metric review":document.body.classList.contains("in-settings")?"Settings":title||"Overview";
+  document.body.classList.toggle("v4-overview",active==="overview");
+  const ordered=["overview","kpis","context","boardpack","digest","data"];
+  $("ov-nav").innerHTML=ordered.map(id=>nav.find(v=>v[0]===id)).filter(([tab])=>tab!=="data"||canReview()).map(([tab,label,path])=>
+    `<a href="${hash(tab)}" ${tab===active?'aria-current="page"':""} onclick="closeSidebar()">${overviewIcon(path)}${label}${tab==="kpis"&&s.n&&!s.loading?`<small aria-label="${s.n-s.approved} unapproved">${s.n-s.approved}</small>`:""}</a>`).join("");
+  paintOverviewPins();
+}
+function openCloseActivity(){
+  requestImportAction(()=>{
+    nav("overview");
+    requestAnimationFrame(()=>$("ov-activity").scrollIntoView({block:"center"}));
+  });
+}
+function paintReviewPriorities(){
+  if(!$("ov-priorities")?.nodeType)return;
+  const hash=tab=>routeHash({tab,period:currentPeriod});
+  const rows=(currentFacts||[]).filter(f=>f.has_data&&!f.unavailable&&f.review_status!=="approved");
+  const priority=f=>f.is_anomaly?2:needsReason(f)?1:0;
+  rows.sort((a,b)=>priority(b)-priority(a)||Math.abs(b.deltas?.budget_var_pct||0)-Math.abs(a.deltas?.budget_var_pct||0));
+  const panel=$("ov-priorities");
+  panel.hidden=!rows.length||granularity!=="month";
+  const missing=rows.filter(needsReason).length;
+  panel.innerHTML=`<h2>Review priorities<a href="${hash("kpis")}">View queue →</a></h2>`+
+    rows.slice(0,3).map(f=>`<button data-act="metric" data-arg="${esc(f.metric)}">
+    ${overviewIcon(needsReason(f)?"M5 22V4q4-3 8 0t8 0v10q-4 3-8 0t-8 0":"M3 4h18v13H9l-6 4zM7 9h10M7 13h6")}
+    <span>${esc(f.metric)}<small>${overviewState(f)}</small></span><b>${esc(deltaText(f,"budget")||"")}</b> ›</button>`).join("")+
+    `<a href="${hash(missing?"context":"kpis")}">${missing?plural(missing,"missing explanation"):plural(rows.length,"metric")+" to review"} →</a>`;
+}
+function paintOverviewPins(){
+  const key=JSON.stringify(["closebrief-pins",currentUser.email,activeWorkspaceId,activeDatasetId]);
+  const metrics=(currentFacts||[]).filter(f=>f.has_data&&!f.unavailable).map(f=>f.metric);
+  let saved;
+  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+  const pins=(Array.isArray(saved)?saved:metrics.filter(m=>/^(net revenue|revenue|ebitda|operating expenses)$/i.test(m))).filter(m=>metrics.includes(m));
+  const el=$("ov-pins");
+  if(!metrics.length){el.replaceChildren();return;}
+  el.innerHTML=`<label>Pinned<select aria-label="Pin or unpin metric"><option value="">+</option>${metrics.map((m,i)=>`<option value="${i}">${pins.includes(m)?"Unpin":"Pin"} ${esc(m)}</option>`).join("")}</select></label>`+
+    pins.map(m=>`<button data-act="metric" data-arg="${esc(m)}" onclick="closeSidebar()">${esc(m)}</button>`).join("");
+  el.querySelector("select").onchange=e=>{
+    if(!e.target.value)return;
+    const m=metrics[+e.target.value];
+    try{localStorage.setItem(key,JSON.stringify(pins.includes(m)?pins.filter(x=>x!==m):pins.concat(m)));}
+    catch{toast("Pinned metrics need browser storage.");return;}
+    paintOverviewPins();
+  };
+}
+function paintCloseTrend(){
+  const box=$("ov-trend"),picker=$("ov-metric"),range=$("ov-range");
+  if(!box?.nodeType||!picker||!range)return;
+  const facts=(currentFacts||[]).filter(f=>f.has_data&&!f.unavailable&&
+    f.chart_data?.trend?.filter(t=>t.value!=null).length>=2);
+  const scope=JSON.stringify([activeWorkspaceId,activeDatasetId,currentPeriod,granularity]);
+  const previous=picker.dataset.scope===scope?picker.value:null;
+  const f=facts.find(x=>x.metric===previous)||facts.find(x=>x.is_anomaly&&x.review_status!=="approved")||
+    facts.find(x=>x.review_status!=="approved"&&needsReason(x))||facts[0];
+  if(!f||!window.Chart){
+    box.hidden=true;
+    if(chartReg["ov-chart"]){chartReg["ov-chart"].destroy();delete chartReg["ov-chart"];}
+    return;
+  }
+  box.hidden=false;
+  picker.dataset.scope=scope;
+  picker.innerHTML=facts.map(x=>`<option value="${esc(x.metric)}">${esc(x.metric)}</option>`).join("");
+  picker.value=f.metric;
+  const history=f.chart_data.trend;
+  const trend=history.slice(-Number(range.value));
+  range.hidden=history.length<=6;
+  for(const opt of range.options)opt.textContent=plural(Math.min(history.length,+opt.value),cadenceUnit());
+  const hasPlan=trend.some(t=>t.budget!=null),delta=deltaText(f,"budget");
+  const th=chartTheme();
+  const switches=$("ov-switches"),bars=switches.dataset.mode==="bar";
+  switches.innerHTML=(!range.hidden?[6,12].map(n=>`<button aria-pressed="${+range.value===n}" value="${n}" onclick="$('ov-range').value=this.value;paintCloseTrend()">${Math.min(history.length,n)}${cadenceUnit()[0].toUpperCase()}</button>`).join(""):"")+
+    ["line","bar"].map(mode=>`<button aria-label="${mode} chart" aria-pressed="${bars===(mode==="bar")}" value="${mode}" onclick="$('ov-switches').dataset.mode=this.value;paintCloseTrend()">${overviewIcon(mode==="line"?"M3 18l7-8 4 4 7-10M15 4h6v6":"M5 20V9m7 11V3m7 17v-7")}</button>`).join("");
+  $("ov-value").innerHTML=`<strong>${fmt(f.value,f.unit)}</strong>${delta?`<span>${esc(delta)}</span> ${esc(vsPlan())}`:""}`;
+  const gap=f.deltas?.budget_var_abs;
+  $("ov-foot").innerHTML=`<span>${gap!=null&&gap!==0?fmt(Math.abs(gap),f.unit)+(gap<0?" below ":" above ")+esc(planName()):esc($("mh-unit-pill").textContent)}</span><button class="linkbtn" data-act="metric" data-arg="${esc(f.metric)}">View details →</button>`;
+  $("ov-chart").setAttribute("aria-label",f.metric+" actual"+(hasPlan?" versus "+planName():"")+". Values in the table below.");
+  const datasets=[{label:"Actual",data:trend.map(t=>t.value),borderColor:th.accent,pointBackgroundColor:th.accent,pointRadius:2,borderWidth:2.5}];
+  if(hasPlan)datasets.push({label:capFirst(planName()),data:trend.map(t=>t.budget),borderColor:th.mut,borderDash:[5,4],pointRadius:1,borderWidth:1.8});
+  datasets.forEach(d=>Object.assign(d,{backgroundColor:d.borderColor,cubicInterpolationMode:"monotone",pointRadius:trend.map((_,j)=>j===trend.length-1?4:0)}));
+  const endLabels={id:"closeEndLabels",afterDatasetsDraw(chart){
+    if(bars||box.clientWidth<=550)return;
+    const ctx=chart.ctx,points=[];
+    ctx.save();
+    ctx.font="600 12px sans-serif";ctx.textBaseline="middle";
+    datasets.forEach((d,i)=>{
+      if(!chart.isDatasetVisible(i)||d.data.at(-1)==null)return;
+      const point=chart.getDatasetMeta(i).data.at(-1);
+      if(!point)return;
+      const y=points.some(v=>Math.abs(v-point.y)<14)?point.y+16:point.y;
+      points.push(y);
+      ctx.fillStyle=d.borderColor;
+      ctx.fillText(fmt(d.data.at(-1),f.unit),point.x+12,y,62);
+    });
+    ctx.restore();
+  }};
+  const short=trend.length<=12&&cadenceUnit()==="month";
+  mkChart("ov-chart",{type:bars?"bar":"line",data:{labels:trend.map(t=>short?fmtPeriod(t.period,"axis").split(" ")[0]:fmtPeriod(t.period,"axis")),datasets},
+    plugins:[endLabels],
+    options:{layout:{padding:{right:!bars&&box.clientWidth>550?74:0}},animation:false,responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{position:"top",align:"start",labels:{color:th.ink,boxWidth:20,boxHeight:2,padding:14,font:{size:13}}},tooltip:tooltipCfg(f.unit)},
+      scales:{y:{grid:{color:th.grid},ticks:{color:th.mut,maxTicksLimit:5,callback:v=>fmt(v,f.unit)},border:{display:false}},
+        x:{grid:{display:false},ticks:{color:th.mut,maxRotation:0,maxTicksLimit:box.clientWidth>550?12:6},border:{display:false}}}}});
+  $("ov-figures").innerHTML=trendTable(trend,f.unit);
+}
 function paintOverview(){
+  paintCloseTrend();
   const s=currentCloseState();
-  $("ov-check-title").textContent=s.status==="shared"?`${fmtPeriodTitle(currentPeriod)} is shared`:"What's left before this close can be shared";
+  paintReviewPriorities();
+  $("ov-check-title").textContent=s.status==="shared"?`${fmtPeriodTitle(currentPeriod)} is shared`:"Close checklist";
   const steps=overviewSteps(s,overviewStatus);
   if(!steps){$("ov-checklist").innerHTML=`<li class="cl"><span class="box"></span><div><b>Loading this close…</b><small>Adding up its months</small></div></li>`;}
   else $("ov-checklist").innerHTML=steps.map(st=>{
@@ -982,14 +1209,20 @@ function paintOverview(){
   const movers=(currentFacts||[]).filter(f=>f.has_data&&!f.unavailable).map(f=>{
     const plan=f.deltas&&f.deltas.budget_var_pct,v=plan!=null?plan:f.deltas&&f.deltas.mom_pct;return {f,v,plan:plan!=null};
   }).filter(x=>x.v!=null).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+  const noBudget=movers.length&&!movers.some(x=>x.plan);
   const allMovers=movers.length;if(!glanceAll)movers.splice(4);
-  $("ov-glance-title").textContent=`${granularity==="month"&&typeof datasetCadence!=="undefined"&&datasetCadence!=="month"&&/^\d{4}-\d{2}$/.test(currentPeriod||"")?cadenceName(currentPeriod):fmtPeriod(currentPeriod,"long")} at a glance`;
-  $("ov-glance").innerHTML=movers.length?`<div class="glance">${movers.map(({f,v,plan})=>{
-    const good=v===0?null:(f.direction_good==="down"?v<0:v>0);
-    return `<button data-act="metric" data-arg="${esc(f.metric)}"><span>${esc(f.metric)}</span><b>${fmt(f.value,f.unit)} <span class="${good===null?"":good?"c-ok":"c-exc"}">${deltaText(f,plan?"budget":"mom")||pct(v)}</span><span class="visually-hidden"> ${esc(plan?(globalThis.vsPlan?vsPlan():"vs plan"):"vs prior period")}</span></b></button>`;}).join("")}</div>`
+  $("ov-glance-title").textContent="Largest variances";
+  $("ov-glance").innerHTML=movers.length?`<table class="ov-movers" aria-labelledby="ov-glance-title">
+    <thead><tr><th>Metric</th><th>Actual</th><th class="ov-base">${noBudget?"Prior":movers.every(x=>x.plan)?esc(globalThis.planName?capFirst(planName()):"Plan"):"Baseline"}</th><th>Change</th><th class="ov-spark">Trend</th><th>Review status</th></tr></thead>
+    <tbody>${movers.map(({f,v,plan})=>{
+      const good=v===0?null:(f.direction_good==="down"?v<0:v>0);
+      const basis=esc(plan?(globalThis.vsPlan?vsPlan():"vs plan"):"vs prior period");
+      return `<tr><th scope="row"><button class="linkbtn" data-act="metric" data-arg="${esc(f.metric)}">${esc(f.metric)}</button></th>
+        <td>${fmt(f.value,f.unit)}</td><td class="ov-base">${fmt(plan?f.budget:f.prior_value,f.unit)}${!noBudget&&movers.some(x=>!x.plan)?`<span> ${basis}</span>`:""}</td><td class="${good===null?"":good?"c-ok":"c-exc"}">${deltaText(f,plan?"budget":"mom")||pct(v)}<small>${basis}</small></td>
+        <td class="ov-spark">${overviewSpark(f)}</td><td><span class="ov-status${globalThis.needsReason&&granularity==="month"&&needsReason(f)&&f.review_status!=="approved"?" missing":""}">${globalThis.needsReason?overviewState(f):"—"}</span></td></tr>`;}).join("")}</tbody></table>`
     :`<p class="mh-sub">No movements to show for this close.</p>`;
   if(allMovers>4)$("ov-glance").innerHTML+=`<button class="linkbtn glance-more" onclick="glanceAll=!glanceAll;paintOverview()">${glanceAll?"Show the top 4":`Show all ${allMovers}`}</button>`;
-  if(movers.length&&movers.every(x=>!x.plan)){
+  if(noBudget){
     const dataCopy="Add a budget on the Data tab.";
     $("ov-glance").innerHTML+=`<p class="mh-sub">No budget loaded for this close: figures compare with last month. ${canReview()?`<a href="#month=${encodeURIComponent(currentPeriod)}&tab=data">${dataCopy}</a>`:dataCopy}</p>`;
   }
@@ -1062,23 +1295,35 @@ function dataHealth(facts){
 // what was done to the file, and per-KPI totals to tie back to its columns.
 const RECEIPT_KIND={import:"Import",budget_join:"Budget added",connector_sync:"Linked source synced"};
 const plainNum=v=>v==null?"—":(+v).toLocaleString(undefined,{maximumFractionDigits:2});
-function receiptHtml(r,open){
-  const rep=importReportHtml(r.report||null).html.replace(/^<br>/,"");
-  const totals=(r.kpi_totals||[]).map(t=>`<tr><td>${esc(t.metric)}</td><td class="n">${esc(t.periods)}</td><td class="n">${plainNum(t.value_total)}</td><td class="n">${plainNum(t.budget_total)}</td><td class="n">${esc(t.rows)}</td></tr>`).join("");
+function receiptHtml(r){
+  const rep=importReportHtml(r.report||null,{breakdown:r.mapping?.dimension_cols?.[0]}).html.replace(/^<br>/,"");
+  const summary=r.kpi_summary||(r.kpi_totals||[]).map(t=>({...t,basis:"Column sum",value:t.value_total,budget:t.budget_total,forecast:t.forecast_total}));
+  const hasForecast=summary.some(t=>t.forecast!=null);
+  const amount=(n,u)=>n==null?"—":plainNum(n)+(u==="%"?"%":u==="days"?" days":"");
+  const totals=summary.map(t=>`<tr><td>${esc(t.metric)}</td><td class="n" data-label="Periods">${esc(t.periods)}</td>
+    <td data-label="Basis">${esc(t.basis)}</td><td class="n" data-label="Actual">${amount(t.value,t.unit)}</td>
+    <td class="n" data-label="Budget">${amount(t.budget,t.unit)}</td>
+    ${hasForecast?`<td class="n" data-label="Forecast">${amount(t.forecast,t.unit)}</td>`:""}
+    <td class="n" data-label="Source rows">${esc(t.rows)}</td></tr>`).join("");
   return `<div class="rc-meta">${esc(RECEIPT_KIND[r.kind]||r.kind)} · ${esc(r.filename||"")} · ${esc(fmtWhen(r.created_at))}</div>${rep}
-    ${totals?`<div class="receipt-scroll"><table><thead><tr><th>KPI</th><th class="n">Months</th><th class="n">Actual total</th><th class="n">Budget total</th><th class="n">Source rows</th></tr></thead><tbody>${totals}</tbody></table></div>`:""}`;
+    ${totals?`<div class="receipt-scroll"><table aria-label="Imported figures"><thead><tr><th>KPI</th><th class="n">Periods</th><th>Basis</th><th class="n">Actual</th><th class="n">Budget</th>${hasForecast?'<th class="n">Forecast</th>':""}<th class="n">Source rows</th></tr></thead><tbody>${totals}</tbody></table></div>`:""}`;
 }
 async function loadReceipts(){
   const box=$("receipt-pane");if(!box)return;
   if(currentPlace.place||activeDatasetId==null){box.style.display="none";box.innerHTML="";return;}
   const ds=activeDatasetId;let rows=[];
-  try{rows=await api(`/datasets/${ds}/receipts`);}catch{box.style.display="none";return;}
-  if(ds!==activeDatasetId)return;
+  box.innerHTML="";
+  try{rows=await api(`/datasets/${ds}/receipts`);}catch(e){
+    if(ds===activeDatasetId&&!currentPlace.place){box.style.display="";box.innerHTML=screenError(e,"loadReceipts()");}
+    return;
+  }
+  if(ds!==activeDatasetId||currentPlace.place)return;
   if(!rows.length){box.style.display="none";return;}
   const [latest,...older]=rows;
   box.style.display="";
-  box.innerHTML=`<h2>Import receipt</h2><p class="rc-meta">What happened to the file, and totals per KPI to check against its columns. Raw figures, unrounded.</p>
+  box.innerHTML=`<h2>Import receipt</h2>
     ${receiptHtml(latest)}
+    <p class="rc-meta">Figures cover the imported periods. Flows are totaled. Balances and rates show the last available observation when recorded.</p>
     ${older.length?`<details><summary>Earlier receipts (${older.length})</summary>${older.map(r=>`<div style="margin-top:12px">${receiptHtml(r)}</div>`).join("")}</details>`:""}`;
 }
 function renderDataHealth(){
@@ -1091,14 +1336,14 @@ function renderDataHealth(){
     {done:h.withData>0,title:h.withData?`${plural(h.withData,"KPI","KPIs")} computed for ${P}`:`No figures for ${P} yet`,
       detail:activeDatasetObj?`${esc(datasetDisplayName(activeDatasetObj.name)||"Dataset")}${activeDatasetObj.created_at?` · imported ${esc(fmtDate(activeDatasetObj.created_at))}`:""}`:"",act:""},
     {done:!h.noData.length,title:h.noData.length?`${plural(h.noData.length,"KPI has","KPIs have")} no data for ${P}`:"Every tracked KPI has data",
-      detail:h.noData.length?names(h.noData):"",act:h.noData.length?`<button class="write-only btn" onclick="$('imp-mode').value='new';onImportModeChange();$('file-in').click()">Import the missing month</button>`:""},
-    {done:!h.noBudget.length,title:h.noBudget.length?`${plural(h.noBudget.length,"KPI has","KPIs have")} no budget`:"Every KPI has a budget to compare against",
+      detail:h.noData.length?names(h.noData):"",act:h.noData.length?`<button class="write-only btn" onclick="$('imp-mode').value='new';onImportModeChange();$('file-in').click()">Add data</button>`:""},
+    {done:!h.noBudget.length,title:h.noBudget.length?`${plural(h.noBudget.length,"KPI has","KPIs have")} no budget`:"Every KPI has a budget",
       detail:h.noBudget.length?names(h.noBudget)+" · commentary can't say how they did against plan":"",
       act:h.noBudget.length?`<button class="write-only btn" onclick="$('imp-mode').value='join';onImportModeChange();$('drop').scrollIntoView({block:'center'})">Add a budget file</button>`:""},
   ];
   loadReceipts();
   el.style.display="";
-  el.innerHTML=`<h2>${esc(P)} data</h2><ol class="checklist">${rows.map(r=>`<li class="cl ${r.done?"done":"todo"}"><span class="box">${r.done?BOXTICK:""}</span>
+  el.innerHTML=`<h2>${esc(P)} source data</h2><ol class="checklist">${rows.map(r=>`<li class="cl ${r.done?"done":"todo"}"><span class="box">${r.done?BOXTICK:""}</span>
     <div><b>${r.title}</b>${r.detail?`<small>${r.detail}</small>`:""}</div>${r.done?`<span class="st done">OK</span>`:r.act}</li>`).join("")}</ol>`;
 }
 
@@ -1114,8 +1359,24 @@ async function fetchBoardPack(){
   if(!r.ok){let d=r.statusText;try{d=(await r.json()).detail||d;}catch{}throw new Error(d);}
   return r.text();
 }
+function renderBoardPackReadiness(){
+  const el=$("bp-readiness");if(!el)return;
+  const withData=(currentFacts||[]).filter(f=>f.has_data);
+  if(!currentPeriod||!withData.length){el.hidden=true;el.innerHTML="";return;}
+  const approved=withData.filter(f=>f.review_status==="approved").length;
+  const pending=withData.length-approved;
+  const failed=withData.filter(f=>f.faithfulness==="failed").length;
+  const ready=pending===0&&failed===0;
+  el.hidden=false;
+  el.className="bp-readiness "+(ready?"ready":"pending");
+  el.innerHTML=`<div class="bp-ready-copy"><b>${approved} of ${plural(withData.length,"KPI","KPIs")} approved</b> `
+    +`<span>${ready?"All approved commentary is included in this board pack."
+      :`${plural(pending,"KPI still needs","KPIs still need")} approval — unapproved drafts are omitted from board-facing exports.${failed?` ${plural(failed,"figure check","figure checks")} flagged.`:""}`}</span></div>`
+    +(ready?"":`<button type="button" class="btn sm" onclick="nav('kpis')">Open Review queue</button>`);
+}
 async function loadBoardPack(){
   const frame=$("bp-frame");if(!frame)return;
+  renderBoardPackReadiness();
   if(!currentPeriod){frame.style.display="none";$("bp-state").innerHTML=screenState("No close to pack yet","Import data to build a board pack.","nav('datahub')","Import data","empty",{writeOnly:true});return;}
   if(boardPackFor===currentPeriod+"|"+activeDatasetId&&frame.srcdoc)return;
   const done=screenLoading("bp-state","Building the board pack…");frame.style.display="none";
@@ -1125,13 +1386,71 @@ async function loadBoardPack(){
   try{
     const html=await fetchBoardPack();clearInterval(tick);if(!done())return;
     frame.srcdoc=html;frame.style.display="";$("bp-state").innerHTML="";boardPackFor=currentPeriod+"|"+activeDatasetId;
+    renderBoardPackReadiness();
   }catch(e){clearInterval(tick);if(done())$("bp-state").innerHTML=screenError(e,"loadBoardPack()");}
 }
 function printBoardPack(){
+  $("bp-export-menu")?.classList.remove("open");
+  $("export-menu")?.classList.remove("open");
   const frame=$("bp-frame");
   if(frame&&frame.srcdoc&&frame.contentWindow){frame.contentWindow.focus();frame.contentWindow.print();}
   else exportBoardPack();
 }
+let _bpPresSlides=[], _bpPresIdx=0, _bpPresReturn=null;
+function openBoardPresent(){
+  const overlay=$("bp-present");if(!overlay)return;
+  const facts=(currentFacts||[]).filter(f=>f.has_data);
+  if(!currentPeriod||!facts.length){toast("No board pack figures to present yet");return;}
+  _bpPresReturn=document.activeElement;
+  const title=fmtPeriodTitle(currentPeriod);
+  const ds=activeDatasetObj&&activeDatasetObj.name?datasetDisplayName(activeDatasetObj.name):"Workspace";
+  const approved=facts.filter(f=>f.review_status==="approved").length;
+  const anom=facts.filter(f=>f.is_anomaly).length;
+  const movers=facts.slice().sort((a,b)=>Math.abs((b.deltas&&b.deltas.budget_var_pct)||0)-Math.abs((a.deltas&&a.deltas.budget_var_pct)||0)).slice(0,6);
+  const tone=(f,v)=>v==null||v===0?"":(f.direction_good==="down"?v<0:v>0)?"c-ok":"c-exc";
+  _bpPresSlides=[
+    `<div class="bp-slide bp-slide-cover"><p class="bp-sl-kick">${esc(ds)} · Board Pack</p><h2>${esc(title)}</h2><p class="bp-sl-sub">Deterministic close figures and approved variance commentary.</p><div class="bp-sl-stats"><div><span>KPIs reported</span> <b class="nbi-num">${facts.length}</b></div><div><span>Approved</span> <b class="nbi-num">${approved} / ${facts.length}</b></div><div><span>Anomalies</span> <b class="nbi-num">${anom}</b></div></div></div>`,
+    `<div class="bp-slide"><p class="bp-sl-kick">Executive summary · Top movers</p><h3>${esc(title)} at a glance</h3><table class="bp-sl-tbl"><thead><tr><th>KPI</th><th>Actual</th><th>${esc(capFirst(vsPlan()))}</th><th>${esc(capFirst(priorPeriodLabel()))}</th><th>Status</th></tr></thead><tbody>${movers.map(f=>`<tr><td>${esc(f.metric)}</td><td class="nbi-num">${esc(fmt(f.value,f.unit))}</td><td class="nbi-num ${tone(f,f.deltas?.budget_var_pct)}">${esc(deltaText(f,"budget")||"—")}</td><td class="nbi-num ${tone(f,f.deltas?.mom_pct)}">${esc(deltaText(f,"mom")||"—")}</td><td>${f.review_status==="approved"?"Approved":"Pending approval"}</td></tr>`).join("")}</tbody></table></div>`,
+    ...facts.map(f=>{
+      const ok=f.review_status==="approved";
+      const body=ok&&f.narrative?esc(f.narrative):`<span class="bp-sl-pending">Commentary pending approval. Computed figures are shown above.</span>`;
+      const warn=f.faithfulness==="failed"?`<div class="bp-sl-warn">Figure verification flagged — review before distribution.</div>`:"";
+      return `<div class="bp-slide"><p class="bp-sl-kick">${esc(f.category||"KPI")} · ${ok?"Approved":"Pending approval"}</p><h3>${esc(f.metric)}</h3><div class="bp-sl-kpi"><strong class="nbi-num">${esc(fmt(f.value,f.unit))}</strong><span class="nbi-num ${tone(f,f.deltas?.budget_var_pct)}">${esc(deltaText(f,"budget")||"—")} ${esc(vsPlan())}</span><span class="nbi-num ${tone(f,f.deltas?.mom_pct)}">${esc(deltaText(f,"mom")||"—")} ${esc(priorPeriodLabel())}</span></div>${warn}<p class="bp-sl-body">${body}</p></div>`;
+    })
+  ];
+  _bpPresIdx=0;
+  $("bp-present-meta").textContent=`${ds} · ${title}`;
+  overlay.hidden=false;
+  document.body.style.overflow="hidden";
+  renderBoardPresentSlide();
+  $("bp-pres-close")?.focus();
+}
+function renderBoardPresentSlide(){
+  const stage=$("bp-pres-stage"),count=$("bp-pres-count"),fill=$("bp-pres-fill");
+  if(!stage||!_bpPresSlides.length)return;
+  stage.innerHTML=_bpPresSlides[_bpPresIdx];
+  count.textContent=`${_bpPresIdx+1} / ${_bpPresSlides.length}`;
+  fill.style.width=`${((_bpPresIdx+1)/_bpPresSlides.length)*100}%`;
+  $("bp-pres-prev").disabled=_bpPresIdx<=0;
+  $("bp-pres-next").disabled=_bpPresIdx>=_bpPresSlides.length-1;
+}
+function stepBoardPresent(dir){
+  const next=_bpPresIdx+dir;
+  if(next<0||next>=_bpPresSlides.length)return;
+  _bpPresIdx=next;renderBoardPresentSlide();
+}
+function closeBoardPresent(){
+  const overlay=$("bp-present");if(!overlay||overlay.hidden)return;
+  overlay.hidden=true;document.body.style.overflow="";
+  if(_bpPresReturn&&typeof _bpPresReturn.focus==="function")_bpPresReturn.focus();
+  _bpPresReturn=null;
+}
+if(typeof document!=="undefined"&&typeof document.addEventListener==="function")document.addEventListener("keydown",e=>{
+  const overlay=$("bp-present");
+  if(e.key==="Escape"){e.preventDefault();closeBoardPresent();}
+  else if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();stepBoardPresent(1);}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();stepBoardPresent(-1);}
+});
 
 /* ---------- auth ---------- */
 let appStarted=false;
@@ -1459,7 +1778,7 @@ function openMetricFromHash(h){
     const f=(currentFacts||[]).find(x=>x.metric===name&&x.has_data)||(currentFacts||[]).find(x=>x.has_data);
     if(!f){nav("dashboard",{fromRoute:true});return;}
     nav("dashboard",{fromRoute:true});const i=shownFacts.indexOf(f);
-    if(i>=0)openDetail(i,{fromRoute:true});else{searchQuery="";renderCards();openDetail(shownFacts.indexOf(f),{fromRoute:true});}
+    if(i>=0)openDetail(i,{fromRoute:true});else{searchQuery="";catFilter="";$("search").value="";renderCards();openDetail(shownFacts.indexOf(f),{fromRoute:true});}
   };
   const sel=$("period-select");
   if(period&&sel&&sel.value!==period&&[...sel.options].some(o=>o.value===period)){sel.value=period;loadFacts().then(go);}
@@ -1808,14 +2127,15 @@ async function revokeApprovalLinks(){
     toast("Approval links revoked");}catch(e){toast("Couldn't revoke: "+errMsg(e));}
 }
 async function approvalLink(){
-  if(!currentPeriod||granularity!=="month"){toast("Open a month's close to share it for approval");return;}
+  if(!currentPeriod||granularity!=="month"){toast(`Open a ${cadenceUnit()} close to share it for approval`);return;}
   const btn=$("digest-approval");if(btn.disabled)return;
   const label=btn.textContent;btn.disabled=true;btn.textContent="Working…";
   try{
     const r=await api("/close/approval-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({period:currentPeriod})});
-    try{await navigator.clipboard.writeText(r.url);}catch{}
+    let copied=false;
+    try{await navigator.clipboard.writeText(r.url);copied=true;}catch{}
     await _openModalRaw({title:"Approval link",okLabel:"Done",getValue:()=>true,
-      body:`<p style="margin:0 0 8px;font-size:14px">Send this to whoever approves ${esc(fmtPeriodTitle(currentPeriod))}. They can read the drafts and approve or request changes, for ${r.days} days, without an account. It's copied to your clipboard.</p><input class="modal-field" readonly value="${esc(r.url)}" onclick="this.select()">`});
+      body:`<p style="margin:0 0 8px;font-size:14px">Send this to whoever approves ${esc(fmtPeriodTitle(currentPeriod))}. They can read the drafts and approve or request changes, for ${r.days} days, without an account. ${copied?"Copied to your clipboard.":"Select and copy the link below (clipboard access was blocked)."}</p><input class="modal-field" readonly value="${esc(r.url)}" onclick="this.select()">`});
   }catch(e){toast("Couldn't make the link: "+errMsg(e));}
   finally{btn.disabled=false;btn.textContent=label;}
 }
@@ -1850,7 +2170,7 @@ async function saveStyle(){
   catch(e){toast("Couldn't save: "+errMsg(e));}
 }
 async function requestExplainLink(metric){
-  if(!metric||!currentPeriod||granularity!=="month"){toast("Open a monthly KPI first");return;}
+  if(!metric||!currentPeriod||granularity!=="month"){toast(`Open a ${cadenceUnit()} close KPI first`);return;}
   const vTxt=detailFact&&(deltaText(detailFact,"budget")||deltaText(detailFact,"mom"))||"";
   const defQ=vTxt?`Why did ${metric} move ${vTxt} in ${fmtPeriod(currentPeriod,"long")}?`:"";
   const q=await modalInput("Ask stakeholder for context",{label:`Question for ${metric} (${fmtPeriodTitle(currentPeriod)}):`,value:defQ,placeholder:"e.g. Why did this jump vs plan?",okLabel:"Create 7-day link"});
@@ -1860,9 +2180,9 @@ async function requestExplainLink(metric){
     _openModalRaw({title:"Stakeholder explanation link",okLabel:"Copy link",
       body:`<div style="font-size:14px;line-height:1.6;color:var(--text-2)">
         <p style="margin-bottom:10px">Send this 7-day accountless link to the owner of <b>${esc(metric)}</b>. Their reply saves straight into the Context Library for this close.</p>
-        <input class="modal-field" id="explain-url" value="${esc(res.url)}" readonly aria-label="Explanation link">
+        <input class="modal-field" id="explain-url" value="${esc(res.url)}" readonly aria-label="Explanation link" onclick="this.select()">
       </div>`,
-      getValue:()=>{const el=$("explain-url");if(el)el.select();try{navigator.clipboard.writeText(res.url);}catch{}toast("7-day explanation link copied");return true;}});
+      getValue:()=>{const el=$("explain-url");if(el)el.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(res.url).then(()=>toast("7-day explanation link copied")).catch(()=>toast("Couldn't copy automatically — select the link to copy it"));}else{toast("Clipboard unavailable — select the link to copy it");}return true;}});
   }catch(e){toast("Couldn't create link: "+errMsg(e));}
 }
 async function savePrivacy(){
@@ -2018,8 +2338,8 @@ async function loadDatasets(){
   try{activeDomain=await api("/domain");}catch{activeDomain=null;}
   $("ws-name").textContent=active?datasetDisplayName(active.name):"No dataset";
   const rows=d.datasets.map(ds=>`
-    <div class="ws-item">
-      <button class="ws-choice" onclick="activateDataset(${esc(ds.id)})">
+    <div class="ws-item${ds.is_active?" is-active":""}">
+      <button class="ws-choice" ${ds.is_active?'aria-current="true"':""} onclick="activateDataset(${esc(ds.id)})">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${ds.is_active?'var(--accent)':'var(--mut2)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-5"/></svg>
       <span class="ws-info"><b>${esc(datasetDisplayName(ds.name))}</b><span>${esc(datasetCaption(ds))}</span></span></button>
       <span class="ws-kebab write-only">
@@ -2034,14 +2354,18 @@ async function loadDatasets(){
         </div>
       </span>
     </div>`).join("")||'<div class="ws-item">No datasets</div>';
-  $("ws-menu").innerHTML=rows+`<button class="ws-newbtn write-only" onclick="event.stopPropagation();$('ws-menu').classList.remove('open');nav('import')">+ Import new dataset</button>`;
+  $("ws-menu").innerHTML=`<div class="ws-heading">Datasets</div>${rows}<button class="ws-newbtn write-only" onclick="closeDatasetMenu();requestImportView('datahub')">+ Import new dataset</button>`;
 }
 function dsName(id){const d=(datasetsCache||[]).find(x=>x.id===id);return d?datasetDisplayName(d.name):"this dataset";}
 function toggleKebab(e,id){e.stopPropagation();
   document.querySelectorAll(".ws-kmenu").forEach(m=>{if(m.id!=="kmenu-"+id)m.classList.remove("open");});
   const open=$("kmenu-"+id).classList.toggle("open");
   document.querySelectorAll(".ws-kebab>button").forEach(b=>b.setAttribute("aria-expanded",String(open&&b.getAttribute("aria-controls")==="kmenu-"+id)));
-  if(open)$("kmenu-"+id).querySelector("button")?.focus();
+  if(open){
+    const menu=$("kmenu-"+id);
+    menu.querySelector("button")?.focus({preventScroll:true});
+    menu.scrollIntoView({block:"nearest"});
+  }
 }
 const SCALE_NAMES={1:"units",1000:"thousands",1000000:"millions"};
 // "$ thousands" in the name but amounts stored as entered: the figures read 1,000x too small.
@@ -2206,8 +2530,36 @@ async function removeSyncSource(id){
   try{await api(`/connectors/${id}`,{method:"DELETE"});toast("Linked source removed");}catch(e){toast(errMsg(e));}
   await loadSyncSources();
 }
-function toggleWs(e){e.stopPropagation();$("ws-menu").classList.toggle("open");}
-document.addEventListener("click",()=>{$("ws-menu").classList.remove("open");$("export-menu")?.classList.remove("open");$("bp-export-menu")?.classList.remove("open");document.querySelectorAll(".ws-kmenu").forEach(m=>m.classList.remove("open"));});
+function closeDatasetMenu(restore=false){
+  $("ws-menu").classList.remove("open");
+  $("dataset-switcher").setAttribute("aria-expanded","false");
+  document.querySelectorAll(".ws-kmenu.open").forEach(el=>el.classList.remove("open"));
+  document.querySelectorAll(".ws-kebab>button").forEach(b=>b.setAttribute("aria-expanded","false"));
+  if(restore)$("dataset-switcher").focus();
+}
+function toggleWs(e){
+  e.stopPropagation();
+  if($("ws-menu").classList.contains("open"))return closeDatasetMenu();
+  $("ws-menu").classList.add("open");
+  $("dataset-switcher").setAttribute("aria-expanded","true");
+  $("ws-menu").querySelector(".is-active .ws-choice,.ws-newbtn")?.focus();
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest?.(".ws")||e.target.closest?.(".ws-choice"))closeDatasetMenu();
+  $("export-menu")?.classList.remove("open");$("bp-export-menu")?.classList.remove("open");
+});
+document.addEventListener("focusin",e=>{
+  if($("ws-menu").classList.contains("open")&&!e.target.closest?.(".ws"))closeDatasetMenu();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||!$("ws-menu").classList.contains("open"))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const opt=$("ws-menu").querySelector(".ws-kmenu.open");
+  if(opt){
+    const trigger=opt.closest(".ws-kebab").querySelector("button");
+    opt.classList.remove("open");trigger.setAttribute("aria-expanded","false");trigger.focus();
+  }else closeDatasetMenu(true);
+},true);
 /* ---------- workspaces (v4.0 tenancy) ----------
    Each person has one private workspace, resolved by the server from their
    membership. The client only remembers its id so requests stay scoped. */
@@ -2225,6 +2577,10 @@ document.addEventListener("keydown",e=>{
   if($("src-back").classList.contains("open")){if(e.key==="Escape")$("src-back").classList.remove("open");return;}
   if($("kpi-back").classList.contains("open")){if(e.key==="Escape")$("kpi-back").classList.remove("open");return;}
   if($("help-back").classList.contains("open")){if(e.key==="Escape")$("help-back").classList.remove("open");return;}
+  if(e.key==="Escape"){
+    const em=document.querySelector(".export-menu.open");
+    if(em){em.classList.remove("open");em.previousElementSibling?.focus();return;}
+  }
   if($("modal-back").classList.contains("open")){
     if(e.key==="Escape")closeModal();
     else if(e.key==="Enter"&&(e.target.tagName||"").toLowerCase()==="input"){e.preventDefault();$("modal-ok").click();}
@@ -2249,7 +2605,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="d"){toggleTheme();}
   else if(e.key==="?"){if(appOn)$("sc-back").classList.toggle("open");}
   else if(!appOn){return;}
-  else if(e.key==="/"){e.preventDefault();$("search")?.focus();}
+  else if(e.key==="/"){e.preventDefault();openPalette();}
   else if((currentUser&&currentUser.role==="viewer")){return;}   // viewer: no write shortcuts
   else if(e.key==="g"){generateAll();}
   else if(e.key==="e"){toggleExport(e);}
@@ -2267,9 +2623,27 @@ document.addEventListener("keydown",e=>{
 });
 async function activateDataset(id){
   if(!await leaveImport())return;
-  closeSidebar();$("statrow").innerHTML="";$("cards").innerHTML=skeletonCards();  // brief loading state
+  closeSidebar();
+  _factsRequest++;globalThis._genRunId=(globalThis._genRunId||0)+1;generatingSet.clear();skipRise=false;
+  if($("gen-all"))$("gen-all").disabled=false;
+  $("statrow").innerHTML="";$("cards").innerHTML=skeletonCards();  // brief loading state
+  if($("review-list"))$("review-list").innerHTML='<p class="rv-loading" role="status">Loading workspace…</p>';
+  if($("q-bulk"))$("q-bulk").innerHTML="";
+  if($("anomaly-banner"))$("anomaly-banner").style.display="none";
+  if($("conflict-banner"))$("conflict-banner").style.display="none";
+  if($("scale-banner"))$("scale-banner").style.display="none";
+  if($("import-banner"))$("import-banner").style.display="none";
+  if($("bp-frame"))$("bp-frame").srcdoc="";
   const prev=activeDatasetId;activeDatasetId=id;   // later requests carry the new dataset
-  try{await api(`/datasets/${id}/activate`,{method:"POST"});dropStaleImport();toast("Switched dataset");await loadPeriods();}
+  detailFact=null;currentFacts=[];shownFacts=[];
+  try{
+    await api(`/datasets/${id}/activate`,{method:"POST"});
+    dropStaleImport();
+    closeMonths={};overviewFor=null;boardPackFor=null;digestNow=null;closeMeta=null;
+    if(granularity!=="month")await setGranularity("month");else await loadPeriods();
+    nav(currentPeriod?(currentPlace.place||currentPlace.tab||"overview"):"overview");
+    toast("Opened "+dsName(id));
+  }
   catch(e){activeDatasetId=prev;toast("Couldn't switch dataset: "+e.message);}
 }
 async function deleteDataset(id){
@@ -2286,6 +2660,19 @@ async function deleteDataset(id){
 
 /* ---------- periods & facts ---------- */
 let granularity="month";
+async function switchPeriodLength(g){
+  if(!await leaveImport())return;
+  await setGranularity(g);
+  nav(currentPlace.place?"overview":currentPlace.tab||"overview");
+}
+function paintGranularity(){
+  const group=$("gran-seg");if(!group?.nodeType)return;
+  const native=group.querySelector('[data-g="month"]');
+  native.title=native.textContent=capFirst(datasetCadence);
+  group.querySelector('[data-g="quarter"]').hidden=datasetCadence!=="month";
+  group.querySelector('[data-g="year"]').hidden=datasetCadence==="year";
+  group.hidden=datasetCadence==="year";
+}
 function setGranularity(g){
   if(g===granularity)return Promise.resolve();granularity=g;
   document.body.classList.toggle("rollup",g!=="month");   // commentary is written on the close, not the roll-up
@@ -2327,6 +2714,7 @@ async function loadPeriods(){
   else{
     // Empty workspace: show a centered import CTA on the dashboard, don't jump away.
     currentPeriod=null;currentFacts=[];shownFacts=[];detailFact=null;renderCloses();renderMonthHead();
+    if($("review-list"))$("review-list").innerHTML="";
     $("dash-sub").textContent="No data yet";$("statrow").innerHTML="";$("filter-pills").innerHTML="";$("cat-pills").innerHTML="";$("dash-title").textContent="Dashboard";
     $("cards").innerHTML=`<div class="empty-state" style="grid-column:1/-1;padding:70px 20px">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:52px;height:52px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
@@ -2345,9 +2733,11 @@ function skeletonCards(n=6){
     <div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:92%"></div><div class="sk sk-line" style="width:70%"></div></div>`;
   return Array(n).fill(one).join("");
 }
-let _factsSlowT=null;
+let _factsSlowT=null,_factsRequest=0;
 async function loadFacts(){
+  const loadId=++_factsRequest;
   currentPeriod=$("period-select").value;syncStepButtons();
+  if($("review-list"))$("review-list").innerHTML='<p role="status">Loading metrics…</p>';
   $("dash-loading").style.display="none";$("statrow").innerHTML="";$("cards").innerHTML=skeletonCards();
   // Say what is happening; large datasets compute for a while on first load.
   $("dash-title").textContent=fmtPeriodTitle(currentPeriod);
@@ -2357,11 +2747,12 @@ async function loadFacts(){
   _factsSlowT=setTimeout(()=>{if(currentPeriod===slowFor&&$("dash-sub").textContent.startsWith("Loading"))
     $("dash-sub").textContent="Still computing KPIs — the first load of a large dataset can take up to a minute.";},4000);
   try{
-    currentFacts=await api(`/facts?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}`);
+    const received=await api(`/facts?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}`);
+    if(loadId!==_factsRequest)return;
+    currentFacts=received;
     clearTimeout(_factsSlowT);
     if(granularity==="month"){const c=(currentFacts.find(f=>f.cadence)||{}).cadence||"month";if(c!==datasetCadence){datasetCadence=c;renderCloses();}
-      // A quarterly file's closes already are quarters: a Q view would list them again under another key.
-      const qb=document.querySelector('button[data-g="quarter"]');if(qb)qb.hidden=datasetCadence==="quarter";}
+      paintGranularity();}
     const cats=[...new Set(currentFacts.map(f=>f.category||"Uncategorized"))].sort();
     assignCatSlots(cats);
     renderCatPills(cats);
@@ -2370,7 +2761,7 @@ async function loadFacts(){
     $("dash-title").textContent=fmtPeriodTitle(currentPeriod);
     // The period can change under an open tab (the M/Q/Y toggle): keep the tab title in step.
     if($("v-dashboard").style.display!=="none"||(!currentPlace.place&&currentPlace.tab==="overview"))setDocTitle(fmtPeriodTitle(currentPeriod));
-    const aggNote=granularity==="month"?"":" · commentary is drafted monthly";
+    const aggNote=granularity==="month"?"":` · commentary is drafted per ${datasetCadence}`;
     $("dash-sub").innerHTML=`${currentFacts.length} ${currentFacts.length===1?"KPI":"KPIs"} · <b>${anom.length?plural(anom.length,"anomaly","anomalies"):"no anomalies"}</b>${aggNote}`;
     // A "$ thousands" dataset whose amounts were stored as entered reads 1,000x too small:
     // say so above the figures, with the one-click fix.
@@ -2378,7 +2769,7 @@ async function loadFacts(){
     const anomKey=`anomaly:${currentPeriod}`;
     if(anom.length&&!bannerDismissed(anomKey)){
       $("anomaly-banner").style.display="";
-      $("anomaly-banner").innerHTML=warnIcon()+`<span>Anomalous movement: ${anom.map(esc).join(", ")}. Open a card for the full story.</span>`+dismissX(anomKey,"anomaly-banner");
+      $("anomaly-banner").innerHTML=warnIcon()+`<span>Anomalous movement: ${anom.map(esc).join(", ")}. Select the metric to investigate.</span>`+dismissX(anomKey,"anomaly-banner");
     }else $("anomaly-banner").style.display="none";
     updateGenButton();maybePromptGenerate();setFreshness();
     renderCloses();renderMonthHead();boardPackFor=null;
@@ -2391,6 +2782,7 @@ async function loadFacts(){
       if(i>=0)openDetail(i,{fromRoute:true});else{detailFact=null;$("v-detail").style.display="none";}
     }
   }catch(e){
+    if(loadId!==_factsRequest)return;
     clearTimeout(_factsSlowT);
     $("statrow").innerHTML="";$("dash-sub").textContent="Couldn't load data";
     $("cards").innerHTML=`<div class="empty-state" style="grid-column:1/-1;padding:56px 20px">
@@ -2398,7 +2790,13 @@ async function loadFacts(){
       <div style="margin:12px 0 4px;font-weight:700;color:var(--ink2)">Couldn't load KPIs</div>
       <div style="font-size:13px;margin-bottom:16px">${esc(e.message||"Something went wrong.")}</div>
       <button class="btn primary" onclick="loadFacts()">Retry</button></div>`;
-  }finally{$("dash-loading").style.display="none";}
+    if($("review-list")){
+      currentFacts=[];shownFacts=[];detailFact=null;
+      $("review-list").innerHTML=$("cards").innerHTML;
+      if(currentPlace.detail)nav("kpis",{fromRoute:true});
+      renderMonthHead();
+    }
+  }finally{if(loadId===_factsRequest)$("dash-loading").style.display="none";}
   if(currentPlace&&!currentPlace.place&&currentPlace.tab==="overview"){overviewFor=null;renderOverview();}
 }
 function setFreshness(){
@@ -2568,12 +2966,16 @@ function narrativeBlock(f,q,i){
 function genCard(i,btn){const f=shownFacts[i];if(f)genOne(f.metric,btn);}
 function retryCard(i){const f=shownFacts[i];if(f)retryGen(f.metric);}
 async function retryGen(metric){
-  const gp=currentPeriod,gd=activeDatasetId;
+  const gp=currentPeriod,gd=activeDatasetId,runId=(globalThis._genRunId||0);
   generatingSet.add(metric);renderCards();
-  try{const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({metric,period:gp,force:true})});
-    if(currentPeriod===gp&&activeDatasetId===gd)applyGenerated(r);}
-  catch(e){toast("Retry failed: "+e.message);}
-  generatingSet.delete(metric);renderCards();
+  try{
+    const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json","X-Dataset-Id":String(gd)},body:JSON.stringify({metric,period:gp,force:true})});
+    if(runId!==(globalThis._genRunId||0)||currentPeriod!==gp||activeDatasetId!==gd)return;
+    if(!r||r._providerFailed||!r.narrative){toast(r&&r._error?r._error:`AI drafting unavailable for ${metric}`);}
+    else{applyGenerated(r);toast(r.faithfulness==="failed"?`${metric}: numbers need review`:`Commentary drafted for ${metric}`);}
+  }
+  catch(e){if(runId===(globalThis._genRunId||0)&&currentPeriod===gp&&activeDatasetId===gd)toast("Retry failed: "+e.message);}
+  if(runId===(globalThis._genRunId||0)){generatingSet.delete(metric);renderCards();}
 }
 function streakBadge(s){
   if(!s)return"";
@@ -2686,6 +3088,60 @@ function openFromStatement(i){
   setKpiView("queue");
   const j=shownFacts.indexOf(f);if(j>=0)openDetail(j);
 }
+// The table and the detail rail share shownFacts. Preserve each original index when sorting.
+const reviewList={filter:"all",sort:null,ascending:true,scope:null};
+function paintReviewList(){
+  const table=$("review-list");
+  if(!table?.nodeType)return;
+  if(!currentFacts.length){table.innerHTML='<p role="status">No metrics are available for this close. Check the dataset or period.</p>';return;}
+  const scope=JSON.stringify([activeWorkspaceId,activeDatasetId,currentPeriod]);
+  if(reviewList.scope!==scope)Object.assign(reviewList,{filter:"all",scope});
+  const month=granularity==="month";
+  const filters=[
+    ["all","All metrics",()=>true],
+    ["review","To review",f=>f.has_data&&queueGroup(f)!=="approved"],
+    ["reason","Needs a reason",f=>queueGroup(f)!=="approved"&&needsReason(f)],
+    ["approved","Approved",f=>queueGroup(f)==="approved"]
+  ];
+  if(!month)filters.splice(1);
+  const rows=shownFacts.map((f,i)=>({f,i}));
+  const matches=filters.find(([key])=>key===reviewList.filter)||filters[0];
+  const visible=rows.filter(({f})=>matches[2](f));
+  const change=f=>f.deltas?.budget_var_pct??f.deltas?.mom_pct;
+  const allPlanned=rows.every(({f})=>change(f)==null||f.deltas?.budget_var_pct!=null);
+  const fields={metric:f=>f.metric,value:f=>f.value,plan:f=>f.budget,change};
+  const get=fields[reviewList.sort];
+  if(get)visible.sort(({f:a},{f:b})=>{
+    const x=get(a),y=get(b);
+    if(x==null||y==null)return (x==null)-(y==null);
+    return (reviewList.ascending?1:-1)*(typeof x==="string"?x.localeCompare(y):x-y);
+  });
+  reviewList.indices=visible.filter(({f})=>f.has_data).map(({i})=>i);
+  const header=(key,title)=>`<th scope="col" class="rv-${key}" aria-sort="${reviewList.sort!==key?"none":reviewList.ascending?"ascending":"descending"}"><button type="button" data-sort="${key}">${esc(title)} <span class="rv-sort-ico" aria-hidden="true">${reviewList.sort!==key?"↕":reviewList.ascending?"↑":"↓"}</span></button></th>`;
+  table.innerHTML=`<div class="rv-tools" role="group" aria-label="Review status">${filters.map(([key,title,test])=>`<button type="button" data-filter="${key}" aria-pressed="${matches[0]===key}">${title} <small class="nbi-num">${rows.filter(({f})=>test(f)).length}</small></button>`).join("")}</div>
+    <div class="rv-table-wrap"><table aria-label="Metric review queue"><thead><tr>${header("metric","Metric")}${header("value","Actual")}${header("plan",capFirst(planName()))}${header("change",allPlanned?vsPlan():"Change")}<th class="rv-trend" scope="col">Trend</th><th scope="col">Review status</th></tr></thead>
+    <tbody>${visible.map(({f,i})=>{
+      const v=change(f),plan=f.deltas?.budget_var_pct!=null;
+      const tone=!v?"":(f.direction_good==="down"?v<0:v>0)?"c-ok":"c-exc";
+      const status=!f.has_data?"No data":generatingSet.has(f.metric)?"Drafting…":f.faithfulness==="failed"?"Check figures":overviewState(f);
+      const statusCls=status==="Approved"?"c-ok":status==="Check figures"?"failed":status==="Needs a reason"?"missing":status==="Drafting…"?"drafting":"";
+      return `<tr ${f.has_data?`data-row="${i}"`:""}><th scope="row">${f.has_data?`<button type="button">${esc(f.metric)}</button>`:esc(f.metric)}${f.is_anomaly&&queueGroup(f)==="exception"?"<small class='rv-flag'>Anomaly</small>":f.faithfulness==="failed"?"<small class='rv-flag err'>Figure check failed</small>":""}</th>
+        <td class="nbi-num">${f.has_data?fmt(f.value,f.unit):"—"}</td><td class="rv-plan nbi-num">${fmt(f.budget,f.unit)}</td>
+        <td class="rv-change nbi-num ${tone}">${v==null?"—":esc(deltaText(f,plan?"budget":"mom")||pct(v))}${v==null||allPlanned?"":`<small>${esc(plan?vsPlan():priorPeriodLabel())}</small>`}</td>
+        <td class="rv-trend">${overviewSpark(f)}</td><td><span class="ov-status ${statusCls}">${status}</span></td></tr>`;
+    }).join("")}</tbody></table></div>${visible.length?"":'<div class="rv-empty" role="status"><p>No metrics match these filters.</p><button type="button" class="btn sm" data-clear>Clear filters</button></div>'}`;
+  table.onclick=e=>{
+    const el=e.target.closest("[data-row],button[data-filter],button[data-sort],button[data-clear]");
+    if(!el)return;
+    const d=el.dataset;
+    if(d.row!=null){openDetail(+d.row);$("main").scrollTop=0;return;}
+    if(d.clear!=null){reviewList.filter="all";clearSearch();clearCatFilter();return;}
+    if(d.filter)reviewList.filter=d.filter;
+    if(d.sort){reviewList.ascending=reviewList.sort===d.sort?!reviewList.ascending:d.sort==="metric";reviewList.sort=d.sort;}
+    paintReviewList();
+    table.querySelector(d.filter?`[data-filter="${d.filter}"]`:`[data-sort="${d.sort}"]`)?.focus({preventScroll:true});
+  };
+}
 function renderCards(){
   const cat=catFilter;
   let facts=cat?currentFacts.filter(f=>(f.category||"Uncategorized")===cat):currentFacts;
@@ -2694,6 +3150,7 @@ function renderCards(){
   const order=Object.fromEntries(QUEUE_GROUPS.map(([g],i)=>[g,i]));
   facts=facts.map((f,i)=>[f,i]).sort((x,y)=>order[queueGroup(x[0])]-order[queueGroup(y[0])]||x[1]-y[1]).map(x=>x[0]);
   shownFacts=facts;
+  paintReviewList();
   renderStatrow(facts);renderPills();renderBulkApprove();
   if(!currentFacts.length){$("cards").innerHTML=`<div class="empty-state">No KPIs to show. Select KPIs during import, or switch dataset.</div>`;return;}
   if(!facts.length){$("cards").innerHTML=`<div class="empty-state">No KPIs match ${searchQuery?`“${esc(searchQuery)}”`:"these filters"}. <button class="linkbtn" onclick="clearSearch();clearCatFilter()">Clear filters</button></div>`;return;}
@@ -2740,6 +3197,7 @@ function markQueueSelection(){
 // period's figures) or open the first one in review order.
 const wideWorkspace=window.matchMedia?window.matchMedia("(min-width: 901px)"):{matches:true};
 function autoSelect(){
+  if($("review-list")?.nodeType&&!currentPlace.detail)return;
   if(!wideWorkspace.matches||$("v-dashboard").style.display==="none")return;
   const cur=detailFact?shownFacts.findIndex(f=>f.metric===detailFact.metric&&f.has_data):-1;
   if(cur>=0){if(shownFacts[cur]!==detailFact)openDetail(cur,{fromRoute:true});return;}
@@ -2925,8 +3383,22 @@ function contributorsHtml(r,f){
     +(hasPlan?`<p class="stmt-note">Share of movement is each part's slice of all the variance, whichever way it went; the variance column shows the direction.</p>`:"");
 }
 function metricHash(metric,period){return routeHash({tab:"kpis",period,metric});}
+function reviewOrder(){
+  const index=shownFacts.indexOf(detailFact);
+  return reviewList.indices?.includes(index)?reviewList.indices:shownFacts.map((f,i)=>f.has_data?i:-1).filter(i=>i>=0);
+}
+function stepReview(step){
+  const order=reviewOrder(),i=order[order.indexOf(shownFacts.indexOf(detailFact))+step];
+  if(i!=null){openDetail(i);$("main").scrollTop=0;}
+}
 function openDetail(i,{fromRoute=false}={}){
   const f=shownFacts[i];if(!f||!f.has_data)return;detailFact=f;nav("detail");
+  if($("metric-position")?.nodeType){
+    const order=reviewOrder(),position=order.indexOf(i);
+    $("metric-position").textContent=`${position+1} of ${order.length}`;
+    $("metric-prev").disabled=position<=0;
+    $("metric-next").disabled=position>=order.length-1;
+  }
   loadContributors(f);
   if(!fromRoute)pushRoute(metricHash(f.metric,currentPeriod));
   setDocTitle(`${f.metric} · ${fmtPeriod(currentPeriod)}`);
@@ -2934,12 +3406,22 @@ function openDetail(i,{fromRoute=false}={}){
   if(!wideWorkspace.matches){$("main").scrollTop=0;window.scrollTo(0,0);}
   markQueueSelection();
   $("d-title").textContent=f.metric;const dg=f.direction_good==="down";
-  $("d-sub").innerHTML=`<span class="cat-dot" style="${catStyle(f.category)}"></span>${esc(f.category||"")} · ${esc(fmtPeriod(currentPeriod,"long"))} · <span class="nbi-num">${fmt(f.value,f.unit)}</span> `
-    +deltaChip(priorPeriodLabel(),f.deltas.mom_pct,dg,deltaText(f,"mom"))+" "+deltaChip((globalThis.vsPlan?vsPlan():"vs plan"),f.deltas.budget_var_pct,dg,deltaText(f,"budget"))
-    +` <span class="dir-note">${dg?"Lower is better":"Higher is better"}</span>`
+  $("d-sub").innerHTML=`<span class="cat-dot" style="${catStyle(f.category)}"></span>${esc(f.category||"")} · ${esc(fmtPeriod(currentPeriod,"long"))} · <span class="dir-note">${dg?"Lower is better":"Higher is better"}</span>`
     +(f.is_anomaly?' <span class="anom">Anomaly</span>':"");
   const cd=f.chart_data||{};
   const bva=cd.budget_vs_actual||{};
+  const d=f.deltas||{};
+  const toneOf=v=>v==null||v===0?"":(dg?v<0:v>0)?"c-ok":"c-exc";
+  if($("d-kpis")){
+    const items=[
+      {l:"Actual",v:f.unavailable?"—":fmt(f.value,f.unit),sub:fmtPeriod(currentPeriod,"short"),primary:true},
+      {l:capFirst((globalThis.planName?planName():"plan")),v:bva.budget!=null?fmt(bva.budget,f.unit):"—",sub:bva.budget!=null?(globalThis.vsPlan?vsPlan():"vs plan"):"No plan"},
+      {l:capFirst((globalThis.vsPlan?vsPlan():"vs plan")),v:deltaText(f,"budget")||"—",sub:d.budget_var_abs!=null&&!isPctKpi(f)?((d.budget_var_abs>0?"+":"")+fmt(d.budget_var_abs,f.unit)):"",tone:toneOf(d.budget_var_pct)},
+      ...(f.forecast!=null?[{l:"Forecast",v:fmt(f.forecast,f.unit),sub:deltaText(f,"forecast")?deltaText(f,"forecast")+" vs fcst":"",tone:toneOf(d.forecast_var_pct)}]:[]),
+      {l:capFirst(priorPeriodLabel()),v:deltaText(f,"mom")||"—",sub:f.prior_value!=null?fmt(f.prior_value,f.unit):"",tone:toneOf(d.mom_pct)}
+    ];
+    $("d-kpis").innerHTML=items.map(it=>`<div class="d-kpi${it.primary?" primary":""}"><span class="d-kpi-l">${esc(it.l)}</span><strong class="d-kpi-v nbi-num ${it.tone||""}">${esc(it.v)}</strong>${it.sub?`<span class="d-kpi-s nbi-num">${esc(it.sub)}</span>`:""}</div>`).join("");
+  }
   $("d-figs").innerHTML=[["Actual",f.unavailable?"—":fmt(f.value,f.unit)],[capFirst((globalThis.planName?planName():"plan")),bva.budget!=null?fmt(bva.budget,f.unit):"—"],
     [capFirst((globalThis.vsPlan?vsPlan():"vs plan")),deltaText(f,"budget")||"—"],
     ...(f.forecast!=null?[["Forecast",fmt(f.forecast,f.unit)],["Vs forecast",deltaText(f,"forecast")||"—"]]:[]),
@@ -2998,12 +3480,12 @@ async function renderGroundedNarrative(reportId){
   const markFigs=(text,kind)=>kind==="verified"
     ?esc(text).replace(/([+\-\u2212]?(?:(?:CA|AU|NZ|HK|US|SG|A|C|S)\$|[$€£₹¥])?\d[\d,]*(?:\.\d+)?(?:\s*(?:million|billion|thousand|[MBK])\b)?%?)/gi,'<mark class="fig-mark">$1</mark>')
     :esc(text);
-  el.innerHTML=sents.map(s=>{const t=traced(s);return `<span class="gsent ${s.kind}" data-i="${s.idx}" role="button" tabindex="0" title="${esc(t.length?"From: "+t.join("; "):"A general statement, no figure to trace")}" onclick="showSentenceGrounding(${s.idx})">${markFigs(s.text,s.kind)}</span>`;}).join(" ")
-    +`<div class="g-legend"><span style="color:var(--mut2)">Underlines:</span>
-        ${sents.some(x=>x.kind==="verified")?'<span><i style="border-color:var(--green2)"></i>traces to a figure</span>':""}
-        ${sents.some(x=>x.kind==="context")?'<span><i style="border-color:var(--accent)"></i>cites a source</span>':""}
-        ${sents.some(x=>x.kind==="numeric-unverified")?'<span><i style="border-color:var(--amber);border-top-style:dashed"></i>unverified number</span>':""}
-        <span style="color:var(--mut2)">Hover a sentence to see where its numbers come from</span>
+  el.innerHTML=(detailFact&&detailFact.faithfulness==="failed"?`<div class="banner err" style="margin:0 0 14px;font-size:13px">${warnIcon()}<span>A figure in this draft did not match the computed data. Check the highlighted sentence before approving.</span></div>`:"")
+    +sents.map(s=>{const t=traced(s);return `<span class="gsent ${s.kind}" data-i="${s.idx}" role="button" tabindex="0" title="${esc(t.length?"From: "+t.join("; "):"General statement")}" onclick="showSentenceGrounding(${s.idx})">${markFigs(s.text,s.kind)}</span>`;}).join(" ")
+    +`<div class="g-legend">
+        ${sents.some(x=>x.kind==="verified")?'<span><i style="border-color:var(--green2)"></i>Verified figure</span>':""}
+        ${sents.some(x=>x.kind==="context")?'<span><i style="border-color:var(--accent)"></i>Cited note</span>':""}
+        ${sents.some(x=>x.kind==="numeric-unverified")?'<span><i style="border-color:var(--amber);border-top-style:dashed"></i>Unverified figure</span>':""}
       </div>`;
 }
 function gFmtVal(v,isPct){return isPct?((v>0?"+":"")+v+"%"):fmt(v,"USD");}
@@ -3085,19 +3567,27 @@ async function askQA(){
 
 /* ---------- generation & feedback ---------- */
 async function genOne(metric,btn){
-  const regen=btn&&/regenerat/i.test(btn.textContent),gp=currentPeriod,gd=activeDatasetId;
+  const regen=btn&&/regenerat/i.test(btn.textContent),gp=currentPeriod,gd=activeDatasetId,runId=(globalThis._genRunId||0);
   generatingSet.add(metric);renderCards();
   try{
-    const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json"},
+    const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json","X-Dataset-Id":String(gd)},
       body:JSON.stringify({metric,period:gp,force:regen})});
-    if(currentPeriod!==gp||activeDatasetId!==gd){generatingSet.delete(metric);return;}   // user moved on — drop result
-    applyGenerated(r);generatingSet.delete(metric);renderCards();updateGenButton();
+    if(runId!==(globalThis._genRunId||0)||currentPeriod!==gp||activeDatasetId!==gd){generatingSet.delete(metric);return;}   // user moved on — drop result
+    generatingSet.delete(metric);
+    if(!r||r._providerFailed||!r.narrative){
+      renderCards();updateGenButton();
+      toast(r&&r._error?r._error:`AI drafting unavailable for ${metric}`);
+      return;
+    }
+    applyGenerated(r);renderCards();updateGenButton();
     toast(r.faithfulness==="failed"?`${metric}: numbers need review`:(r.cached?"Served from cache — no LLM cost":`Commentary drafted for ${metric}`));
-  }catch(e){generatingSet.delete(metric);renderCards();toast("Failed: "+errMsg(e));}
+  }catch(e){
+    if(runId===(globalThis._genRunId||0)&&currentPeriod===gp&&activeDatasetId===gd){generatingSet.delete(metric);renderCards();toast("Failed: "+errMsg(e));}
+  }
 }
 // Rough per-narrative cost estimate (gpt-4o-class: ~1.5k prompt + ~180 completion tokens).
 const EST_COST_PER_NARR=0.006;
-let generatingSet=new Set(), skipRise=false;
+let generatingSet=new Set(), skipRise=false, _genRunId=0;
 // Simple concurrency pool: run `worker` over `items`, at most `n` in flight.
 /* ---------- a big movement with no recorded reason asks for one, right where it's read ---------- */
 // One sentence is enough: the KPI, month and note type are filled in for the analyst.
@@ -3147,15 +3637,19 @@ function renderWhyNone(f){
     :t&&t.kind==="part"
     ?`${esc(t.part)} is ${esc(pct(t.var_pct)||"")} ${esc((globalThis.vsPlan?vsPlan():"vs plan"))} (${esc((t.var_abs>0?"+":"")+fmt(t.var_abs,f.unit))}), past the ${esc(String(lim))}% threshold, even though the total is ${esc(deltaText(f,"budget")||"within it")}. `
     :t&&t.kind==="total"?`It's ${esc(deltaText(f,"budget")||"")} ${esc((globalThis.vsPlan?vsPlan():"vs plan"))}, past the ${esc(String(lim))}% threshold. `:"";
-  const box=canReview()&&granularity==="month"
-    ?`<div class="reason-box"><label class="lbl" for="rb-text">Why did ${esc(f.metric)} move?</label>
-        <textarea id="rb-text" rows="2" placeholder="e.g. Two EMEA renewals slipped to November after procurement delays"></textarea>
-        <div class="reason-row"><label class="rb-rec"><input type="checkbox" id="rb-rec"> Applies every period until I turn it off</label>
-          <span style="flex:1"></span><button class="linkbtn" data-act="reason" data-arg="${esc(f.metric)}">More options</button>
-          <button class="btn sm primary" onclick="saveQuickReason()">Save reason</button></div></div>`:"";
+  const unit=cadenceUnit();
+  if(canReview()&&granularity==="month"){
+    el.innerHTML=(why?`<p class="anom-why">${esc(why)}</p>`:"")
+      +`<div class="reason-box"><div class="reason-head"><label class="lbl" for="rb-text">Why did ${esc(f.metric)} move?</label>${what?`<p class="reason-sub">${what}</p>`:""}</div>
+        <textarea id="rb-text" rows="2" placeholder="Record the operational driver for this variance…"></textarea>
+        <div class="reason-row"><label class="rb-rec"><input type="checkbox" id="rb-rec"> Applies every ${esc(unit)} until turned off</label>
+          <span style="flex:1"></span><button type="button" class="linkbtn" data-act="reason" data-arg="${esc(f.metric)}">More options</button>
+          <button type="button" class="btn sm primary" onclick="saveQuickReason()">Save reason</button></div></div>`;
+    return;
+  }
   el.innerHTML=(why?`<p class="anom-why">${esc(why)}</p>`:"")+`<div class="why-none" role="note"><span><b>No reason recorded.</b> ${what}${canReview()
-    ?(granularity==="month"?"Write it below; the commentary will use it when it's drafted.":"Open a month to add its reason.")
-    :"An analyst can add the reason as a context note."}</span></div>${box}`;
+    ?`Open a ${esc(unit)} close to record its reason.`
+    :"An analyst can add the reason as a context note."}</span></div>`;
 }
 // The note's first line: the movement it explains, so the reason is written against the numbers.
 function reasonStarter(f){
@@ -3241,6 +3735,7 @@ function updateGenButton(){
   btn.innerHTML=`Draft ${plural(n,"commentary","commentaries")}<small>≈ $${(n*EST_COST_PER_NARR).toFixed(2)} · ~${n*7}s</small>`;
 }
 function applyGenerated(r){
+  if(!r||r._providerFailed||!r.narrative)return;
   const f=currentFacts.find(x=>x.metric===r.metric);
   // A new draft is a new report: it starts unreviewed, unedited, with no change request.
   if(f)Object.assign(f,{narrative:r.narrative,sources:r.sources||[],confidence:r.confidence,
@@ -3249,8 +3744,8 @@ function applyGenerated(r){
     review_status:r.report_id!==f.report_id?null:f.review_status,
     edited:r.report_id!==f.report_id?false:f.edited,original_narrative:r.report_id!==f.report_id?null:f.original_narrative,
     change_note:r.report_id!==f.report_id?null:f.change_note});
-  // The KPI open on screen shows its new draft straight away.
-  if(f&&detailFact&&detailFact.metric===f.metric&&$("v-detail").style.display!=="none"){
+  // The KPI open on screen shows its new draft straight away (only when Metric Review is actually open).
+  if(f&&detailFact&&detailFact.metric===f.metric&&$("v-dashboard")?.classList.contains("detail-open")){
     const i=shownFacts.findIndex(x=>x.metric===f.metric);if(i>=0)openDetail(i,{fromRoute:true});
   }
 }
@@ -3261,29 +3756,32 @@ async function generateAll(){
   const list=targets.length?targets:all;   // if all done, regenerate all
   if(!list.length){toast("Nothing to generate at this granularity");return;}
   const btn=$("gen-all");btn.disabled=true;
-  const gp=currentPeriod,gg=granularity,gd=activeDatasetId,force=!targets.length,total=list.length;
+  const gp=currentPeriod,gg=granularity,gd=activeDatasetId,force=!targets.length,total=list.length,runId=(globalThis._genRunId=(globalThis._genRunId||0)+1);
   generatingSet=new Set(list.map(f=>f.metric));skipRise=true;renderCards();
   {const b=$("import-banner");if(b&&b.classList.contains("info"))b.style.display="none";}
   let done=0,errors=0,stopMsg=null;
+  const stale=()=>runId!==(globalThis._genRunId||0)||currentPeriod!==gp||granularity!==gg||activeDatasetId!==gd;
   await runPool(list,3,async(f)=>{
-    if(stopMsg){generatingSet.delete(f.metric);return;}   // an allowance or budget limit was hit: don't keep trying
+    if(stopMsg||stale()){generatingSet.delete(f.metric);return;}   // workspace/period changed or limit hit — stop immediately
     try{
-      const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json"},
+      const r=await api("/generate-insight",{method:"POST",headers:{"Content-Type":"application/json","X-Dataset-Id":String(gd)},
         body:JSON.stringify({metric:f.metric,period:gp,force})});
-      if(currentPeriod!==gp||granularity!==gg||activeDatasetId!==gd)return;   // user moved on — drop the result
-      applyGenerated(r);
-    }catch(e){errors++;if(e.status===429||e.status===402)stopMsg=e.message;}   // leave the card un-drafted; user can retry
-    if(currentPeriod!==gp||granularity!==gg||activeDatasetId!==gd)return;
+      if(stale())return;   // user moved on — drop the result
+      if(!r||r._providerFailed||!r.narrative){errors++;if(r&&r._error&&!stopMsg)stopMsg=r._error;}
+      else applyGenerated(r);
+    }catch(e){if(stale())return;errors++;if(e.status===429||e.status===402)stopMsg=e.message;}   // leave the card un-drafted; user can retry
+    if(stale())return;
     generatingSet.delete(f.metric);done++;
     btn.innerHTML=`<span class="spin"></span> ${done} of ${total}`;
     renderCards();
   });
+  if(runId!==(globalThis._genRunId||0))return;
   skipRise=false;btn.disabled=false;generatingSet.clear();updateGenButton();
-  if(currentPeriod!==gp)return;
+  if(currentPeriod!==gp||granularity!==gg||activeDatasetId!==gd)return;
   // Head, tiles, banner and cards must agree once generation finishes (QA #8).
   setFreshness();maybePromptGenerate();renderCards();
-  if(stopMsg){toast(stopMsg);return;}
-  if(errors){toast(`${plural(errors,"KPI wasn't","KPIs weren't")} drafted. Try again in a moment.`);return;}
+  if(stopMsg&&errors===total){toast(stopMsg);return;}
+  if(errors){toast(stopMsg||`${plural(errors,"KPI wasn't","KPIs weren't")} drafted. Try again in a moment.`);return;}
   const failed=currentFacts.filter(f=>f.faithfulness==="failed").length;
   toast(failed?`Done: ${plural(failed,"draft needs","drafts need")} review`:"All commentary drafted");
 }
@@ -3343,11 +3841,12 @@ function renderDigest(d){
 }
 // Where the close's digest stands: sent, ready to send, or waiting on approvals.
 function digestStateBar(d){
-  if(d.sent_at)return `<div class="dg-state ready" role="status"><b>Sent ${esc(fmtDate(d.sent_at))}.</b> This is the approved commentary it carried.</div>`;
-  if(d.ready)return `<div class="dg-state ready" role="status"><b>Every KPI is approved.</b> Before it goes, you'll see exactly who receives it.</div>`;
+  const locked=typeof closeLocked==="function"&&closeLocked();
+  if(d.sent_at)return `<div class="dg-state ready" role="status"><b>Sent ${esc(fmtDate(d.sent_at))}.</b> This is the approved commentary it carried.${locked?" Close is locked.":""}</div>`;
+  if(d.ready)return `<div class="dg-state ready" role="status"><b>Every KPI is approved.</b> ${locked?"This close is locked — unlock it on Overview to send or resend.":"Before it goes, you'll see exactly who receives it."}</div>`;
   const n=(d.pending||[]).length,names=(d.pending||[]).slice(0,3).join(", ")+(n>3?` and ${n-3} more`:"");
   return `<div class="dg-state wait" role="status"><span><b>${plural(n,"KPI still needs","KPIs still need")} approval</b> before this can be sent: ${esc(names)}.</span>
-    <button class="btn sm" onclick="nav('kpis')">Open KPIs</button></div>`;
+    <button type="button" class="btn sm" onclick="nav('kpis')">Open Review queue</button></div>`;
 }
 async function loadDigest(){return loadDigestHistory();}
 // In a close, the digest tab shows that close's digest; earlier sent ones sit beside it.
@@ -3362,17 +3861,19 @@ async function loadDigestHistory(){
       api("/digests/history")]);
     if(!done()||revision!==digestRevision)return;
     digestNow=d&&d.items?d:null;
+    const unit=typeof datasetCadence!=="undefined"&&datasetCadence?datasetCadence:"month";
+    const locked=typeof closeLocked==="function"&&closeLocked();
     if(!monthly){
-      $("digest-list").innerHTML=screenState("Digests are prepared per month","Switch the closes list to months to read or send a month's digest.","setGranularity('month')","Show months");
+      $("digest-list").innerHTML=screenState(`Digests are prepared per ${unit}`,`Switch to ${unit} closes to read or send a close digest.`,"setGranularity('month')",`Show ${unit}s`);
     }else if(!digestNow||!digestNow.items.length){
       const n=digestNow?digestNow.total_kpis:0,a=digestNow?digestNow.approved_kpis:0;
       $("digest-list").innerHTML=screenState(`Nothing approved yet for ${fmtPeriod(currentPeriod,"long")}`,
         n?`The digest is built from approved commentary only. ${a} of ${plural(n,"KPI","KPIs")} are approved so far.`
          :"The digest is built from approved commentary only. Import data and approve drafts to build it.",
-        "nav('kpis')","Open KPIs");
+        "nav('kpis')","Open Review queue");
     }else{
       $("digest-list").innerHTML=digestStateBar(digestNow)+renderDigest(digestNow);
-      $("digest-generate").style.display=digestNow.ready&&!digestNow.sent_at?"":"none";
+      $("digest-generate").style.display=digestNow.ready&&!digestNow.sent_at&&!locked?"":"none";
     }
     const past=(Array.isArray(runs)?runs:[]).filter(r=>r.period!==currentPeriod);
     $("digest-history").innerHTML=past.length?'<h2 class="digest-history-title">Earlier digests</h2>'+past.map(r=>`<button class="dg-past" data-act="close" data-arg="${esc(r.period)}">
@@ -3422,7 +3923,7 @@ async function loadContext(){
     renderContextList();$("ctx-view").style.display="none";
     if(currentPeriod&&granularity==="month"&&!$("c-date").value)$("c-date").value=currentPeriod;
     $("ctx-rows").innerHTML=currentUser&&["executive","viewer"].includes(currentUser.role)
-      ?screenState("No context notes yet","Business events, definitions and policies help explain metric movements. Ask an analyst to add a note.","nav('kpis')","Open KPIs")
+      ?screenState("No context notes yet","Business events, definitions and policies help explain metric movements. Ask an analyst to add a note.","nav('kpis')","Open Review queue")
       :screenState("No context notes yet","Add business events, definitions and policies with the form, and commentary will cite them when it explains a movement.","","");
     return;
   }
@@ -3534,14 +4035,30 @@ let importStartedFor;
 function dropStaleImport(){
   if(importStep!==1&&!hasUnfinishedImport()&&importStartedFor!==activeDatasetId)resetImport();
 }
+function paintImportStep(focus=false){
+  const view=$("v-import");
+  if(!view?.nodeType)return;
+  view.dataset.step=String(importStep);
+  const title=$("import-title"),sub=$("import-sub");
+  title.textContent=importStep===2?"Map columns":importStep===3?"Select KPIs":currentPlace.place?"Import financial data":"Import a file";
+  sub.textContent=importStep===1?"Choose a file, check the columns and select the metrics to track.":(upload?.filename||"");
+  $("imp-restart").hidden=importStep!==2;
+  $("source-options").hidden=importStep!==1||currentPlace.place!=="datahub";
+  if(focus&&view.offsetWidth){
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:"start",behavior:"instant"});
+  }
+}
 function setStep(n){importStep=n;for(let i=1;i<=3;i++){const el=$("st-"+i),done=i<n;
     el.className="step"+(done?" done":i===n?" active":"");
     if(i===n)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current");
-    el.innerHTML=(done?'<svg class="step-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span class="visually-hidden">done · </span>':esc(i)+" · ")+esc(["Upload","Map columns","Pick KPIs"][i-1]);}
+    el.innerHTML=(done?'<svg class="step-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span class="visually-hidden">done · </span>':esc(i)+" · ")+esc(["Upload","Map columns","Select KPIs"][i-1]);}
   $("imp-upload").style.display=n===1?"":"none";
   const sync=$("sync-panel");if(sync&&n!==1)sync.hidden=true;
   else if(sync&&n===1&&typeof currentPlace!=="undefined"&&currentPlace.place==="datahub")sync.hidden=false;$("imp-map").style.display=n===2?"":"none";$("imp-kpis").style.display=n===3?"":"none";
-  if(n!==2)$("imp-join-result").style.display="none";}
+  if(n!==2)$("imp-join-result").style.display="none";
+  if(typeof paintImportStep==="function")paintImportStep(true);
+}
 function hasUnfinishedImport(){return importStep===3&&lastImport?.datasetId!=null;}
 async function leaveImport(){
   if(kpiSaving||importLeaving)return false;
@@ -3585,7 +4102,7 @@ function importReportHtml(r,{breakdown=null}={}){
   if(same.count)items.push(`<b>${plural(same.count,"identical row")} kept and added</b>. If the file was exported twice, remove them and import again. <small>${ex(same.examples)}</small>`);
   const totLabels=[...new Set(tot.map(t=>t.label||"(blank)"))];
   if(tot.length)items.push(`<b>${plural(tot.length,"total row")} left out</b>: ${totLabels.slice(0,4).map(esc).join(", ")}${totLabels.length>4?"…":""}`);
-  if(comb.length&&breakdown)items.push(`Each KPI's ${esc(breakdown)} rows were added up to its monthly total; open a KPI to see them under <b>Contributors</b>.`);
+  if(comb.length&&breakdown)items.push(`${plural(comb.length,"figure")} combined from ${esc(breakdown)} rows. Open a metric to see its contributors.`);
   else if(comb.length)items.push(`<b>${plural(comb.length,"figure")} made by adding several rows</b> (e.g. ${comb.slice(0,2).map(c=>`${esc(c.metric)} ${esc(fmtPeriod(c.period))}: ${c.rows} rows`).join("; ")}). A percentage KPI made this way has no value.`);
   const locked=lockedSkippedText(r.locked_skipped);
   if(locked)items.push(locked);
@@ -3648,8 +4165,25 @@ async function loadSchema(){
   const sheet=$("sheet-pick").style.display!=="none"?$("sheet-sel").value:null;
   // Confirm waits for the columns: a quick click before they were drawn read "no date column".
   const cb=$("imp-confirm-btn");if(cb){cb.disabled=true;cb.dataset.label=cb.dataset.label||cb.textContent;cb.textContent="Reading columns…";}
-  try{profile=await api(`/ingest/${upload.upload_id}/schema${sheet?`?sheet=${encodeURIComponent(sheet)}`:""}`);}
-  finally{if(cb){cb.disabled=false;cb.textContent=isJoinMode()?`Match & attach ${joinWord()}`:"Confirm columns";}}
+  const source=upload;
+  const info=$("import-profile");
+  if(info)info.textContent="Reading file…";
+  $("map-holder").innerHTML="";
+  profile=null;
+  try{
+    const result=await api(`/ingest/${source.upload_id}/schema${sheet?`?sheet=${encodeURIComponent(sheet)}`:""}`);
+    if(source!==upload||(sheet&&sheet!==$("sheet-sel").value))return;
+    profile=result;
+  }catch(e){
+    if(source===upload&&info)info.innerHTML=`<span role="alert">${esc(e.message)}</span><button class="btn" onclick="loadSchema()">Try again</button>`;
+    return;
+  }finally{if(cb&&source===upload&&profile){cb.disabled=false;cb.textContent=isJoinMode()?`Match & attach ${joinWord()}`:"Confirm columns";}}
+  const preview=profile.preview||{};
+  if(info){
+    const items=[[preview.source_rows,"Source rows"],[profile.columns.length,"Columns"],[preview.metrics,"KPIs"],[preview.periods,({month:"Months",quarter:"Quarters",year:"Years"})[preview.cadence]||"Periods"]];
+    info.innerHTML=items.filter(([n])=>n!=null).map(([n,label])=>`<span>${label}<b>${esc(n)}</b></span>`).join("")+
+      (preview.first_period?`<span>Period ends<b>${esc(preview.first_period)}${preview.first_period!==preview.last_period?" – "+esc(preview.last_period):""}</b></span>`:"");
+  }
   $("layout-sel").value=profile.layout_guess;
   if($("amount-scale"))$("amount-scale").value=String(detectAmountScale());
   if($("tb-mode")){$("tb-mode").checked=looksLikeTrialBalance(profile.columns);if(tbMode())$("layout-sel").value="long";}
@@ -3665,10 +4199,15 @@ function renderMapWarnings(){
   let list=isJoinMode()?[]:(profile.mapping_warnings||[]);
   const refusal=list.find(w=>/CloseBrief works month by month/.test(w));
   if(refusal)list=[refusal];
+  const dimension=profile.suggested_mapping?.dimension_cols?.[0];
+  if(dimension&&list.some(x=>x.includes("could be grouped by"))&&list.some(x=>x.includes("at most per"))){
+    list=list.filter(x=>!x.includes("could be grouped by")).map(x=>x.includes("at most per")?
+      `We’ll group the ${dimension} rows by KPI and period. Choose “KPI name” instead if each ${dimension} should be a separate metric.`:x);
+  }
   if(list.length){
     wb.style.display="";
     wb.innerHTML=refusal?`<b>This file can't be imported:</b> ${esc(refusal)}`
-      :`<b>Worth checking before you confirm:</b><ul style="margin:6px 0 0 18px">${list.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+      :`<b>Check the mapping</b><div>${list.map(w=>`<p>${esc(w)}</p>`).join("")}</div>`;
   }else{wb.style.display="none";}
 }
 // Rows the import would leave out as totals ("Total Opex", or a blank ID on a
@@ -3712,16 +4251,16 @@ function looksLikeTrialBalance(cols){
 }
 function roleLabel(r){return tbMode()&&r==="metric_label"?"Account name":tbMode()&&r==="id"?"Account code":ROLE_LABELS[r]||r;}
 // What each role means to someone closing the books; the internal names stay in the API.
-const ROLE_LABELS={period:"Month or date",metric_label:"KPI name",measure:"Actual amount",budget:"Budget or plan",forecast:"Latest forecast",
+const ROLE_LABELS={period:"Period or date",metric_label:"KPI name",measure:"Actual amount",budget:"Budget or plan",forecast:"Latest forecast",
   debit:"Debit",credit:"Credit",id:"Row ID (not imported)",quantity:"Units sold",price:"Unit price",dimension:"Breakdown (region, product…)",comment:"Reason / comment (becomes a note)",ignore:"Don't import"};
 function renderMap(){
   if(!profile)return;const layout=$("layout-sel").value;
-  $("map-holder").innerHTML=`<table class="map"><thead><tr><th>Column</th><th>Type</th><th>Sample</th><th>What it holds</th></tr></thead><tbody>`+
+  $("map-holder").innerHTML=`<table class="map"><thead><tr><th>Source column</th><th>Type</th><th>Sample values</th><th>Import as</th></tr></thead><tbody>`+
     profile.columns.map(c=>{const wp=profile.wide_period_cols.includes(c.column_name);
       const role=roleFor(c);
-      return`<tr><td><b>${esc(c.column_name)}</b>${layout==="wide"&&wp?' <span class="suggest">a month</span>':""}${c.redundant_with&&role==="ignore"&&layout!=="wide"?` <span class="suggest">duplicate of ${esc(c.redundant_with)}</span>`:""}</td>
-        <td>${esc(c.dtype)}</td><td class="samp">${c.sample_values.slice(0,3).map(esc).join(" · ")}</td>
-        <td>${layout==="wide"&&wp?'<span class="samp">One month of values</span>':`<select data-col="${esc(c.column_name)}" class="role" aria-label="What column ${esc(c.column_name)} holds" onchange="updateMapHint()">${ROLES.map(r=>`<option value="${r}" ${role===r?"selected":""}>${roleLabel(r)}</option>`).join("")}</select>`}</td></tr>`;
+      return`<tr><td><b>${esc(c.column_name)}</b>${layout==="wide"&&wp?' <span class="suggest">a period</span>':""}${c.redundant_with&&role==="ignore"&&layout!=="wide"?` <span class="suggest">duplicate of ${esc(c.redundant_with)}</span>`:""}</td>
+        <td>${esc(c.dtype)}</td><td class="samp">${[...new Set(c.sample_values)].slice(0,3).map(esc).join(" · ")}</td>
+        <td>${layout==="wide"&&wp?'<span class="samp">One period of values</span>':`<select data-col="${esc(c.column_name)}" class="role" aria-label="What column ${esc(c.column_name)} holds" onchange="updateMapHint()">${ROLES.map(r=>`<option value="${r}" ${role===r?"selected":""}>${roleLabel(r)}</option>`).join("")}</select>`}</td></tr>`;
     }).join("")+`</tbody></table>`;
   updateMapHint();
 }
@@ -3735,7 +4274,7 @@ function needsMonthPick(){
 function mappingProblem(){
   if($("layout-sel").value!=="long")return null;
   const roles=[...document.querySelectorAll(".role")].map(s=>s.value);
-  if(needsMonthPick()&&!$("map-month").value)return "This file has no date column. Set one column to “Month or date”, or choose the month the whole file covers.";
+  if(needsMonthPick()&&!$("map-month").value)return "This file has no date column. Set one column to “Period or date”, or choose the month the whole file covers.";
   if(isJoinMode()){
     if(!roles.some(r=>r==="measure"||r==="budget"||r==="forecast"))return `Set the column with the ${joinWord()} amounts to “${joinWord()==="forecast"?"Latest forecast":"Budget or plan"}”.`;
     return null;
@@ -3757,14 +4296,18 @@ function updateMapHint(){
   const parts=[];
   if(needsMonthPick())parts.push($("map-month").value
     ?`<b>Every row will be filed under ${esc(fmtPeriod($("map-month").value,"long"))}</b>, since no column holds a date.`
-    :`<b>No column holds a date.</b> If the whole file covers one month, choose it under “Month these figures are for”. Otherwise set the right column to “Month or date”.`);
+    :`<b>No column holds a date.</b> If the whole file covers one month, choose it under “Month these figures are for”. Otherwise set the right column to “Period or date”.`);
   if(periodLiteral)parts.push(`<b>Period ${esc(periodLiteral)} comes from this sheet</b> — it reports one as-of date, so every row is filed under it and no period column is needed.`);
   if(measures.length>1){
     const names=metricCol?`"${metricCol.dataset.col} ${measures[0]}"`:`"${measures[0]}"`;
     parts.push(`<b>${measures.length} amount columns selected</b> — each becomes its own metric${metricCol?`, crossed with <b>${esc(metricCol.dataset.col)}</b>`:""} (e.g. ${esc(names)}, …) instead of only the first being kept.`);
   }
+  const scaleSel=$("amount-scale"),fname=((upload&&upload.filename)||"").replace(/[_\-.]+/g," ");
+  if(scaleSel&&Number(scaleSel.value)===1&&/\b(sec|10q|10k|filing)\b/i.test(fname)){
+    parts.push(`<b>Check currency scale:</b> SEC filings are often reported in thousands ($000s). Set <b>Currency amounts</b> above to <b>Thousands (×1,000)</b> if these figures are in $000s.`);
+  }
   if(parts.length){el.style.display="";el.innerHTML=parts.join("<br>");}
-  else{el.style.display="none";}
+  else{el.style.display="none";el.innerHTML="";}
 }
 // "$ in thousands": the file says so in its name or headers, or the analyst picks it.
 function detectAmountScale(){
@@ -3810,17 +4353,21 @@ async function confirmMapping(m){
     const rep=importReportHtml(res.import_report,{breakdown:mapping.account_map?"Account":(mapping.dimension_cols||[])[0]||null});
     const led=res.import_report&&res.import_report.ledger;
     const ledTxt=led?` ${plural(Object.keys(mapping.account_map).length,"account")} rolled into P&amp;L lines${led.accounts_excluded?`, ${plural(led.accounts_excluded,"balance-sheet or excluded account")} left out`:""}${led.accounts_unmapped?`, <b>${plural(led.accounts_unmapped,"account")} not mapped and not counted</b>`:""}. Next month's file maps its accounts by itself.`:"";
+    const sourceRows=res.import_report?.rows_read??profile?.preview?.source_rows??res.rows_normalized;
+    const cadence=profile?.preview?.cadence||"period";
     $("norm-summary").className="banner imp-report "+(rep.attention?"warn":"ok");
-    $("norm-summary").innerHTML=`Imported ${plural(res.metrics.length,led?"P&amp;L line":"KPI",led?"P&amp;L lines":"KPIs")} across ${plural(res.periods.length,"period")}.${ledTxt}${res.template_id&&!led?" The column mapping is saved for next month's file.":""}${res.notes_added?` ${plural(res.notes_added,"reason")} from the comment column saved as notes.`:""}${rep.html}`;
+    $("norm-summary").innerHTML=`<b>${plural(sourceRows,"source row")} → ${plural(res.rows_normalized,"figure")}</b>
+      <span>${plural(res.metrics.length,led?"P&amp;L line":"KPI",led?"P&amp;L lines":"KPIs")} across ${plural(res.periods.length,cadence)}.${ledTxt}${res.notes_added?` ${plural(res.notes_added,"note")} saved.`:""}</span>
+      ${rep.html?`<details ${rep.attention?"open":""}><summary>Import details</summary>${rep.html.replace(/^<br>/,"")}</details>`:""}`;
     // dataset_id is the dataset THIS import created; activeDatasetId is still
     // whatever was selected before (or null) until loadDatasets() runs.
-    lastImport={rows:res.rows_normalized,metrics:res.metrics.length,periods:res.periods.length,datasetId:res.dataset_id??null};
+    lastImport={sourceRows,cadence,rows:res.rows_normalized,metrics:res.metrics.length,periods:res.periods.length,datasetId:res.dataset_id??null};
     // The import made the new dataset active on the server; point this tab at it too,
     // so picking KPIs (POST /kpis) configures the new dataset, not the previous one.
     if(res.dataset_id!=null){activeDatasetId=res.dataset_id;importStartedFor=res.dataset_id;}
     // Default the dataset name to the uploaded filename without its extension.
     const fn=(upload&&upload.filename)||"";
-    $("imp-name").value=fn.replace(/\.[^.]+$/,"")||"Imported dataset";
+    $("imp-name").value=fn.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").trim()||"Imported dataset";
     setStep(3);await loadKpiPicker();
   }catch(e){$("imp-result").innerHTML=`<div class="banner err">${warnIcon()}${esc(e.message)}</div>`;}
 }
@@ -3950,14 +4497,14 @@ async function loadKpiPicker(){
   const slow=setTimeout(()=>{if(kpiLoading&&lastImport===current)$("kpi-selection").textContent="Still loading KPI choices…";},4000);
   try{
     const metrics=await api(`/ingest/${upload.upload_id}/metrics`);if(lastImport!==current)return;
-    $("kpi-rows").innerHTML=metrics.length?`<div class="kpi-grid hdr"><span>Track · edit</span><span>Name</span><span>Category</span><span>Unit</span><span>Good direction</span><span title="How the months combine into a quarter or year">Over a quarter</span></div>`+
+    $("kpi-rows").innerHTML=metrics.length?`<div class="kpi-grid hdr"><span>Track · edit</span><span>Name</span><span>Category</span><span>Unit</span><span>Good direction</span><span title="How to combine values across periods">Rollup</span></div>`+
       metrics.map(m=>{const s=m.suggestion||{},row=esc(m.source_metric);return`<div class="kpi-grid" data-src="${row}">
         <div class="kpi-checks"><label><input type="checkbox" class="k-include" checked aria-label="Include ${row}" onchange="updateKpiSelection()"> Track</label><label><input type="checkbox" class="k-select" aria-label="Select ${row} for bulk edit" onchange="updateKpiSelection()"> Edit together</label></div>
         <label class="kpi-field"><span class="kpi-field-label">Name</span><input class="k-name" aria-label="Display name for ${row}" value="${esc(humanizeKpiName(m.source_metric))}"><small class="kpi-source">Source: ${row}</small></label>
         <label class="kpi-field"><span class="kpi-field-label">Category</span><input class="k-cat" aria-label="Category for ${row}" value="${esc(s.category||"Uncategorized")}"></label>
         <label class="kpi-field"><span class="kpi-field-label">Unit</span><select class="k-unit" aria-label="Unit for ${row}" onchange="onUnitChange(this)">${unitOptions(s.unit||"USD")}</select></label>
         <label class="kpi-field"><span class="kpi-field-label">Good direction</span><select class="k-dir${s.direction_known===false?" ask":""}" aria-label="Direction for ${row}" onchange="this.classList.remove('ask');updateKpiSelection()">${s.direction_known===false?'<option value="" selected disabled>Which way is good?</option>':""}<option value="up" ${s.direction_known!==false&&(s.direction_good||"up")==="up"?"selected":""}>Up is good</option><option value="down" ${s.direction_known!==false&&s.direction_good==="down"?"selected":""}>Down is good</option></select></label>
-        <label class="kpi-field"><span class="kpi-field-label">Over a quarter</span><select class="k-agg" aria-label="How ${row} adds up over a quarter" data-suggested="${esc(s.aggregation_type||"flow")}" onchange="this.dataset.touched='1'">${rollupOptions(rollupForUnit(s.unit||"USD",s.aggregation_type))}</select></label></div>`;}).join(""):
+        <label class="kpi-field"><span class="kpi-field-label">Rollup</span><select class="k-agg" aria-label="How ${row} rolls up across periods" data-suggested="${esc(s.aggregation_type||"flow")}" onchange="this.dataset.touched='1'">${rollupOptions(rollupForUnit(s.unit||"USD",s.aggregation_type))}</select></label></div>`;}).join(""):
       '<div class="banner info">No KPIs were found. Leave this import to delete the unfinished dataset, then upload a file with metric values.</div>';
     // Everything recognised: one line and Finish, with the table a click away.
     try{
@@ -3965,7 +4512,14 @@ async function loadKpiPicker(){
       const auto=$("kpi-auto"),detail=$("kpi-detail");
       if(auto&&detail){
         auto.hidden=!(metrics.length&&!unsure);detail.hidden=!auto.hidden;
-        auto.innerHTML=`All ${plural(metrics.length,"KPI")} recognised: units, which way is good, and how each adds up over a quarter. <button class="linkbtn" onclick="$('kpi-detail').hidden=false;$('kpi-auto').hidden=true">Review them</button>`;
+        auto.innerHTML=`<div><h2 class="form-title">Metrics to track</h2><button type="button" class="btn sm" onclick="$('kpi-detail').hidden=false;$('kpi-auto').hidden=true;$('kpi-detail').querySelector('button')?.focus()">Edit metrics</button></div>
+          <ul>${metrics.map(m=>{
+            const c=m.suggestion||{},u=c.unit||"USD",roll=rollupForUnit(u,c.aggregation_type);
+            return `<li><b>${esc(humanizeKpiName(m.source_metric))}</b>
+              <span>${esc(({USD:"Currency",count:"Count","%":"Percent",number:"Number",days:"Days"})[u]||u)}</span>
+              <span>${c.direction_good==="down"?"Lower":"Higher"} is better</span>
+              <span>${({flow:"Sum",balance:"Last value",ratio:"Average"})[roll]||esc(roll)}</span></li>`;
+          }).join("")}</ul>`;
       }
     }catch{}   // a summary line must never turn the picker into an error
   }catch(e){if(lastImport===current)$("kpi-rows").innerHTML=`<div class="banner err">${esc(e.message)} <button class="btn sm" onclick="loadKpiPicker()">Retry</button></div>`;}
@@ -4005,7 +4559,7 @@ async function confirmKpis(){
   const el=$("import-banner");
   if(el){el.style.display="";el.className="banner ok";
     el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-      <span>Imported ${plural(li.rows||0,"row")}: ${plural(kpis.length,"KPI","KPIs")} across ${plural(li.periods||0,"period")}. Next, draft the commentary.</span>
+      <span>${plural(li.sourceRows??li.rows??0,"source row")} imported as ${plural(li.rows||0,"figure")}. Tracking ${plural(kpis.length,"KPI","KPIs")} across ${plural(li.periods||0,li.cadence||"period")}.</span>
       <button class="ico" style="border:none;margin-left:auto" onclick="$('import-banner').style.display='none'" aria-label="Dismiss">${XICON}</button>`;
   }
   }catch(e){$("imp-result").innerHTML=`<div class="banner err">Import failed to finalize: ${esc(e.message)} <button class="write-only btn sm" onclick="confirmKpis()">Retry</button></div>`;}
@@ -4228,14 +4782,13 @@ async function loadErpConnectors(show){
     const items=await api("/connectors/erp/status");
     if(!Array.isArray(items)||!items.length){box.hidden=true;return;}
     box.hidden=false;
-    box.innerHTML=`<h2>Connected accounting systems</h2>
-      <p class="psub">Closebrief requests read-only report scopes only and never posts journal entries or modifies your general ledger.</p>
+    box.innerHTML=`<h2>Accounting connections</h2>
+      <p class="psub">Read-only access to reports. Your general ledger stays unchanged.</p>
       <div class="erp-grid">${items.map(p=>`<div class="erp-card">
-        <div class="erp-top"><b>${esc(p.name)}</b><span class="ro-badge">READ-ONLY</span></div>
-        <div style="font-size:13px;color:var(--text-3)">${p.configured?'<span class="st-pill ok"><i></i>Ready to connect</span>':'<span class="st-pill neu"><i></i>Enabled on paid plans</span>'}</div>
-        <div>${p.configured&&p.authorize_url
-          ?`<a class="btn sm primary" href="${esc(p.authorize_url)}" target="_blank" rel="noopener">Connect ${esc(p.name)}</a>`
-          :`<span style="font-size:12px;color:var(--text-3)">Available on Pro &amp; CAS Partner</span> <button type="button" class="btn sm" data-act="plan-contact" data-plan="Pro (In-House SMB)" data-price="$67/mo" style="margin-left:6px">Activate Pro</button>`}</div>
+        <b>${esc(p.name)}</b>
+        ${p.configured&&p.authorize_url
+          ?`<a class="btn sm" href="${esc(p.authorize_url)}" target="_blank" rel="noopener">Connect ${esc(p.name)}</a>`
+          :`<button type="button" class="linkbtn" onclick="requestImportView('plan')">View paid plans</button>`}
       </div>`).join("")}</div>`;
   }catch{box.hidden=true;}
 }

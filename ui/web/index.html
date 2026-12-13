@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,22 +13,25 @@
 <meta name="twitter:title" content="Closebrief — Month-end close commentary">
 <meta name="twitter:description" content="Audit-ready variance commentary on your KPIs — deterministic numbers, AI-written prose, every figure verified.">
 
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="13" fill="%23092e2c"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2376f6c3" stroke-width="5.5" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23f4faf6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <!-- Above-the-fold fonts: preload so first paint doesn't swap from the fallback. -->
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/redhat-mono.woff2" crossorigin>
-<!-- "Working Papers" tokens and fonts, shared with the home page. -->
+<script>
+try {
+  const theme = localStorage.getItem("cb-theme");
+  document.documentElement.dataset.theme = theme==="light"||theme==="dark"?theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+} catch {}
+</script>
 <link rel="stylesheet" href="/theme.css">
 <script src="/vendor/supabase.js"></script>
 <script src="/vendor/chart.min.js"></script>
 <script src="/vendor/sentry.min.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  /* The app's own token names, aliased onto the Working Papers theme
-     (/theme.css owns the values for light and dark, plus --ink, --green and
-     --amber directly). Components keep using these names. */
+  /* Legacy component aliases use the shared light and dark theme. */
   :root{
-    --serif:var(--font-sans);   /* commentary is set like a reviewer's note */
+
     --mono:var(--font-mono);
     --accent-hi:var(--accent-hover); --accent-bg:var(--verified-wash);
     --ink2:var(--ink-2); --ink3:var(--ink-2); --mut:var(--ink-3); --mut2:var(--ink-3);
@@ -40,7 +43,7 @@
     --wash:var(--pad); --pop:var(--ink); --pop-ink:var(--sheet);
   }
   html{transition:background-color .3s ease,color .2s ease;scrollbar-color:var(--line-strong) var(--bg);accent-color:var(--accent);caret-color:var(--accent)}
-  /* Native controls (select dropdowns, date pickers, scrollbars) follow Night Stone. */
+  /* Native controls follow the selected theme. */
   :root[data-theme="dark"]{color-scheme:dark}
   :root[data-theme="dark"] select,:root[data-theme="dark"] option{background:var(--card);color:var(--ink)}
   :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]),textarea,select){background:var(--card);color:var(--ink)}
@@ -155,8 +158,8 @@
   select.pill-btn{padding-right:8px}
   .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:8px;font-size:13px;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid var(--b12)}
   .btn:hover{border-color:var(--b24);background:var(--bg2)}
-  .btn.primary{background:linear-gradient(180deg,var(--accent),var(--accent));border-color:var(--accent);color:var(--on-accent);box-shadow:0 2px 6px var(--verified-wash)}
-  .btn.primary:hover{background:linear-gradient(180deg,var(--accent),var(--accent-hi))}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.primary:hover{background:var(--accent-hi)}
   :root[data-theme="dark"] .btn.primary{background:var(--accent)}
   :root[data-theme="dark"] .btn.primary:hover{background:var(--accent-hi)}
   /* High-contrast danger text (white on #c8281c light, dark ink on #fb7185 dark) */
@@ -470,7 +473,7 @@
 
   /* ---------------- LOGIN GATE ---------------- */
   /* Login gate is always its own dark-left/light-right design, independent of app theme. */
-  #login-gate{position:fixed;inset:0;z-index:100;display:none;color:var(--text);background:radial-gradient(760px 420px at 20% 10%,var(--glow-a),transparent 62%),radial-gradient(620px 380px at 80% 90%,var(--glow-b),transparent 62%),var(--bg)}
+  #login-gate{position:fixed;inset:0;z-index:100;display:none;color:var(--text);background:var(--bg)}
   #login-gate.show{display:flex}
   .lg-left{flex:1;padding:56px 60px;display:flex;flex-direction:column;justify-content:center}
   .lg-left .brand{margin-bottom:auto}
@@ -1226,37 +1229,7 @@
   /* ---- Unified Motion & Surface Polish ---- */
   :root{--cb-ease:cubic-bezier(0.23, 1, 0.32, 1)}
   body,.sb,.card,.lg-right{transition:background-color 220ms var(--cb-ease), color 220ms var(--cb-ease), border-color 220ms var(--cb-ease)}
-  .lg-left{
-    background:linear-gradient(155deg, #041912 0%, #06251B 58%, #04130E 100%) !important;
-    position:relative;
-    overflow:hidden;
-    border-right:1px solid rgba(45,212,143,.18);
-  }
-  .lg-left::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background-image:radial-gradient(rgba(45,212,143,.10) 1px, transparent 1px);
-    background-size:26px 26px;
-    mask-image:linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 75%);
-    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 75%);
-  }
-  .lg-left>*{position:relative;z-index:2}
-  .lg-left .brand,.lg-left .brand b,.lg-left .wordmark,.lg-left .wordmark span{color:#F2F7F5 !important}
-  .lg-left .logo-mark path:last-child{stroke:#F2F7F5 !important}
-  .lg-left h2{color:#F2F7F5}
-  .lg-left p,.lg-left li{color:#B8CEC5}
-  .lg-left .lg-foot{color:#7FA496;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .lg-left .lg-foot a{color:#2DD48F;text-decoration:none;font-weight:600}
-  .lg-left .lg-foot a:hover{text-decoration:underline}
-  #lg-demo{
-    border:1px solid var(--line-strong) !important;
-    background:var(--surface-2) !important;
-    color:var(--text) !important;
-    cursor:pointer;
-    transition:transform 150ms var(--cb-ease), background-color 160ms var(--cb-ease), border-color 160ms var(--cb-ease);
-  }
-  @media(hover:hover) and (pointer:fine){
-    #lg-demo:hover{background:var(--surface-3) !important;border-color:var(--accent) !important}
-  }
+  .lg-left .lg-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .btn,.lg-btn,#lg-demo,.tab,.ov-step-btn{transition:transform 150ms var(--cb-ease), background-color 160ms var(--cb-ease), border-color 160ms var(--cb-ease), color 160ms var(--cb-ease)}
   .btn:active,.lg-btn:active,#lg-demo:active,.ov-step-btn:active{transform:scale(0.97)}
   #ctx-search,input[type="search"]{
@@ -1275,8 +1248,14 @@
   @keyframes cbViewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
   @media(prefers-reduced-motion:reduce){.view.on{animation:none}}
 </style>
+<link rel="stylesheet" href="/vendor/workspace-v4.css?v=5">
+<link rel="stylesheet" href="/vendor/flows-v4.css?v=7">
+<link rel="stylesheet" href="/vendor/imports.css?v=6">
+<link rel="stylesheet" href="/vendor/reports-v4.css?v=7">
+<link rel="stylesheet" href="/vendor/account-v4.css?v=6">
+<link rel="stylesheet" href="/vendor/navigation.css?v=6">
 </head>
-<body>
+<body class="v4-shell">
 <!-- ============ LOGIN GATE ============ -->
 <div id="login-gate">
   <div class="lg-left">
@@ -1337,11 +1316,6 @@
 </div>
 <div class="app" id="app-root" style="display:none">
 
-  <!-- mobile top bar (shown < 900px) -->
-  <div class="mtop">
-    <button class="hamb" id="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open menu" aria-controls="side-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <a class="brand" href="/" aria-label="Closebrief home page" style="text-decoration:none;color:inherit"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
-  </div>
   <div class="side-backdrop" id="side-backdrop" onclick="closeSidebar(true)"></div>
 
   <!-- ============ SIDEBAR ============ -->
@@ -1351,49 +1325,52 @@
         <a class="mark" href="/" title="Closebrief home page" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div style="flex:1"><b class="wordmark">close<span>brief</span></b><span>Month-end close</span></div>
         <button class="theme-btn" id="theme-btn" title="Toggle dark mode (d)" aria-label="Toggle dark mode" onclick="toggleTheme()" style="width:28px;height:28px"></button>
+        <button class="drawer-close" type="button" aria-label="Close menu" onclick="closeSidebar(true)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
         <button class="collapse-btn" onclick="toggleCollapse()" title="Collapse sidebar" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       </div>
       <div>
         <div class="nav-label" id="ds-label" style="padding:0 2px 6px">Dataset</div>
         <div class="ws">
-          <button class="ws-btn" onclick="toggleWs(event)" aria-haspopup="true" aria-labelledby="ds-label ws-name">
+          <button class="ws-btn" id="dataset-switcher" onclick="toggleWs(event)" aria-expanded="false" aria-controls="ws-menu" aria-labelledby="ds-label ws-name">
             <span id="ws-name">Loading…</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="ws-menu" id="ws-menu"></div>
+          <div class="ws-menu" id="ws-menu" role="region" aria-label="Switch dataset"></div>
         </div>
       </div>
     </div>
-    <!-- Each close is a workspace: the list of closes is the main navigation. -->
     <nav class="nav" aria-label="Main">
-      <div class="nav-practice write-only">
-        <div class="nav-label">Practice</div>
-        <button class="nav-item" data-view="portfolio" onclick="requestImportView('portfolio')">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Portfolio</button>
-      </div>
+      <div id="ov-nav"></div>
+      <details id="period-tools">
+        <summary><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3"/></svg>Browse periods</summary>
       <div class="closes-head">
         <div class="nav-label" id="closes-label">Closes</div>
         <div class="seg gran" id="gran-seg" role="group" aria-label="Period length">
-          <button data-g="month" class="active" onclick="setGranularity('month')" title="Months" aria-pressed="true">M</button>
-          <button data-g="quarter" onclick="setGranularity('quarter')" title="Quarters" aria-pressed="false">Q</button>
-          <button data-g="year" onclick="setGranularity('year')" title="Years" aria-pressed="false">Y</button>
+          <button data-g="month" class="active" onclick="switchPeriodLength('month')" title="Months" aria-pressed="true">Month</button>
+          <button data-g="quarter" onclick="switchPeriodLength('quarter')" title="Quarters" aria-pressed="false">Quarter</button>
+          <button data-g="year" onclick="switchPeriodLength('year')" title="Years" aria-pressed="false">Year</button>
         </div>
       </div>
       <div class="closes" id="close-list" aria-labelledby="closes-label"><div class="close-skel"></div><div class="close-skel"></div></div>
-      <div class="nav-label">Across months</div>
-      <button class="nav-item adv" data-view="analytics" onclick="requestImportView('analytics')">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Analyze</button>
-      <button class="nav-item" data-view="library" onclick="requestImportView('library')">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Context library</button>
+      </details>
+      <div class="workspace-tools">
+        <div class="nav-label">Workspace</div>
       <button class="nav-item write-only" data-view="datahub" onclick="requestImportView('datahub')">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Data and imports</button>
+      <button class="nav-item" data-view="analytics" onclick="requestImportView('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Analysis</button>
+      <button class="nav-item" data-view="library" onclick="requestImportView('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Context library</button>
+      <button class="nav-item write-only" data-view="portfolio" onclick="requestImportView('portfolio')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Client portfolio</button>
       <button class="nav-item write-only" data-view="privacy" data-group="settings" onclick="requestImportView(currentUser.role==='admin'?'costs':'privacy')">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-      <span id="nav-admin" hidden></span>
+        <span id="nav-admin" hidden></span>
+      </div>
+      <div id="ov-pins"></div>
     </nav>
-    <label class="adv-toggle"><input type="checkbox" id="adv-toggle" onchange="setAdvanced(this.checked)"> Show advanced tools</label>
-    <button class="nav-item" onclick="$('help-back').classList.add('open')" style="margin:2px 12px">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>How Closebrief works</button>
+    <button id="help-launcher" class="nav-item" onclick="closeSidebar();$('help-back').classList.add('open')" style="width:calc(100% - 24px);margin:2px 12px">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help and shortcuts</button>
     <div class="side-foot">
       <div class="avatar" id="user-avatar">—</div>
       <div style="min-width:0;flex:1">
@@ -1409,11 +1386,18 @@
 
   <!-- ============ MAIN ============ -->
   <main class="nbi-scroll" id="main" tabindex="-1">
-    <!-- ---------- MONTH HEADER: the open close, its state, its next step, its tabs ---------- -->
+      <div id="ov-bar">
+        <div class="mtop"><button class="hamb" id="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open menu" aria-controls="side-nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+        <strong id="workspace-title" aria-live="polite">Overview</strong>
+        <button onclick="openPalette()" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span> <kbd>Ctrl K</kbd></button>
+        <button id="bar-theme" onclick="toggleTheme()" aria-label="Switch theme"></button>
+        <label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><select id="ov-period" aria-label="Close period" onchange="selectClose(this.value)"></select></label>
+      </div>
     <header class="mh" id="month-head" style="display:none">
       <div class="mh-row">
         <div class="mh-title">
           <h1 id="mh-title">Close</h1>
+          <div id="ov-progress"></div>
           <span class="mh-pill" id="mh-pill"></span>
           <span class="mh-pill" id="mh-unit-pill"></span>
         </div>
@@ -1422,6 +1406,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             <span>Jump to…</span><kbd>Ctrl K</kbd></button>
           <button class="btn primary write-only" id="mh-next" style="display:none"></button>
+          <a id="ov-board" class="btn"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg>Board pack</a>
         </div>
       </div>
       <div class="mh-sub" id="mh-sub"></div>
@@ -1439,7 +1424,10 @@
     <!-- ---------- SETTINGS HEADER: workspace settings share one place ---------- -->
     <header class="mh sh" id="settings-head" style="display:none">
       <div class="mh-row"><div class="mh-title"><h1>Settings</h1></div></div>
-      <div class="mh-sub">Workspace-wide: these apply to every close.</div>
+      <div class="mh-sub">These settings apply to every close.</div>
+      <label class="settings-jump">Settings
+        <select id="settings-jump" aria-label="Settings section" onchange="nav(this.value)"></select>
+      </label>
       <nav class="mtabs" aria-label="Settings">
         <a href="#settings=costs" data-place="costs" class="admin-only">Cost and usage</a>
         <a href="#settings=plan" data-place="plan">Plan and usage</a>
@@ -1499,13 +1487,28 @@
       <div class="banner err" id="ov-scale-banner" style="display:none;margin-bottom:12px"></div>
       <div class="pane reclass-box" id="ov-reclass" style="display:none;margin-bottom:16px"></div>
       <div class="ov-grid">
+        <section id="ov-trend" class="pane" hidden aria-label="Metric history">
+          <div class="ov-controls">
+            <select id="ov-metric" aria-label="Metric history" onchange="paintCloseTrend()"></select>
+            <div id="ov-switches"></div>
+            <select id="ov-range" aria-label="Trend range" onchange="paintCloseTrend()">
+              <option value="12">12 periods</option>
+              <option value="6">6 periods</option>
+            </select>
+          </div>
+          <div id="ov-value" aria-live="polite"></div>
+          <div class="ov-plot"><canvas id="ov-chart" role="img" aria-label="Metric history"></canvas></div>
+          <div id="ov-foot"></div>
+          <div id="ov-figures"></div>
+        </section>
+        <div id="ov-priorities" class="pane" hidden></div>
         <div class="pane ov-left">
           <h2 id="ov-check-title">What's left before this close can be shared</h2>
           <ol class="checklist" id="ov-checklist"></ol>
           <div id="ov-lock" class="ov-lock" style="display:none"></div>
         </div>
         <div class="ov-right">
-          <div class="pane"><h2 id="ov-glance-title">At a glance</h2><div id="ov-glance"></div></div>
+          <div class="ov-summary"><h2 id="ov-glance-title">At a glance</h2><div id="ov-glance"></div></div>
           <div class="pane" id="ov-changes-pane" style="display:none"><h2>What changed</h2><p class="mh-sub" id="ov-changes-sub"></p><div id="ov-changes" class="ov-activity"></div></div>
           <div class="pane"><h2>Activity</h2><div id="ov-activity" class="ov-activity"></div></div>
         </div>
@@ -1515,24 +1518,44 @@
     <!-- ---------- BOARD PACK: the print document, previewed in place ---------- -->
     <section id="v-boardpack" class="wrap" style="display:none">
       <div class="bp-bar">
-        <p id="bp-note">The board pack is built from the same computed figures and approved commentary as the KPIs tab.</p>
+        <div class="bp-head-copy">
+          <h1 class="bp-title">Board pack</h1>
+          <p id="bp-note">Built from the same computed figures and approved commentary as the Review queue.</p>
+        </div>
         <div class="bp-actions">
+          <button type="button" class="btn" id="bp-present-btn" onclick="openBoardPresent()">Present</button>
           <div class="export">
-            <button class="btn" onclick="toggleBpExport(event)" aria-haspopup="true" aria-controls="bp-export-menu">Export<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button type="button" class="btn" onclick="toggleBpExport(event)" aria-haspopup="true" aria-controls="bp-export-menu">Export<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
             <div class="export-menu" id="bp-export-menu">
-              <button onclick="exportPDF()"><b>Print / save as PDF</b><span>Print-ready PDF report</span></button>
-              <button onclick="exportWord()"><b>Word memo</b><span>Editable .doc narrative</span></button>
-              <button onclick="exportPPTX()"><b>PowerPoint deck</b><span>Editable .pptx slides</span></button>
-              <button onclick="exportExcel(this)"><b>Excel workbook (.xlsx)</b><span>KPIs, variances &amp; commentary</span></button>
-              <button onclick="exportFluxExcel(this)"><b>Auditor Flux Workpaper (.xlsx)</b><span>Flux sheet with materiality &amp; trace</span></button>
-              <button onclick="copyCommentary()"><b>Copy commentary</b><span>Paste directly into a memo or deck</span></button>
+              <button type="button" onclick="printBoardPack()"><b>Print / save as PDF</b><span>Print the board pack being previewed</span></button>
+              <button type="button" onclick="exportPDF()"><b>KPI summary report (PDF)</b><span>Compact grid of computed figures &amp; approved notes</span></button>
+              <button type="button" onclick="exportWord()"><b>Word memo</b><span>Editable .doc narrative</span></button>
+              <button type="button" onclick="exportPPTX()"><b>PowerPoint deck</b><span>Editable .pptx slides</span></button>
+              <button type="button" onclick="exportExcel(this)"><b>Excel workbook (.xlsx)</b><span>KPIs, variances &amp; commentary</span></button>
+              <button type="button" onclick="exportFluxExcel(this)"><b>Auditor Flux Workpaper (.xlsx)</b><span>Flux sheet with materiality &amp; trace</span></button>
+              <button type="button" onclick="copyCommentary()"><b>Copy commentary</b><span>Paste directly into a memo or deck</span></button>
             </div>
           </div>
-          <button class="btn primary" onclick="printBoardPack()">Print board pack</button>
+          <button type="button" class="btn primary" onclick="printBoardPack()">Print board pack</button>
         </div>
       </div>
+      <div id="bp-readiness" class="bp-readiness" role="status" aria-live="polite" hidden></div>
       <div id="bp-state"></div>
       <iframe id="bp-frame" class="bp-frame" title="Board pack preview" sandbox="allow-same-origin allow-modals" style="display:none"></iframe>
+      <div id="bp-present" class="bp-present" role="dialog" aria-modal="true" aria-label="Board pack presentation" hidden>
+        <div class="bp-present-bar">
+          <span class="bp-present-brand">closebrief</span>
+          <span class="bp-present-meta" id="bp-present-meta"></span>
+          <div class="bp-present-nav">
+            <button type="button" class="btn sm" id="bp-pres-prev" onclick="stepBoardPresent(-1)" aria-label="Previous slide">‹ Prev</button>
+            <span class="nbi-num bp-present-count" id="bp-pres-count">1 / 1</span>
+            <button type="button" class="btn sm" id="bp-pres-next" onclick="stepBoardPresent(1)" aria-label="Next slide">Next ›</button>
+            <button type="button" class="btn sm" id="bp-pres-close" onclick="closeBoardPresent()" aria-label="Exit presentation">Exit (Esc)</button>
+          </div>
+        </div>
+        <div class="bp-present-stage" id="bp-pres-stage"></div>
+        <div class="bp-present-prog"><span id="bp-pres-fill"></span></div>
+      </div>
     </section>
 
     <!-- ---------- DASHBOARD ---------- -->
@@ -1572,6 +1595,7 @@
       <div id="funnel-panel" style="display:none"></div>
       <!-- The workspace: the KPI queue on the left, the selected KPI's
            commentary (document) and inspector on the right. -->
+      <div id="review-list"></div>
       <div class="ws-split" id="ws-split">
         <div class="q-col" aria-label="KPI queue">
           <div class="statrow" id="statrow"></div>
@@ -1599,8 +1623,13 @@
 
     <!-- ---------- METRIC DETAIL (the document + inspector) ---------- -->
     <section id="v-detail" class="wrap" style="display:none">
+      <div class="metric-nav">
       <button class="back" onclick="requestImportView('dashboard')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back to KPIs</button>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Review queue</button>
+        <span id="metric-position" aria-live="polite"></span>
+        <button class="btn" id="metric-prev" aria-label="Previous metric" onclick="stepReview(-1)">‹</button>
+        <button class="btn" id="metric-next" aria-label="Next metric" onclick="stepReview(1)">›</button>
+      </div>
       <div class="head">
         <div><h1 id="d-title">Metric</h1><div class="sub" id="d-sub"></div></div>
         <div class="head-actions">
@@ -1609,6 +1638,7 @@
           <button class="write-only btn" id="d-regen" onclick="regenDetail()">Regenerate</button>
         </div>
       </div>
+      <div class="d-kpi-strip" id="d-kpis" aria-label="Key figures"></div>
       <div class="detail-grid">
         <!-- The commentary is the product: it comes before the charts (docs/ui-standard.md §1). -->
         <div class="panel full">
@@ -1682,16 +1712,17 @@
     <section id="v-analytics" class="wrap" style="display:none">
       <div class="head">
         <div>
-          <h1>Analyze</h1>
-          <div class="sub">Quick estimates and custom KPIs. Every number here is calculated, never written by AI. The forecast and what-if are rough guides, not a plan or a budget.</div>
+          <h1>Analysis</h1>
+          <div class="sub">Project a metric, test an assumption or define a calculation.</div>
         </div>
       </div>
+      <label class="adv-toggle"><input type="checkbox" id="adv-toggle" onchange="setAdvanced(this.checked)"> Show correlations in metric reviews</label>
       <div id="analytics-state"></div>
       <div class="an-split" id="analytics-tools" style="display:none">
         <nav class="an-tools" aria-label="Analysis tools">
-          <button data-tool="0" aria-pressed="true" onclick="anTool(0)"><b>Forecast</b><small>A quick estimate of the next few periods, with a likely range</small></button>
-          <button data-tool="1" aria-pressed="false" onclick="anTool(1)"><b>What-if scenario</b><small>A quick sensitivity check on the latest month</small></button>
-          <button data-tool="2" aria-pressed="false" class="write-only" onclick="anTool(2)"><b>Custom KPI</b><small>A new KPI built from a formula</small></button>
+          <button data-tool="0" aria-pressed="true" onclick="anTool(0)"><b>Forecast</b><small>Estimate future values and a likely range</small></button>
+          <button data-tool="1" aria-pressed="false" onclick="anTool(1)"><b>What-if scenario</b><small>Change an input for the latest close</small></button>
+          <button data-tool="2" aria-pressed="false" class="write-only" onclick="anTool(2)"><b>Custom KPI</b><small>Build a KPI from a formula</small></button>
         </nav>
       <div class="an-grid an-one">
 
@@ -1808,67 +1839,82 @@
     </section>
 
     <!-- ---------- IMPORT ---------- -->
-    <section id="v-import" class="wrap" style="display:none">
-      <div class="head"><div><h1>Import your financials</h1><div class="sub">Any layout works. We detect your columns; you confirm the mapping.</div></div></div>
+    <section id="v-import" class="wrap" data-step="1" style="display:none">
       <div class="pane data-health" id="data-health" style="display:none"></div>
       <div class="pane receipt-pane" id="receipt-pane" style="display:none"></div>
-      <div class="panel erp-panel write-only" id="erp-panel" hidden style="margin-bottom:18px"></div>
-      <h2 class="imp-h" id="imp-h">Import a file</h2>
-      <div class="steps">
-        <span class="step active" id="st-1" aria-current="step">1 · Upload</span>
-        <span class="step" id="st-2">2 · Map columns</span>
-        <span class="step" id="st-3">3 · Pick KPIs</span>
+      <div class="import-intro">
+        <div><h1 id="import-title" tabindex="-1">Import financial data</h1>
+          <p id="import-sub">Choose a file, check the columns and select the metrics to track.</p></div>
+        <button type="button" class="btn" id="imp-restart" onclick="resetImport()" hidden>Change file</button>
+      </div>
+      <div class="steps" role="list" aria-label="Import progress">
+        <span role="listitem" class="step active" id="st-1" aria-current="step">1 · Upload</span>
+        <span role="listitem" class="step" id="st-2">2 · Map columns</span>
+        <span role="listitem" class="step" id="st-3">3 · Select KPIs</span>
       </div>
       <div class="banner info" id="imp-locked" hidden></div>
       <div id="imp-upload" class="write-only">
+        <div class="import-file">
         <div class="ctx-form" id="imp-mode-row">
-          <div><label for="imp-mode" class="lbl">Import as</label>
+          <div><label for="imp-mode" class="lbl">Import into</label>
             <select id="imp-mode" class="pill-btn" onchange="onImportModeChange()">
-              <option value="new">New dataset</option>
-              <option value="join">Add budget to an existing dataset</option>
-              <option value="forecast">Add a forecast to an existing dataset</option>
+              <option value="new">A new dataset</option>
+              <option value="join">An existing dataset · Add a budget</option>
+              <option value="forecast">An existing dataset · Add a forecast</option>
             </select></div>
           <div id="imp-target-wrap" style="display:none">
             <label class="lbl" for="imp-target">Target dataset</label>
             <select id="imp-target" class="pill-btn"></select></div>
         </div>
         <div class="write-only drop" id="drop" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event)">
-          <b>Drag your CSV or Excel here, or browse</b>
-          <small>.csv or .xlsx · NetSuite, QuickBooks &amp; Excel exports · wide or long layout</small><br><br>
+          <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21V4m-7 7 7-7 7 7M5 19v7a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-7"/></svg>
+          <b>Drop a financial export here</b>
+          <small>CSV or Excel workbook (.xlsx)</small>
           <input type="file" id="file-in" accept=".csv,.xlsx" style="display:none" onchange="uploadFile(this.files[0])">
-          <button class="btn" onclick="document.getElementById('file-in').click()">Browse files</button>
-          <button class="linkbtn" style="margin-left:8px" onclick="importSample(this)">or try it with sample data</button>
+          <button class="btn primary" onclick="document.getElementById('file-in').click()">Browse files</button>
         </div>
+        </div>
+        <aside class="file-guide">
+          <h2>Before you upload</h2>
+          <ul>
+            <li>Include a period, metric name and actual value. You can also put dates across the top.</li>
+            <li>Add a budget or forecast to compare performance.</li>
+            <li>Keep department or region columns to see what contributed to a change.</li>
+          </ul>
+          <div><button class="linkbtn" onclick="importSample(this)">Try a sample file</button>
+          <a href="/samples/fpa.csv" download>Download CSV</a></div>
+        </aside>
       </div>
       <div class="write-only" id="imp-map" style="display:none">
-        <button class="back" onclick="resetImport()" style="margin-bottom:12px">Choose a different file</button>
-        <p class="imp-say">We matched each column to what it holds. Check the last column, change anything that's wrong, then confirm.</p>
+        <div id="import-profile" role="status"></div>
         <div class="banner info" id="tpl-banner" style="display:none"></div>
         <div class="banner info" id="map-warnings" style="display:none"></div>
         <div class="banner warn map-totals" id="map-totals" style="display:none"></div>
-        <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
+        <div class="map-options">
           <div id="sheet-pick" style="display:none"><label for="sheet-sel" class="lbl">Sheet</label><select class="pill-btn" id="sheet-sel" onchange="loadSchema()"></select></div>
           <div><label for="layout-sel" class="lbl">Layout</label><select class="pill-btn" id="layout-sel" onchange="renderMap()">
-            <option value="long">One row per month</option><option value="wide">Months across the top</option></select></div>
-          <div><label for="amount-scale" class="lbl">Amounts are in</label><select class="pill-btn" id="amount-scale" title="Filings and management packs often report '$ in thousands'. Currency KPIs are stored as real amounts; percentages and counts are left alone.">
-            <option value="1">Units</option><option value="1000">Thousands ($000)</option><option value="1000000">Millions ($M)</option></select></div>
+            <option value="long">Dates in a column</option><option value="wide">Dates across the top</option></select></div>
+          <div><label for="amount-scale" class="lbl">Currency amounts</label><select class="pill-btn" id="amount-scale" onchange="updateMapHint()" title="Filings and management packs often report '$ in thousands'. Currency KPIs are stored as real amounts; percentages and counts are left alone.">
+            <option value="1">As entered</option><option value="1000">Thousands (×1,000)</option><option value="1000000">Millions (×1,000,000)</option></select></div>
           <div><span class="lbl">File type</span><label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer" title="A raw export from your ERP: one row per account, with an amount or debit and credit columns. You map each account to a P&amp;L line once; next month's file maps itself.">
             <input type="checkbox" id="tb-mode" onchange="renderMap()"> Trial balance or GL export</label></div>
           <div id="map-month-wrap" hidden><label for="map-month" class="lbl">Month these figures are for</label>
             <input class="pill-btn" type="month" id="map-month" oninput="updateMapHint()"></div>
           <div id="imp-suffix-wrap" style="display:none"><label for="imp-suffix" class="lbl" title="If the target dataset's metrics are named '<name> spend_usd' rather than just '<name>', enter the suffix here so budgets attach to the right one.">Metric name suffix (optional)</label>
             <input class="pill-btn" id="imp-suffix" placeholder="e.g. spend_usd" style="width:160px"></div>
-          <div style="flex:1"></div>
-          <label style="font-size:13px;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="save-tpl" checked> Save as template</label>
-          <button class="write-only btn primary" id="imp-confirm-btn" onclick="confirmMapping()">Confirm columns</button>
         </div>
         <div id="map-holder"></div>
         <div id="map-hint" class="banner info" style="display:none;margin-top:12px"></div>
+        <div class="import-actions" id="map-actions">
+          <label><input type="checkbox" id="save-tpl" checked> Remember these columns for future uploads</label>
+          <button class="write-only btn primary" id="imp-confirm-btn" onclick="confirmMapping()">Confirm columns</button>
+        </div>
         <div id="tb-holder" class="tb-holder" style="display:none;margin-top:16px"></div>
       </div>
       <div id="imp-join-result" style="display:none"></div>
       <div class="write-only" id="imp-kpis" style="display:none">
         <div class="banner ok" id="norm-summary"></div>
+        <h2 class="form-title">Dataset settings</h2>
         <div class="ctx-form import-summary-form">
           <div><label class="lbl" for="imp-name">Dataset name</label><input id="imp-name" placeholder="e.g. FY2025 Actuals"></div>
           <div><label class="lbl" for="imp-currency">Currency</label>
@@ -1877,12 +1923,12 @@
               <option value="INR">Indian rupee (₹)</option><option value="JPY">Japanese yen (¥)</option><option value="CAD">Canadian dollar (CA$)</option>
               <option value="AUD">Australian dollar (A$)</option><option value="SGD">Singapore dollar (S$)</option><option value="CHF">Swiss franc (CHF)</option>
             </select></div>
-          <div><label class="lbl" for="imp-domain">What kind of data is this?</label>
+          <div><label class="lbl" for="imp-domain">Data type</label>
             <select id="imp-domain">
-              <option value="fpa">FP&amp;A: financials</option>
-              <option value="marketing">Marketing &amp; Growth: acquisition funnel</option>
+              <option value="fpa">Financial planning</option>
+              <option value="marketing">Marketing and growth</option>
             </select></div>
-          <div><label class="lbl" for="imp-plan-label">The budget column is</label>
+          <div><label class="lbl" for="imp-plan-label">Compare against</label>
             <input id="imp-plan-label" list="plan-labels" value="plan" style="width:150px" title="What the comparison column really is, so commentary doesn't call last year's actuals a budget">
             <datalist id="plan-labels"><option value="plan"><option value="budget"><option value="prior year"><option value="non-GAAP"><option value="guidance"><option value="forecast"></datalist></div>
           <div><label class="lbl" for="imp-threshold">Explain variances over</label>
@@ -1891,7 +1937,8 @@
         </div>
         <div class="banner ok" id="kpi-auto" hidden></div>
         <div id="kpi-detail">
-        <p class="imp-say">Pick the KPIs to track and check how each one is named. <b>Good direction</b> decides whether a fall shows as good (costs) or bad (revenue).</p>
+        <h2 class="form-title">Metric settings</h2>
+        <p class="imp-say">Select the metrics to track. Check which direction is favorable and how to combine periods.</p>
         <div class="kpi-toolbar">
           <div class="kpi-actions"><span>Track</span><button class="linkbtn" onclick="selectKpis(true)">All</button><button class="linkbtn" onclick="selectKpis(false)">None</button>
             <span class="kpi-sep" aria-hidden="true"></span><span>Edit together</span><button class="linkbtn" onclick="selectKpiEdits(true)">All</button><button class="linkbtn" onclick="selectKpiEdits(false)">None</button></div>
@@ -1905,24 +1952,28 @@
         </div>
         <div id="kpi-rows"></div>
         </div>
-        <p id="kpi-selection" role="status">Loading KPI choices…</p>
-        <div class="kpi-finish">
-          <label style="font-size:13px;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="auto-draft" checked> Draft the latest close's commentary</label>
+        <div class="kpi-finish import-actions">
+          <p id="kpi-selection" role="status">Loading KPI choices…</p>
+          <label><input type="checkbox" id="auto-draft"> Draft commentary for the latest close</label>
           <button class="write-only btn primary" id="imp-finish" disabled aria-describedby="kpi-selection" onclick="confirmKpis()">Finish import</button>
         </div>
       </div>
-      <div id="imp-result" style="margin-top:16px"></div>
+      <div id="imp-result" role="status" aria-live="polite"></div>
+      <details class="import-source write-only" id="source-options">
+      <summary>Connect a spreadsheet, QuickBooks or Xero</summary>
+      <div class="panel erp-panel write-only" id="erp-panel" hidden style="margin-bottom:18px"></div>
       <div class="panel sync-panel write-only" id="sync-panel" hidden>
-        <h2>Keep a dataset in sync with a link</h2>
-        <p class="psub">Connect a Google Sheet, a Google Drive file, or any link to a CSV or Excel file, shared as “Anyone with the link can view”. Each sync reads the columns the way an upload does (actuals, budget, forecast, a breakdown) and replaces the dataset's figures; locked closes are left alone.</p>
+        <h2>Sync from a link</h2>
+        <p class="psub">Use a viewable Google Sheets, Drive, CSV or Excel link. Each sync replaces the linked dataset’s figures and leaves locked closes unchanged. Only use links you’re authorized to share.</p>
         <div class="sync-form">
           <div><label class="lbl" for="sync-url">Google Sheet or CSV link</label><input id="sync-url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></div>
           <div><label class="lbl" for="sync-name">Dataset name</label><input id="sync-name" placeholder="e.g. Monthly actuals"></div>
           <button class="btn primary" id="sync-add" onclick="addSyncSource()">Connect</button>
         </div>
         <div id="sync-list"></div>
-        <p class="sync-note">Scheduled syncs run automatically; use Sync now to pull the latest figures immediately.</p>
+        <p class="sync-note">Use Sync now to refresh a connected dataset between scheduled updates.</p>
       </div>
+      </details>
     </section>
 
     <!-- ---------- COST & USAGE ---------- -->
@@ -1989,7 +2040,7 @@
             <div class="bp-prev-firm" id="bp-prev-firm">Closebrief</div>
             <div class="bp-prev-title">Monthly Close Board Pack</div>
             <div class="bp-prev-sub">Deterministic KPIs · Verified Variance Commentary</div>
-            <div class="bp-prev-foot"><span id="bp-prev-foot-txt">Prepared for Leadership</span><span class="nbi-num">LIVE PREVIEW</span></div>
+            <div class="bp-prev-foot"><span id="bp-prev-foot-txt">Prepared for Leadership</span><span class="nbi-num">Live preview</span></div>
           </div>
         </div>
       </div>
@@ -2013,6 +2064,7 @@
     </section>
     <!-- ---------- PLAN & USAGE ---------- -->
     <section id="v-plan" class="wrap" style="display:none">
+      <div class="head"><div><h1>Plan and usage</h1><div class="sub">Review your monthly AI usage and compare workspace plans.</div></div></div>
       <div class="panel" id="plan-summary" style="margin-bottom:18px"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div>
@@ -2070,20 +2122,24 @@
 
     <!-- ---------- ADMIN ---------- -->
     <section id="v-activity" class="wrap" style="display:none">
-      <div class="head"><div><div class="sub">Every approval, edit, import, sync and send in this workspace, newest first. Each entry is chained to the one before it, so a change to a past entry can be detected.</div></div>
+      <div class="head"><div><h1>Activity</h1><div class="sub">Approvals, edits, imports, syncs and deliveries across this workspace, newest first.</div></div>
         <div class="head-actions"><button class="btn admin-only" id="act-verify" onclick="verifyActivity()">Check the log</button></div>
       </div>
       <div id="act-check" role="status"></div>
-      <table class="admin-table act-table"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
-        <tbody id="act-rows"></tbody></table>
+      <div class="table-scroll" role="region" aria-label="Activity history" tabindex="0">
+        <table class="admin-table act-table"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+          <tbody id="act-rows"></tbody></table>
+      </div>
     </section>
 
     <section id="v-admin" class="wrap" style="display:none">
       <div class="head"><div><h1>Users</h1><div class="sub">Everyone who has signed in. Each person works in their own private workspace; roles decide what they can do there.</div></div>
         <div class="head-actions"><button class="write-only btn primary" onclick="inviteUser()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Share sign-in link</button></div>
       </div>
-      <table class="admin-table"><thead><tr><th>Email</th><th>User ID</th><th>Role</th><th>Since</th></tr></thead>
-        <tbody id="admin-rows"></tbody></table>
+      <div class="table-scroll" role="region" aria-label="Workspace users" tabindex="0">
+        <table class="admin-table"><thead><tr><th>Email</th><th>User ID</th><th>Role</th><th>Since</th></tr></thead>
+          <tbody id="admin-rows"></tbody></table>
+      </div>
 
       <div class="panel" id="ws-team-panel" style="margin-top:20px">
         <h2>Workspace members &amp; invites</h2>
@@ -2186,6 +2242,6 @@
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/app.js"></script>
+<script src="/app.js?v=7"></script>
 </body>
 </html>

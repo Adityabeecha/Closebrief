@@ -117,6 +117,7 @@ def ingest_schema(upload_id: str, sheet: str | None = None, _: CurrentUser = Dep
         if suggestion["warnings"]:
             suggestion["confidence"] = "low"
         return {**profile, "suggested_mapping": suggestion["mapping"], "likely_total_rows": preview["likely_total_rows"],
+                "preview": preview["preview"],
                 "mapping_warnings": suggestion["warnings"], "mapping_confidence": suggestion["confidence"]}
     except UploadError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

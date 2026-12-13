@@ -435,7 +435,8 @@ def board_pack(period: str, user: CurrentUser = Depends(require_read)) -> HTMLRe
     try:
         approved, checks = {}, {}
         if ds and granularity == "month":
-            approved = {f["metric"]: f["narrative"] for f in collect_facts(conn, ds, period)}
+            # Monthly facts use source names, while the pack can use a renamed KPI.
+            approved = {f["metric_id"]: f["narrative"] for f in collect_facts(conn, ds, period)}
         elif ds:
             # Commentary is written per month: a quarter or year pack carries the latest
             # month's approved commentary in the period, saying which close it's from.
@@ -444,13 +445,13 @@ def board_pack(period: str, user: CurrentUser = Depends(require_read)) -> HTMLRe
             fiscal = dataset_metadata(conn, ds)["fiscal_year_start"]
             for month in sorted(months_in(period, granularity, fiscal), reverse=True):
                 for f in collect_facts(conn, ds, month):
-                    if f.get("narrative") and f["metric"] not in approved:
-                        approved[f["metric"]] = f"From the {_month_title(month)} close: {f['narrative']}"
-                        checks[f["metric"]] = f.get("faithfulness")
+                    if f.get("narrative") and f["metric_id"] not in approved:
+                        approved[f["metric_id"]] = f"From the {_month_title(month)} close: {f['narrative']}"
+                        checks[f["metric_id"]] = f.get("faithfulness")
         for fact in facts:
-            fact["narrative"] = approved.get(fact["metric"])
-            if fact["metric"] in checks:
-                fact["faithfulness"] = checks[fact["metric"]]
+            fact["narrative"] = approved.get(fact["metric_id"])
+            if fact["metric_id"] in checks:
+                fact["faithfulness"] = checks[fact["metric_id"]]
     finally:
         conn.close()
     meta = {"dataset_name": ds_name}

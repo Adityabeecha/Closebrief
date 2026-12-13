@@ -43,10 +43,11 @@ frame.addEventListener('load', async () => {{
   const win = frame.contentWindow;
   let result;
   if ('{target}' === 'demo-header') {{
-    win.hideLogin();doc.body.classList.add('demo');
+    win.hideLogin();doc.body.classList.add('demo','in-month','v4-overview');
     doc.getElementById('month-head').style.display='';
-    result={{titleTop:doc.getElementById('mh-title').getBoundingClientRect().top,
-            navBottom:doc.querySelector('.mtop').getBoundingClientRect().bottom}};
+    doc.getElementById('ov-progress').innerHTML='<b role="heading" aria-level="1">December close</b>';
+    result={{titleTop:doc.querySelector('#ov-progress b').getBoundingClientRect().top,
+            navBottom:doc.getElementById('ov-bar').getBoundingClientRect().bottom}};
   }} else if ('{target}' === 'detail-polish') {{
     win.renderRootCause({{unit:'USD',primary_factor:'Budget variance'}});
     result=['light','dark'].map(theme=>{{

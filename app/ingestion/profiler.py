@@ -19,6 +19,7 @@ import re
 
 import pandas as pd
 
+from app.compute.cadence import LABELS, month_index, step_of
 from app.ingestion.mapping import (
     MappingError,
     MappingSpec,
@@ -31,10 +32,12 @@ from app.ingestion.mapping import (
 
 def mapping_preview(df: pd.DataFrame, mapping: MappingSpec) -> dict:
     """Schema diagnostics use exactly the import's proposed mapping and rules."""
-    return {"likely_total_rows": likely_total_rows(df, mapping), "mapping_warnings": mapping_warnings(df, mapping)}
+    summary = {"source_rows": len(df)}
+    warnings = mapping_warnings(df, mapping, summary=summary)
+    return {"likely_total_rows": likely_total_rows(df, mapping), "mapping_warnings": warnings, "preview": summary}
 
 
-def mapping_warnings(df: pd.DataFrame, mapping: MappingSpec) -> list[str]:
+def mapping_warnings(df: pd.DataFrame, mapping: MappingSpec, *, summary: dict | None = None) -> list[str]:
     """Preview the same row combination that the confirmed mapping will store."""
     warnings = import_period_warnings(df, mapping)
     # One or two wide columns may not establish a wide-layout guess yet.
@@ -46,20 +49,27 @@ def mapping_warnings(df: pd.DataFrame, mapping: MappingSpec) -> list[str]:
     except MappingError:
         return []  # An incomplete suggestion must still be editable.
     counts = canonical.groupby(["metric", "period"]).size()
+    periods = sorted(set(canonical["period"]))
+    steps = [
+        step_of(month_index(p) for p in group["period"].unique())
+        for _, group in canonical.groupby("metric") if group["period"].nunique() >= 3
+    ]
+    unit = LABELS[min(steps)] if steps else "period"
+    if summary is not None and periods:
+        summary.update(cadence=unit, first_period=periods[0], last_period=periods[-1],
+                       periods=len(periods), figures=len(counts), metrics=int(canonical["metric"].nunique()))
     combined = counts[counts > 1]
     if combined.empty:
         return []
     if mapping.dimension_cols:
-        # Several rows per KPI and month is what a breakdown is: they're added up, and kept by part.
         return [
-            f"Each KPI's {mapping.dimension_cols[0]} rows ({int(combined.max())} at most per month) will be added up "
-            f"to its monthly total, and kept so you can see them under Contributors."
+            f"Each KPI's {mapping.dimension_cols[0]} rows ({int(combined.max())} at most per {unit}) will be added up "
+            "for that period. You can inspect the individual rows under Contributors."
         ]
     dedupe = " Rows with the same row ID are dropped as duplicates first." if mapping.id_col else ""
     return [
-        f"{len(combined)} KPI/month figures have more than one row ({int(combined.sum())} rows in all); "
-        f"they will be added together.{dedupe} A percentage KPI made this way has no value, so it needs one "
-        "row per month."
+        f"{len(combined)} KPI/{unit} figures have more than one row ({int(combined.sum())} rows in all). "
+        f"They will be added together.{dedupe} A percentage KPI needs one row per {unit}."
     ]
 
 # Column-name patterns (case-insensitive)

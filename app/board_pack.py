@@ -119,9 +119,9 @@ def _sparkline(trend: list[dict], w: int = 132, h: int = 34) -> str:
         f'<svg class="spark" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         f'role="img" aria-label="trend">'
         f'{budget}'
-        f'<polyline points="{actual}" fill="none" stroke="#047857" stroke-width="1.8" '
+        f'<polyline points="{actual}" fill="none" stroke="#088561" stroke-width="1.8" '
         f'stroke-linejoin="round" stroke-linecap="round"/>'
-        f'<circle cx="{last[0]}" cy="{last[1]}" r="2.4" fill="#047857"/>'
+        f'<circle cx="{last[0]}" cy="{last[1]}" r="2.4" fill="#088561"/>'
         f'</svg>'
     )
 
@@ -131,21 +131,115 @@ _ASSETS = Path(__file__).resolve().parent.parent / "ui" / "web"
 
 @functools.lru_cache(maxsize=1)
 def _assets_css():
-    return "".join(
-        f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{base64.b64encode((_ASSETS / 'vendor/fonts' / filename).read_bytes()).decode()}) format('woff2');font-weight:100 900}}"
-        for family, filename in (("Schibsted Grotesk", "schibsted-grotesk.woff2"), ("Red Hat Mono", "redhat-mono.woff2"))
+    font_specs = (
+        ("Schibsted Grotesk", "schibsted-grotesk.woff2", "font/woff2", "woff2", "normal", "100 900"),
+        ("Red Hat Mono", "redhat-mono.woff2", "font/woff2", "woff2", "normal", "100 900"),
+        ("Newsreader", "Newsreader.ttf", "font/ttf", "truetype", "normal", "400"),
+        ("Newsreader", "NewsreaderItalic.ttf", "font/ttf", "truetype", "italic", "400"),
     )
+    rules = []
+    for family, filename, mime, fmt, style, weight in font_specs:
+        path = _ASSETS / "vendor/fonts" / filename
+        if not path.is_file():
+            continue
+        b64 = base64.b64encode(path.read_bytes()).decode()
+        rules.append(
+            f"@font-face{{font-family:'{family}';font-style:{style};font-weight:{weight};"
+            f"src:url(data:{mime};base64,{b64}) format('{fmt}')}}"
+        )
+    return "".join(rules)
 
 
 _CSS = """
+:root{
+  --bp-night:#092e2c;
+  --bp-mint:#76f6c3;
+  --bp-accent:#00664b;
+  --bp-ink:#102e2a;
+  --bp-paper:#fafbf8;
+  --bp-card:#ffffff;
+  --bp-line:#dbe4de;
+  --bp-secondary:#465f58;
+  --bp-wash:#dcefe5;
+  --bp-shade:#eff4f0;
+  --bp-bad:#aa4434;
+  --bp-bad-bg:#fdeeed;
+  --bp-warn:#976012;
+  --bp-warn-bg:#fef3dc;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#0b1220;background:#fbfcfd;line-height:1.55;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.pack{max-width:900px;margin:auto;padding:48px;background:white}
-.masthead{display:flex;justify-content:space-between;gap:24px;padding-bottom:40px;border-bottom:1px solid #e6e9ef;margin-bottom:32px}
-.brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800}.brand svg{width:48px;height:48px}.brand span{font-weight:500}
-h1{font-size:38px;letter-spacing:-.035em;line-height:1.1;margin:36px 0 16px}.sub,.meta,.foot{color:#596579;font-size:12px}.meta{text-align:right}.summary{display:flex;gap:16px;margin-bottom:40px}.tile{flex:1;border:1px solid #e6e9ef;border-radius:12px;padding:16px}.k,.section-label{font-size:12px;font-weight:700;color:#344054}.v,.kpi-val,.chip,.meta,.foot,mark,.pill{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums}.v{font-size:24px}.n{font-size:12px;color:#596579}.kpi{border:1px solid #e6e9ef;border-radius:16px;padding:28px;margin:24px 0;break-inside:avoid}.kpi-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kpi-name{font-size:28px;font-weight:750;letter-spacing:-.03em}.cat{font-size:12px;color:#596579}.anom{font-size:12px;color:#c8281c;background:#fdeeed;border-radius:999px;padding:4px 10px}.kpi-val{font-size:36px;margin:24px 0 12px}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{padding:5px 10px;border-radius:8px;font-size:14px}.lbl{font-family:'Schibsted Grotesk',sans-serif;margin-right:6px}.good,mark,.pill.passed{color:#067647;background:#e8f8ef}.bad,.pill.failed{color:#c8281c;background:#fdeeed}.flat,.pill.pending{color:#344054;background:#f1f4f8}.narr{font-size:18px;line-height:1.7;margin:24px 0;max-width:65ch}.muted{color:#596579}mark{padding:1px 4px;border-radius:4px}.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px}.spark{margin-top:12px}.foot{border-top:1px solid #e6e9ef;padding-top:20px;display:flex;justify-content:space-between}
-.exec-sum{border:1px solid #e6e9ef;border-radius:12px;padding:20px 24px;margin:0 0 32px;background:#f8fafc;break-inside:avoid}.exec-sum h2{font-size:15px;font-weight:700;margin-bottom:10px;color:#0b1220}.exec-sum ul{list-style:none;display:flex;flex-direction:column;gap:8px}.exec-sum li{font-size:14px;line-height:1.5;color:#344054}.exec-sum li b{color:#0b1220}.exec-sum .es-num{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px}
-@media print{@page{size:A4 portrait;margin:18mm}body{background:white}.pack{padding:0;max-width:none}.masthead{min-height:205mm;break-after:page;display:block}.meta{text-align:left;margin-top:40px}.kpi{break-before:page;break-inside:avoid;margin:0;border:0;padding:0}.no-print{display:none}}
+body{font-family:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;color:var(--bp-ink);background:var(--bp-paper);line-height:1.56;-webkit-font-smoothing:antialiased;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.pack{max-width:920px;margin:24px auto;background:var(--bp-card);border:1px solid var(--bp-line);border-radius:13px;overflow:hidden}
+.masthead{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:38px 44px 34px;background:linear-gradient(108deg,#103e36 0%,var(--bp-night) 100%);color:#f4faf6}
+.masthead-main{min-width:0;max-width:66ch}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650;letter-spacing:-0.025em;color:#f4faf6;overflow-wrap:anywhere}
+.brand svg{width:30px;height:30px;flex:none}
+.brand span{font-weight:480}
+.masthead h1{font-family:'Newsreader',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(32px,4vw,48px);letter-spacing:-0.03em;line-height:1.06;margin:26px 0 14px;color:var(--bp-mint);overflow-wrap:anywhere}
+.masthead h1::first-line{font-style:normal;color:#ffffff}
+.masthead-lead{font-size:14px;color:#c3dcd4;line-height:1.5}
+.sub{color:#c3dcd4;font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.meta{text-align:right;font-family:'Schibsted Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:#c3dcd4;font-size:12.5px;line-height:1.6;flex:none;max-width:260px;overflow-wrap:anywhere}
+.pack-body{padding:32px 44px 38px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.tile{border:1px solid var(--bp-line);border-radius:10px;padding:15px 17px;background:var(--bp-paper);break-inside:avoid}
+.k{font-size:12px;font-weight:620;color:var(--bp-secondary)}
+.section-label{font-size:13px;font-weight:640;color:var(--bp-secondary);padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--bp-line);break-after:avoid}
+.v,.chip,.pill,mark{font-family:'Schibsted Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.v{font-family:'Newsreader',Georgia,serif;font-size:28px;line-height:1.15;color:var(--bp-ink);margin:6px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.v.v-mover{font-family:'Schibsted Grotesk',sans-serif;font-size:15px;font-weight:640;line-height:1.35}
+.n{font-size:12.5px;color:var(--bp-secondary)}
+.exec-sum{border:1px solid var(--bp-line);border-left:3px solid var(--bp-accent);border-radius:10px;padding:18px 22px;margin:0 0 28px;background:var(--bp-paper);break-inside:avoid}
+.exec-sum h2{font-size:15px;font-weight:650;margin-bottom:10px;color:var(--bp-ink);break-after:avoid}
+.exec-sum ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.exec-sum li{font-size:14px;line-height:1.55;color:var(--bp-secondary);overflow-wrap:anywhere}
+.exec-sum li b{color:var(--bp-ink);font-weight:630}
+.exec-sum .es-num{font-family:'Red Hat Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px;color:var(--bp-ink)}
+.kpi{border-bottom:1px solid var(--bp-line);padding:24px 0;break-inside:avoid}
+.kpi:last-of-type{border-bottom:0}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.kpi-left{min-width:0;flex:1}
+.kpi-right{text-align:right;flex:none}
+.kpi-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;break-after:avoid}
+.kpi-name{font-size:20px;font-weight:650;letter-spacing:-0.022em;color:var(--bp-ink);overflow-wrap:anywhere}
+.cat{font-size:12.5px;color:var(--bp-secondary)}
+.anom{font-size:12px;font-weight:620;color:var(--bp-bad);background:var(--bp-bad-bg);border-radius:6px;padding:3px 9px}
+.kpi-val{font-family:'Newsreader',Georgia,serif;font-size:32px;line-height:1.1;letter-spacing:-0.025em;color:var(--bp-ink);font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:4px 9px;border-radius:6px;font-size:13px;font-weight:600}
+.lbl{font-weight:500;margin-right:6px;opacity:.85}
+.good,mark,.pill.passed{color:var(--bp-accent);background:var(--bp-wash)}
+.bad,.pill.failed{color:var(--bp-bad);background:var(--bp-bad-bg)}
+.flat,.pill.pending{color:var(--bp-secondary);background:var(--bp-shade)}
+.narr{font-size:15.5px;line-height:1.66;margin:16px 0 12px;max-width:68ch;color:var(--bp-ink);overflow-wrap:anywhere}
+.muted{color:var(--bp-secondary)}
+mark{padding:1px 5px;border-radius:4px;font-weight:600}
+.pill{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.spark{display:inline-block;vertical-align:top}
+.foot{border-top:1px solid var(--bp-line);margin-top:28px;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--bp-secondary);font-size:12.5px;break-inside:avoid}
+@media (max-width:680px){
+  .pack{margin:0;border-radius:0;border-inline:0}
+  .masthead{flex-direction:column;align-items:flex-start;padding:26px 20px}
+  .meta{text-align:left;max-width:none}
+  .pack-body{padding:22px 20px 28px}
+  .summary{grid-template-columns:1fr}
+  .kpi-right{text-align:left}
+}
+@media print{
+  @page{size:A4 portrait;margin:16mm}
+  body{background:#ffffff;color:#102e2a}
+  .pack{max-width:none;margin:0;border:0;border-radius:0;overflow:visible}
+  /* Crisp ink-on-paper masthead so print stays 100% legible even with background printing disabled */
+  .masthead{background:#ffffff !important;color:#102e2a !important;border-top:4px solid var(--bp-accent);border-bottom:1px solid #c9d2ce;padding:18px 0 20px;display:flex;align-items:flex-end}
+  .brand,.masthead h1::first-line{color:#102e2a !important}
+  .masthead h1{color:var(--bp-accent) !important}
+  .masthead-lead,.sub,.meta{color:#465f58 !important}
+  .pack-body{padding:20px 0 0}
+  .tile,.exec-sum{background:#ffffff !important;border-color:#c9d2ce}
+  .kpi{padding:16px 0;break-inside:avoid}
+  .section-label,.exec-sum h2,.kpi-head{break-after:avoid}
+  .no-print{display:none !important}
+}
 """
 
 
@@ -226,7 +320,7 @@ def collect_facts(conn, dataset_id: int, period: str, trend_window: int = 12) ->
         rep = rep_map.get(mid)
         trend = trend_map.get(mid, [])[-trend_window:]
         out.append({
-            "metric": r["metric"], "category": r["category"], "period": period,
+            "metric_id": mid, "metric": r["metric"], "category": r["category"], "period": period,
             "value": r["value"], "unit": r["unit"], "currency": currency,
             "direction_good": r["direction_good"],
             "has_data": r["value"] is not None, "is_anomaly": bool(r["is_anomaly"]),
@@ -291,12 +385,13 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
     ws_name = meta.get("workspace_name")
     generated = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
 
+    approved_count = sum(1 for f in with_data if f.get("narrative"))
     tiles = (
         f'<div class="tile"><div class="k">KPIs reported</div><div class="v">{len(with_data)}</div>'
-        f'<div class="n">for {e(title)}</div></div>'
+        f'<div class="n">{approved_count} of {len(with_data)} approved · {e(title)}</div></div>'
         f'<div class="tile"><div class="k">Anomalies</div><div class="v">{len(anomalies)}</div>'
         f'<div class="n">{"flagged this period" if anomalies else "none flagged"}</div></div>'
-        f'<div class="tile"><div class="k">Largest variance</div><div class="v" style="font-size:15px">{top_txt}</div>'
+        f'<div class="tile"><div class="k">Largest variance</div><div class="v v-mover">{top_txt}</div>'
         f'<div class="n">largest % gap to plan</div></div>'
     )
 
@@ -325,11 +420,11 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
                 else '<div class="narr muted">Commentary not approved yet. Only approved commentary goes in the pack.</div>')
         anom = '<span class="anom">Anomaly</span>' if f.get("is_anomaly") else ""
         rows.append(
-            f'<div class="kpi"><div>'
+            f'<div class="kpi"><div class="kpi-top"><div class="kpi-left">'
             f'<div class="kpi-head"><span class="kpi-name">{e(f["metric"])}</span>'
             f'<span class="cat">{e(f.get("category") or "")}</span>{anom}</div>'
             f'<div class="chips">{chips}</div></div>'
-            f'<div><div class="k">Actual</div><div class="kpi-val">{_fmt(f.get("value"), unit, f.get("currency"))}</div>{spark}</div>'
+            f'<div class="kpi-right"><div class="k">Actual</div><div class="kpi-val">{_fmt(f.get("value"), unit, f.get("currency"))}</div>{spark}</div></div>'
             f'{narr}</div>'
         )
     # Executive Summary: top 3-5 movers with deterministic figures + approved first sentence.
@@ -370,31 +465,41 @@ def build_board_pack_html(facts: list[dict], period: str, meta: dict | None = No
     else:
         brand_html = f'<div class="brand">{logo}<div>close<span>brief</span></div></div>'
     accent_css = (
-        f".exec-sum{{border-color:{e(brand_accent)}}}.kpi-head .kpi-name{{color:{e(brand_accent)}}}"
+        f":root{{--bp-accent:{e(brand_accent)};--bp-night:{e(brand_accent)}}}"
+        f".masthead{{background:{e(brand_accent)}}}"
+        f".exec-sum{{border-left-color:{e(brand_accent)}}}"
+        f".kpi-head .kpi-name{{color:{e(brand_accent)}}}"
         if brand_accent and re.fullmatch(r"#[0-9a-fA-F]{6}", brand_accent) else ""
     )
     footer_left = e(brand_footer) if brand_footer else (
         f"{e(brand_name)} — Confidential" if brand_name else "Closebrief — narrative FP&amp;A"
     )
     ws_line = f'<div>{e(str(ws_name))}</div>' if ws_name else ""
+    status_line = (
+        f"Approved · {approved_count} of {len(with_data)} KPIs"
+        if with_data and approved_count == len(with_data)
+        else (f"Draft · {approved_count} of {len(with_data)} approved" if with_data else "Draft · No KPI data")
+    )
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         f"<title>Board Pack — {ds_name} — {e(title)}</title>"
         f"<style>{_assets_css()}{_CSS}{accent_css}</style></head><body><div class=\"pack\">"
-        f'<div class="masthead"><div>'
+        f'<div class="masthead"><div class="masthead-main">'
         f'{brand_html}'
-        f'<h1>{e(title)}<br>Board Pack</h1><p>Every figure computed in code and checked</p>'
-        f'<div class="sub">{ds_name}</div></div>'
+        f'<h1>{e(title)}<br>Board Pack</h1>'
+        f'<p class="masthead-lead">Every figure computed in code and checked</p>'
+        f'<div class="sub">{ds_name} · {status_line}</div></div>'
         f'<div class="meta">{ws_line}<div>Generated {generated}</div>'
         f'<div>Deterministic figures · grounded narratives</div></div></div>'
-        + (f'<div style="border:2px solid #b42e2c;background:#faeeed;color:#7a1d1b;padding:10px 14px;border-radius:8px;'
-           f'margin:0 0 14px;font-weight:600">{e(meta["warning"])}</div>' if meta.get("warning") else '')
+        f'<div class="pack-body">'
+        + (f'<div style="border:2px solid #aa4434;background:#fdeeed;color:#7a1d1b;padding:10px 14px;border-radius:8px;'
+           f'margin:0 0 18px;font-weight:600">{e(meta["warning"])}</div>' if meta.get("warning") else '')
         + f'<div class="summary">{tiles}</div>'
         f'{exec_summary}'
         f'<div class="section-label">KPI detail — ordered by variance vs plan</div>'
         f'{body}'
         f'<div class="foot"><span>{footer_left}</span>'
         f'<span>{e(title)}</span></div>'
-        f"</div></body></html>"
+        f"</div></div></body></html>"
     )

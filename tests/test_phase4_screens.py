@@ -63,5 +63,5 @@ def test_year_to_date_figures_and_fiscal_label():
 def test_forecast_is_a_mapping_role_and_a_join_option():
     assert '"budget","forecast","id"' in JS and 'forecast:"Latest forecast"' in JS
     assert 'forecast_col:by("forecast")[0]||null' in JS
-    assert '<option value="forecast">Add a forecast to an existing dataset</option>' in HTML
+    assert '<option value="forecast">' in HTML
     assert "field:joinWord()" in JS

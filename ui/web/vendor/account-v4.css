@@ -1,0 +1,1395 @@
+/* Closebrief V4 — Account, Onboarding, Settings, Notifications & Activity
+   Scoped strictly to #login-gate, #ov-welcome, #v-costs, #v-plan,
+   #v-notifications, #v-privacy, #v-admin, and #v-activity.
+   Loaded after /vendor/workspace-v4.css and /vendor/reports-v4.css. */
+
+@media screen {
+  /* ========================================================================
+     1. LOGIN GATE (#login-gate)
+     ======================================================================== */
+  #login-gate {
+    background: var(--bg, #fafbf8);
+    color: var(--text, #102e2a);
+    font-family: 'Schibsted Grotesk', var(--font-sans, system-ui, sans-serif);
+  }
+
+  #login-gate :focus-visible {
+    outline: 2px solid var(--accent, #00664b);
+    outline-offset: 2px;
+    border-radius: 5px;
+  }
+
+  #login-gate .lg-left {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: clamp(32px, 4.5vw, 56px) clamp(28px, 4.8vw, 64px);
+    background: var(--bg, #fafbf8) !important;
+  }
+
+  #login-gate .lg-left::before {
+    display: none !important;
+  }
+
+  #login-gate .lg-left .brand {
+    gap: 9px;
+    color: var(--text, #102e2a) !important;
+  }
+
+  #login-gate .lg-left .brand .logo-mark {
+    width: 30px;
+    height: 30px;
+    flex: none;
+  }
+
+  #login-gate .lg-left .logo-mark path:last-child {
+    stroke: var(--text, #102e2a) !important;
+  }
+
+  #login-gate .lg-left .brand b,
+  #login-gate .lg-left .wordmark,
+  #login-gate .lg-left .wordmark span {
+    font-size: 22px;
+    font-weight: 720;
+    letter-spacing: -0.05em;
+    color: var(--text, #102e2a) !important;
+  }
+
+  #login-gate .lg-left h2 {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: clamp(36px, 3.6vw, 48px);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    max-width: 17ch;
+    color: var(--text, #102e2a);
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+
+  #login-gate .lg-left p {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text-2, #405c54);
+    max-width: 48ch;
+  }
+
+  #login-gate .lg-left ul {
+    margin-top: 22px;
+    gap: 11px;
+    max-width: 50ch;
+  }
+
+  #login-gate .lg-left li {
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-2, #405c54);
+  }
+
+  #login-gate .lg-left li svg {
+    width: 17px;
+    height: 17px;
+    margin-top: 3px;
+    stroke: var(--accent, #00664b);
+    flex: none;
+  }
+
+  #login-gate .lg-foot {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line, #dbe4de);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-2, #405c54);
+  }
+
+  #login-gate .lg-foot a {
+    color: var(--accent, #00664b);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  #login-gate .lg-foot a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  #login-gate .lg-right {
+    width: min(450px, 44vw);
+    min-width: 350px;
+    background: var(--surface, #ffffff);
+    border-left: 1px solid var(--line, #dbe4de);
+    box-shadow: none;
+    padding: 32px clamp(26px, 3.6vw, 48px);
+    overflow-y: auto;
+  }
+
+  #login-gate .lg-right h3 {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: clamp(30px, 2.6vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--text, #102e2a);
+  }
+
+  #login-gate .lg-right .psub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-2, #405c54);
+    margin: 6px 0 22px;
+  }
+
+  #login-gate .lg-err {
+    background: var(--exception-wash, #fdeceb);
+    color: var(--exception, #aa4434);
+    border: 1px solid color-mix(in srgb, var(--exception, #aa4434) 40%, transparent);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    font-weight: 560;
+    margin-bottom: 16px;
+  }
+
+  #login-gate .lg-field {
+    margin-bottom: 15px;
+  }
+
+  #login-gate .lg-field label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text, #102e2a);
+    margin-bottom: 6px;
+  }
+
+  #login-gate .lg-field input {
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid var(--line-strong, #b8cac0);
+    border-radius: 7px;
+    font-size: 15px;
+    background: var(--bg, #fafbf8);
+    color: var(--text, #102e2a);
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  #login-gate .lg-field input:focus {
+    border-color: var(--accent, #00664b);
+  }
+
+  #login-gate .lg-field input[aria-invalid="true"] {
+    border-color: var(--exception, #aa4434);
+  }
+
+  #login-gate .lg-ferr {
+    font-size: 13px;
+    font-weight: 560;
+    color: var(--exception, #aa4434);
+    margin-top: 6px;
+  }
+
+  #login-gate .lg-btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 7px;
+    background: var(--accent, #00664b);
+    color: var(--on-accent, #ffffff);
+    border: 1px solid var(--accent, #00664b);
+    font-size: 15px;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  #login-gate .lg-btn:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  #login-gate .lg-btn:not(:disabled):hover {
+    background: var(--accent-hover, #004936);
+    border-color: var(--accent-hover, #004936);
+  }
+
+  #login-gate .lg-or {
+    margin: 16px 0;
+    color: var(--text-2, #405c54);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  #login-gate .lg-or::before,
+  #login-gate .lg-or::after {
+    background: var(--line, #dbe4de);
+  }
+
+  #login-gate .lg-sandbox {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-2, #405c54);
+  }
+
+  #login-gate .lg-sandbox a {
+    color: var(--accent, #00664b);
+    text-underline-offset: 3px;
+  }
+
+  #login-gate .lg-toggle {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line, #dbe4de);
+    font-size: 14px;
+    color: var(--text-2, #405c54);
+  }
+
+  #login-gate .lg-toggle button {
+    min-height: 36px;
+    padding: 4px 6px;
+    font-weight: 620;
+    color: var(--accent, #00664b);
+  }
+
+  /* Secondary entry paths (sample close / guest) visually separated from primary sign-in */
+  #login-gate #lg-demo,
+  #login-gate .lg-guest {
+    margin-top: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong, #b8cac0) !important;
+    background: transparent !important;
+    color: var(--text, #102e2a) !important;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  #login-gate #lg-demo:hover,
+  #login-gate .lg-guest:hover {
+    background: var(--surface-2, #f1f5f1) !important;
+    border-color: var(--accent, #00664b) !important;
+    color: var(--accent, #00664b) !important;
+  }
+
+  #login-gate .lg-note,
+  #login-gate #lg-demo-note {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    color: var(--text-2, #405c54) !important;
+  }
+
+  @media (max-width: 900px) {
+    #login-gate .lg-left {
+      flex: none;
+      padding: 24px clamp(16px, 5vw, 36px) 20px;
+    }
+    #login-gate .lg-left h2 {
+      font-size: clamp(30px, 6vw, 38px);
+      max-width: 22ch;
+      margin-bottom: 10px;
+    }
+    #login-gate .lg-left ul {
+      max-width: none;
+    }
+    #login-gate .lg-right {
+      width: 100%;
+      min-width: 0;
+      border-left: none;
+      border-top: 1px solid var(--line, #dbe4de);
+      padding: 24px clamp(16px, 6vw, 40px) 36px;
+      overflow-y: visible;
+    }
+  }
+
+  @media (max-width: 600px) {
+    #login-gate .lg-left {
+      padding: 20px 16px 16px;
+    }
+    #login-gate .lg-left h2 {
+      font-size: clamp(28px, 8.2vw, 34px);
+    }
+    #login-gate .lg-right {
+      padding: 22px 16px 32px;
+    }
+    #login-gate .lg-right h3 {
+      font-size: 28px;
+    }
+  }
+
+  /* ========================================================================
+     2. FIRST-CLOSE WELCOME CONTAINER (#ov-welcome)
+     ======================================================================== */
+  #ov-welcome {
+    max-width: 720px;
+    margin: 12px 0 0;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    padding: clamp(20px, 2.8vw, 32px);
+    box-shadow: none;
+  }
+
+  #ov-welcome :focus-visible {
+    outline: 2px solid var(--accent, #00664b);
+    outline-offset: 2px;
+    border-radius: 5px;
+  }
+
+  #ov-welcome h1 {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 3.4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--text, #102e2a);
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+  }
+
+  #ov-welcome .welcome-lede {
+    font-size: 15.5px;
+    line-height: 1.58;
+    color: var(--text-2, #405c54);
+    max-width: 56ch;
+    margin: 0 0 20px;
+  }
+
+  #ov-welcome .welcome-steps {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    border-top: 1px solid var(--line, #dbe4de);
+  }
+
+  #ov-welcome .welcome-steps .cl {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line, #dbe4de);
+  }
+
+  #ov-welcome .welcome-steps .box {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line-strong, #b8cac0);
+    background: var(--bg, #fafbf8);
+  }
+
+  #ov-welcome .welcome-steps b {
+    display: block;
+    font-size: 15px;
+    font-weight: 620;
+    color: var(--text, #102e2a);
+    margin-bottom: 2px;
+  }
+
+  #ov-welcome .welcome-steps small {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-2, #405c54);
+  }
+
+  #ov-welcome .welcome-actions {
+    gap: 10px 12px;
+    align-items: center;
+  }
+
+  #ov-welcome .welcome-actions .btn {
+    min-height: 42px;
+    border-radius: 7px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  #ov-welcome .welcome-ro {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-2, #405c54);
+  }
+
+  @media (max-width: 480px) {
+    #ov-welcome {
+      padding: 18px 16px;
+      margin-top: 6px;
+    }
+    #ov-welcome h1 {
+      font-size: clamp(28px, 8.5vw, 34px);
+    }
+    #ov-welcome .welcome-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #ov-welcome .welcome-actions .btn {
+      width: 100%;
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  /* ========================================================================
+     3. SHARED EDITORIAL SYSTEM FOR ACCOUNT, SETTINGS, NOTIFICATIONS & ACTIVITY
+     ======================================================================== */
+  #v-costs,
+  #v-plan,
+  #v-notifications,
+  #v-privacy,
+  #v-admin,
+  #v-activity {
+    font-family: 'Schibsted Grotesk', var(--font-sans, system-ui, sans-serif);
+    color: var(--text, #102e2a);
+    max-width: 1080px;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) :focus-visible {
+    outline: 2px solid var(--accent, #00664b);
+    outline-offset: 2px;
+    border-radius: 5px;
+  }
+
+  /* Keep settings section headings visible and eliminate the empty header gap above Notifications */
+  body.in-settings #v-costs > .head > div:first-child,
+  body.in-settings #v-notifications > .head > div:first-child,
+  body.in-settings #v-admin > .head > div:first-child {
+    display: block;
+  }
+
+  body.in-settings #v-costs > .head,
+  body.in-settings #v-notifications > .head,
+  body.in-settings #v-admin > .head {
+    justify-content: space-between;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) > .head {
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line, #dbe4de);
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) > .head h1 {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 3vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--text, #102e2a);
+    overflow-wrap: anywhere;
+    margin: 0 0 4px;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .sub,
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .psub {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-2, #405c54);
+    max-width: 64ch;
+    overflow-wrap: anywhere;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .panel {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    padding: 20px 22px;
+    box-shadow: none;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .panel h2 {
+    font-size: 17px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--text, #102e2a);
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .panel .psub {
+    margin: 0 0 16px;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .lbl {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text, #102e2a);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) select,
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) textarea {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong, #b8cac0);
+    border-radius: 7px;
+    background: var(--bg, #fafbf8);
+    color: var(--text, #102e2a);
+    font-size: 14.5px;
+    max-width: 100%;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent, #00664b);
+    flex: none;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .btn {
+    min-height: 40px;
+    border-radius: 7px;
+    font-weight: 600;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .nbi-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Calm empty/loading states inside account views */
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .screen-state {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    padding: 18px 20px;
+    text-align: left;
+    max-width: 100%;
+  }
+
+  #v-admin .admin-table .screen-state .btn {
+    background: transparent;
+    color: var(--text, #102e2a);
+    border: 1px solid var(--line-strong, #b8cac0);
+  }
+
+  #v-admin .admin-table .screen-state .btn:hover {
+    background: var(--surface-2, #f1f5f1);
+    border-color: var(--accent, #00664b);
+    color: var(--accent, #00664b);
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .screen-state h3,
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .screen-state b {
+    font-size: 16px;
+    font-weight: 630;
+    color: var(--text, #102e2a);
+    overflow-wrap: anywhere;
+  }
+
+  :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .screen-state p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-2, #405c54);
+    max-width: 56ch;
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================================================
+     4. WORKSPACE & DATA (#v-privacy)
+     ======================================================================== */
+  #v-privacy .panel {
+    margin-bottom: 16px;
+  }
+
+  #v-privacy .panel label.lbl:has(input[type="checkbox"]),
+  #v-privacy .panel label.lbl:has(select) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+    font-weight: 540;
+    color: var(--text, #102e2a);
+  }
+
+  #v-privacy #hs-max {
+    min-height: 36px;
+    padding: 4px 10px;
+    margin: 0 4px;
+  }
+
+  #v-privacy .brand-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.9fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  #v-privacy .brand-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+
+  #v-privacy .brand-form .full {
+    grid-column: 1 / -1;
+  }
+
+  #v-privacy .brand-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #v-privacy #brand-accent-picker {
+    width: 40px;
+    height: 40px;
+    padding: 2px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong, #b8cac0);
+    background: var(--bg, #fafbf8);
+    flex: none;
+    cursor: pointer;
+  }
+
+  #v-privacy .brand-preview {
+    background: var(--bg, #fafbf8);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow: hidden;
+  }
+
+  #v-privacy .bp-prev-bar {
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+    background: var(--accent, #00664b);
+  }
+
+  #v-privacy .bp-prev-firm {
+    font-size: 14.5px;
+    font-weight: 640;
+    text-transform: none;
+    letter-spacing: -0.02em;
+    color: var(--text, #102e2a);
+    overflow-wrap: anywhere;
+  }
+
+  #v-privacy .bp-prev-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: var(--text, #102e2a);
+    margin: 8px 0 4px;
+  }
+
+  #v-privacy .bp-prev-sub {
+    font-size: 13px;
+    color: var(--text-2, #405c54);
+  }
+
+  #v-privacy .bp-prev-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line, #dbe4de);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-2, #405c54);
+    overflow-wrap: anywhere;
+  }
+
+  #v-privacy .bp-prev-foot .nbi-num {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'Schibsted Grotesk', var(--font-sans, sans-serif);
+    font-size: 12px;
+    color: var(--accent, #00664b);
+  }
+
+  #v-privacy #pv-terms {
+    min-height: 112px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  /* Visually separate destructive data-deletion section */
+  #v-privacy > .panel:last-of-type {
+    margin-top: 28px;
+    background: color-mix(in srgb, var(--exception-wash, #fdeceb) 35%, var(--surface, #ffffff));
+    border-color: color-mix(in srgb, var(--exception, #aa4434) 38%, var(--line, #dbe4de));
+    border-left: 3px solid var(--exception, #aa4434);
+  }
+
+  #v-privacy > .panel:last-of-type h2 {
+    color: var(--exception, #aa4434);
+  }
+
+  #v-privacy .btn.danger {
+    border-color: var(--exception, #aa4434);
+    color: var(--exception, #aa4434);
+    background: transparent;
+  }
+
+  #v-privacy .btn.danger:hover {
+    background: var(--exception, #aa4434);
+    color: var(--on-exception, #ffffff);
+  }
+
+  /* ========================================================================
+     5. PLAN & USAGE (#v-plan)
+     ======================================================================== */
+  #v-plan #plan-summary {
+    margin-bottom: 24px !important;
+  }
+
+  #v-plan .plan-usage {
+    display: grid;
+    grid-template-columns: minmax(190px, auto) minmax(0, 1fr);
+    gap: 14px 28px;
+    align-items: center;
+  }
+
+  #v-plan .plan-usage .lbl {
+    margin-bottom: 2px;
+    font-size: 13px;
+    color: var(--text-2, #405c54);
+  }
+
+  #v-plan .plan-usage b {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400 !important;
+    font-size: 30px !important;
+    letter-spacing: -0.025em;
+    color: var(--text, #102e2a);
+  }
+
+  #v-plan .plan-bar-wrap {
+    min-width: 0;
+  }
+
+  #v-plan .plan-bar-wrap > div:first-child {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13.5px;
+    color: var(--text-2, #405c54);
+  }
+
+  #v-plan .plan-bar-wrap .nbi-num {
+    font-family: 'Schibsted Grotesk', var(--font-sans, sans-serif);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text, #102e2a);
+  }
+
+  #v-plan .plan-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-2, #f1f5f1);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  #v-plan .plan-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent, #00664b);
+  }
+
+  #v-plan > div > div > h2 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400 !important;
+    font-size: clamp(28px, 2.8vw, 36px) !important;
+    letter-spacing: -0.028em !important;
+    line-height: 1.1;
+    color: var(--text, #102e2a);
+    margin: 0 0 6px;
+  }
+
+  #v-plan .plan-cadence {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 9px;
+    background: var(--surface, #ffffff);
+  }
+
+  #v-plan .plan-cadence button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-2, #405c54);
+    font-size: 13.5px;
+    font-weight: 560;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #v-plan .plan-cadence button[aria-pressed="true"] {
+    background: var(--select-wash, #dcefe5);
+    color: var(--accent, #00664b);
+    font-weight: 620;
+  }
+
+  #v-plan .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  #v-plan .plan-tier {
+    position: relative;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: none;
+    min-width: 0;
+  }
+
+  #v-plan .plan-tier.featured {
+    border-color: var(--accent, #00664b);
+  }
+
+  /* Calm inline label aligned top-right on desktop so all 4 tier prices sit on one baseline */
+  #v-plan .plan-tier .st-pill {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 620;
+    color: var(--accent, #00664b);
+    gap: 5px;
+  }
+
+  @media (min-width: 960px) {
+    #v-plan .plan-tier .st-pill {
+      position: absolute;
+      top: 22px;
+      right: 18px;
+    }
+    #v-plan .plan-tier.featured h3 {
+      padding-right: 92px;
+    }
+  }
+
+  #v-plan .plan-tier h3 {
+    font-size: 18px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    color: var(--text, #102e2a);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #v-plan .plan-tier > div:not(.plan-price) {
+    font-size: 13px !important;
+    line-height: 1.45;
+    color: var(--text-2, #405c54) !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Clean spacing between currency amount and /mo or forever suffix */
+  #v-plan .plan-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text, #102e2a);
+    font-variant-numeric: tabular-nums;
+    margin: 6px 0 4px;
+  }
+
+  #v-plan .plan-price small {
+    font-family: 'Schibsted Grotesk', var(--font-sans, sans-serif);
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--text-2, #405c54);
+  }
+
+  #v-plan .plan-tier ul {
+    list-style: none;
+    margin: 6px 0 14px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line, #dbe4de);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  #v-plan .plan-tier li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-2, #405c54);
+    padding-left: 15px;
+    position: relative;
+    overflow-wrap: anywhere;
+  }
+
+  #v-plan .plan-tier li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent, #00664b);
+  }
+
+  #v-plan .plan-tier .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ========================================================================
+     6. COST & USAGE (#v-costs)
+     ======================================================================== */
+  #v-costs #costs-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  #v-costs .stat {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: none;
+    min-width: 0;
+  }
+
+  #v-costs .stat-lbl {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 560;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-2, #405c54);
+  }
+
+  #v-costs .stat-lbl svg {
+    width: 15px;
+    height: 15px;
+    stroke: var(--sc, var(--accent, #00664b));
+    flex: none;
+  }
+
+  #v-costs .stat-val {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--text, #102e2a);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  #v-costs .stat-hint {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-2, #405c54);
+    overflow-wrap: anywhere;
+  }
+
+  #v-costs .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #v-costs .detail-grid .panel {
+    min-width: 0;
+  }
+
+  #v-costs .detail-grid .panel.full {
+    grid-column: 1 / -1;
+  }
+
+  #v-costs #costs-latency,
+  #v-costs #costs-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #v-costs .ctx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v-costs .ctx-table th {
+    font-size: 12.5px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-2, #405c54);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line, #dbe4de);
+    white-space: nowrap;
+  }
+
+  #v-costs .ctx-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--line, #dbe4de);
+    color: var(--text, #102e2a);
+    vertical-align: middle;
+  }
+
+  #v-costs .ctx-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* ========================================================================
+     7. NOTIFICATIONS & SCHEDULES (#v-notifications)
+     ======================================================================== */
+  #v-notifications .ctx-form {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    padding: 18px 20px;
+    gap: 12px 16px;
+    box-shadow: none;
+  }
+
+  #v-notifications > h2 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(26px, 2.5vw, 32px) !important;
+    letter-spacing: -0.028em;
+    color: var(--text, #102e2a);
+    margin: 30px 0 4px !important;
+  }
+
+  #v-notifications #nt-list .card,
+  #v-notifications #sch-list .card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: none;
+    flex-wrap: wrap;
+    gap: 10px 14px !important;
+  }
+
+  #v-notifications .nt-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--surface-2, #f1f5f1);
+    color: var(--accent, #00664b);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  #v-notifications .nt-ic svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+  }
+
+  #v-notifications #nt-list .card > div,
+  #v-notifications #sch-list .card > div {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+  }
+
+  #v-notifications #nt-list .card > div > b,
+  #v-notifications #sch-list .card > div > b {
+    font-size: 15px;
+    font-weight: 620;
+    color: var(--text, #102e2a);
+  }
+
+  #v-notifications #nt-list .card > div > div,
+  #v-notifications #sch-list .card > div > div {
+    font-size: 13px !important;
+    line-height: 1.5;
+    word-break: break-word !important;
+    overflow-wrap: anywhere;
+  }
+
+  #v-notifications #nt-list .card label,
+  #v-notifications #sch-list .card label {
+    font-size: 13.5px !important;
+    color: var(--text-2, #405c54) !important;
+    min-height: 36px;
+    cursor: pointer;
+  }
+
+  #v-notifications #nt-list .card .ico,
+  #v-notifications #sch-list .card .ico {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 7px;
+    border: 1px solid var(--line, #dbe4de);
+    background: transparent;
+    color: var(--text-2, #405c54);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #v-notifications #nt-list .card .ico:hover,
+  #v-notifications #sch-list .card .ico:hover {
+    color: var(--exception, #aa4434);
+    border-color: color-mix(in srgb, var(--exception, #aa4434) 45%, var(--line, #dbe4de));
+  }
+
+  /* ========================================================================
+     8. ACTIVITY LOG (#v-activity) & USERS / ADMIN (#v-admin)
+     ======================================================================== */
+  #v-activity #act-check:not(:empty) {
+    margin-bottom: 16px;
+  }
+
+  #v-activity .act-table,
+  #v-admin .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #dbe4de);
+    border-radius: 11px;
+    overflow: hidden;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #v-activity .act-table th,
+  #v-admin .admin-table th {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-2, #405c54);
+    background: var(--surface-2, #f1f5f1);
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line, #dbe4de);
+    white-space: nowrap;
+  }
+
+  #v-activity .act-table td,
+  #v-admin .admin-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line, #dbe4de);
+    color: var(--text, #102e2a);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  #v-activity .act-table tbody tr:last-child td,
+  #v-admin .admin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* Empty / error state inside semantic table: render cleanly without table-cell chrome or clipping */
+  #v-activity .act-table:has(.screen-state),
+  #v-admin .admin-table:has(.screen-state) {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  #v-activity .act-table:has(.screen-state) thead,
+  #v-admin .admin-table:has(.screen-state) thead {
+    display: none;
+  }
+
+  #v-activity .act-table td:has(.screen-state),
+  #v-admin .admin-table td:has(.screen-state) {
+    padding: 0;
+    border: 0;
+  }
+
+  #v-activity .act-table .when {
+    white-space: nowrap;
+    color: var(--text-2, #405c54);
+    font-size: 13px;
+  }
+
+  #v-activity .act-table td small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--text-2, #405c54);
+    overflow-wrap: anywhere;
+  }
+
+  #v-admin .admin-table select {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 13.5px;
+    text-transform: capitalize;
+  }
+
+  #v-admin #ws-team-panel {
+    margin-top: 22px;
+  }
+
+  #v-admin .team-invite-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(140px, 0.7fr) auto;
+    gap: 12px 14px;
+    align-items: end;
+    margin-bottom: 16px;
+  }
+
+  #v-admin #ws-members-wrap,
+  #v-admin #ws-invites-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ========================================================================
+     9. RESPONSIVE BREAKPOINTS (1024, 768, 390, 320px)
+     ======================================================================== */
+  @media (max-width: 900px) {
+    #v-costs .detail-grid {
+      grid-template-columns: 1fr;
+    }
+    #v-privacy .brand-split {
+      grid-template-columns: 1fr;
+    }
+    #v-plan .plan-usage {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .panel {
+      padding: 16px;
+    }
+    #v-privacy .brand-form {
+      grid-template-columns: 1fr;
+    }
+    #v-notifications .ctx-form {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    #v-admin .team-invite-row {
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+    #v-admin .team-invite-row .btn {
+      width: 100%;
+    }
+    :is(#v-activity,#v-admin) .table-scroll {overflow-x:auto;max-width:100%}
+    #v-activity .act-table:not(:has(.screen-state)),
+    #v-admin .admin-table:not(:has(.screen-state)) {
+      display:table;
+      width:100%;
+      min-width:480px;
+    }
+    #v-activity .act-table:has(.screen-state),
+    #v-activity .act-table:has(.screen-state) tbody,
+    #v-activity .act-table:has(.screen-state) tr,
+    #v-activity .act-table:has(.screen-state) td,
+    #v-admin .admin-table:has(.screen-state),
+    #v-admin .admin-table:has(.screen-state) tbody,
+    #v-admin .admin-table:has(.screen-state) tr,
+    #v-admin .admin-table:has(.screen-state) td {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) > .head {
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) > .head h1 {
+      font-size: clamp(28px, 8vw, 34px);
+    }
+    :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .head-actions {
+      width: 100%;
+    }
+    :is(#v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) .head-actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    #v-privacy .panel > div[style*="text-align:right"] .btn,
+    #v-privacy .brand-form .full .btn,
+    #v-notifications .ctx-full .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    #v-notifications #nt-list .card > div,
+    #v-notifications #sch-list .card > div {
+      flex-basis: calc(100% - 50px) !important;
+      min-width: 0;
+    }
+    #v-notifications #nt-list .card .btn.sm {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    #v-plan .plan-cadence {
+      width: 100%;
+    }
+    #v-plan .plan-cadence button {
+      flex: 1 1 auto;
+      text-align: center;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    #v-plan .plan-grid {
+      grid-template-columns: 1fr;
+    }
+    #v-costs #costs-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ========================================================================
+     10. REDUCED MOTION
+     ======================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    :is(#login-gate, #ov-welcome, #v-costs, #v-plan, #v-notifications, #v-privacy, #v-admin, #v-activity) * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

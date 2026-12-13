@@ -157,5 +157,5 @@ def test_prior_month_commentary_carry_forward_and_diff(client):
 
 def test_landing_page_has_anti_hallucination_hero():
     html = Path("ui/web/home.html").read_text(encoding="utf-8")
-    assert "Zero hallucinated numbers" in html
-    assert "Try a live close" in html
+    assert "checks the numbers in each draft" in html
+    assert "Try the sample close" in html and 'href="/app?demo=1"' in html

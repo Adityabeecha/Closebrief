@@ -101,6 +101,20 @@ def test_board_pack_endpoint_returns_html(client):
     assert "<svg" in body
 
 
+def test_board_pack_matches_approved_commentary_by_id_after_rename(client, monkeypatch):
+    from app import board_pack
+    _ingest(client, "period,metric,value,budget\n2025-03,Revenue,124,112\n")
+    facts = client.get("/facts?period=2025-03").json()
+    metric_id = next(f["metric_id"] for f in facts if f["metric"] == "Revenue")
+    monkeypatch.setattr(board_pack, "collect_facts", lambda *args: [
+        {"metric_id": metric_id, "metric": "Sales", "narrative": "Approved sales commentary"},
+        {"metric_id": -1, "metric": "Revenue", "narrative": "Wrong metric commentary"},
+    ])
+    body = client.get("/board-pack?period=2025-03").text
+    assert "Approved sales commentary" in body
+    assert "Wrong metric commentary" not in body
+
+
 def test_board_pack_requires_period(client):
     assert client.get("/board-pack").status_code == 422
 

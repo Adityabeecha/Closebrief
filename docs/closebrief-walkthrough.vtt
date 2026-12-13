@@ -1,0 +1,285 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:04.349
+Closebrief is a month-end reporting
+workspace for finance teams.
+
+00:00:04.349 --> 00:00:07.207
+It helps you answer the
+question that comes after
+
+00:00:07.207 --> 00:00:10.045
+the books are closed.
+What changed, and why?
+
+00:00:11.487 --> 00:00:14.515
+Keep your accounting system
+and your spreadsheets.
+
+00:00:14.515 --> 00:00:16.874
+Bring in the actual numbers and the plan,
+
+00:00:16.874 --> 00:00:19.412
+and Closebrief shows
+you where they differ.
+
+00:00:20.778 --> 00:00:23.951
+The software does the math.
+A writing assistant drafts
+
+00:00:23.951 --> 00:00:27.822
+the explanation using those
+figures and your team's notes.
+
+00:00:27.822 --> 00:00:30.778
+You check the facts and
+decide what to approve.
+
+00:00:31.653 --> 00:00:35.965
+Your approved comments can go into a
+board pack or a leadership digest. That
+
+00:00:35.965 --> 00:00:40.878
+saves you from rewriting the same
+explanation for two different audiences.
+
+00:00:41.778 --> 00:00:45.667
+The public demo is read-only.
+To follow along with edits,
+
+00:00:45.667 --> 00:00:48.953
+use a writable workspace
+and choose the sample data.
+
+00:00:48.953 --> 00:00:51.453
+We'll work through one example together.
+
+00:00:52.820 --> 00:00:55.968
+We've got ten metrics and
+eight drafts left to approve.
+
+00:00:55.968 --> 00:00:59.820
+Let's follow one of those numbers
+all the way to the board pack.
+
+00:01:01.195 --> 00:01:03.843
+In Source data, look for Import a file.
+
+00:01:03.843 --> 00:01:07.645
+To practice without company data,
+choose Try a sample file.
+
+00:01:09.028 --> 00:01:11.659
+Drop in a spreadsheet or a trial balance.
+
+00:01:11.659 --> 00:01:15.338
+You can also connect a Google
+Sheet, or use a read-only
+
+00:01:15.338 --> 00:01:17.953
+accounting connection if
+your plan includes it.
+
+00:01:18.820 --> 00:01:23.227
+Check the period, metric, actuals
+and budget in the right-hand column.
+
+00:01:23.227 --> 00:01:27.593
+For dollars, keep As entered. If the
+file reports amounts in thousands,
+
+00:01:27.593 --> 00:01:30.945
+choose Thousands.
+Then confirm the columns.
+
+00:01:32.362 --> 00:01:35.046
+Name the dataset and
+choose your currency.
+
+00:01:35.046 --> 00:01:38.902
+If you're comparing against a
+forecast, change the label here.
+
+00:01:38.902 --> 00:01:42.762
+Then set the threshold for
+variances that need an explanation.
+
+00:01:43.653 --> 00:01:46.513
+Check the metrics before
+you finish the import.
+
+00:01:46.513 --> 00:01:49.174
+For Operating Expenses, lower is better.
+
+00:01:49.174 --> 00:01:52.553
+Choose Edit metrics if you
+need to change the direction.
+
+00:01:53.945 --> 00:01:58.457
+Here we're using the prepared sample
+close. Choose December at the top.
+
+00:01:58.457 --> 00:02:02.520
+The checklist shows what's done and
+which numbers still need a reason.
+
+00:02:03.403 --> 00:02:06.416
+Open Source data.
+Check that every metric has
+
+00:02:06.416 --> 00:02:09.703
+an actual and a budget for
+the period you're reviewing.
+
+00:02:11.070 --> 00:02:15.911
+In the Review queue, start with the anomaly.
+Operating expenses are flagged.
+
+00:02:15.911 --> 00:02:19.445
+Select that row to see the
+figures behind the alert.
+
+00:02:20.320 --> 00:02:23.187
+We spent two point zero
+five million dollars,
+
+00:02:23.187 --> 00:02:25.964
+against a plan of two
+point one five million.
+
+00:02:25.964 --> 00:02:30.570
+That's four point five percent under
+plan, using the unrounded amounts.
+
+00:02:31.945 --> 00:02:34.831
+Follow the green line
+against the dashed budget.
+
+00:02:34.831 --> 00:02:39.170
+A favorable result can still be
+unusual. What changed this month?
+
+00:02:40.070 --> 00:02:43.912
+If you need help, choose Ask
+stakeholder. Edit the question,
+
+00:02:43.912 --> 00:02:48.220
+create a seven-day link, and send it
+to the person who knows the answer.
+
+00:02:49.612 --> 00:02:53.715
+Suppose facilities confirms the
+office refit moved to January.
+
+00:02:53.715 --> 00:02:55.962
+Type that here and save the reason.
+
+00:02:55.962 --> 00:02:59.537
+Leave the recurring option
+off for a one-time delay.
+
+00:03:00.403 --> 00:03:02.781
+Open Close notes to see the source.
+
+00:03:02.781 --> 00:03:06.257
+The note is tagged to Operating
+Expenses for December.
+
+00:03:06.257 --> 00:03:09.978
+That keeps the explanation with
+the right metric and month.
+
+00:03:10.862 --> 00:03:14.873
+Back on the metric, choose
+Regenerate after saving context.
+
+00:03:14.873 --> 00:03:17.595
+Closebrief calculates
+the figures in code.
+
+00:03:17.595 --> 00:03:21.162
+The writing assistant uses
+those facts and your notes.
+
+00:03:22.528 --> 00:03:25.297
+Check the highlighted
+figures against the data.
+
+00:03:25.297 --> 00:03:27.554
+Then read the explanation yourself.
+
+00:03:27.554 --> 00:03:31.328
+A correct number doesn't tell you
+whether the savings will last.
+
+00:03:32.195 --> 00:03:37.003
+Choose Edit to fix the wording. In our
+example, say the work was postponed.
+
+00:03:37.003 --> 00:03:41.195
+Calling it a permanent saving would
+give the board the wrong impression.
+
+00:03:42.570 --> 00:03:46.004
+Use History to check earlier
+versions. Request changes if
+
+00:03:46.004 --> 00:03:50.470
+anything is missing, or approve
+the draft when you're satisfied.
+
+00:03:51.862 --> 00:03:54.783
+Open Digest to preview
+the biggest movements.
+
+00:03:54.783 --> 00:03:58.542
+With only two items approved,
+this preview is incomplete.
+
+00:03:58.542 --> 00:04:01.837
+Go back to the Review queue
+or get an approval link.
+
+00:04:02.737 --> 00:04:05.974
+Once every draft is approved,
+choose Send to leadership.
+
+00:04:05.974 --> 00:04:09.427
+Check the recipients. Here,
+no channel is connected,
+
+00:04:09.427 --> 00:04:12.712
+so we can mark it as sent
+without sending a message.
+
+00:04:14.112 --> 00:04:17.965
+Open Board pack. Check the
+period and the approval count.
+
+00:04:17.965 --> 00:04:21.087
+Only approved commentary
+goes into the report.
+
+00:04:21.987 --> 00:04:26.248
+Use Present for the meeting.
+Under Export, you can print to PDF,
+
+00:04:26.248 --> 00:04:30.812
+download a memo, slides or a workbook,
+or get the auditor workpaper.
+
+00:04:32.195 --> 00:04:36.561
+Once everything is approved and shared,
+return to Overview. Choose Lock
+
+00:04:36.561 --> 00:04:41.045
+this close to protect the figures
+and commentary from later imports.
+
+00:04:42.445 --> 00:04:45.672
+Now try the sample close.
+Pick one exception,
+
+00:04:45.672 --> 00:04:48.920
+find the reason, and follow
+it all the way to the board.

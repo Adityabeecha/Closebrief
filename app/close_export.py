@@ -178,10 +178,15 @@ def _receipts(book, conn, ds):
         _row(sheet, [receipt["created_at"], receipt["kind"], receipt["filename"], report.get("rows_read"), report.get("rows_kept")])
     if receipts:
         _row(sheet, [None])
-        for cell in _row(sheet, ["KPI", "Months", "Actual total", "Budget total", "Rows"]):
+        headers = ["KPI", "Periods", "Basis", "Actual", "Budget", "Forecast", "Source rows"]
+        for cell in _row(sheet, headers):
             cell.font = Font(bold=True)
-        for total in receipts[0]["kpi_totals"]:
-            _row(sheet, [total["metric"], total["periods"], _number(total["value_total"]), _number(total["budget_total"]), total["rows"]])
+            sheet.column_dimensions[cell.column_letter].width = 19
+        for item in receipts[0]["kpi_summary"]:
+            amounts = [_number(item[k], item["unit"]) for k in ("value", "budget", "forecast")]
+            cells = _row(sheet, [item["metric"], item["periods"], item["basis"], *amounts, item["rows"]])
+            for cell in cells[3:6]:
+                cell.number_format = _format(item["unit"], None)
     sheet.column_dimensions["A"].width = 30
     sheet.column_dimensions["C"].width = 45
 

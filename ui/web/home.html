@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,779 +7,688 @@
 <meta name="description" content="Connect QuickBooks Online, Xero, or upload your trial balance. Closebrief computes every variance, PVM bridge, and GL reclassification deterministically in code—AI writes only the words, and every figure is verified before anyone reads it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Closebrief — Board-ready close commentary in 10 minutes">
-<meta property="og:description" content="Deterministic month-end variance commentary for Fractional CFOs, CAS firms, and Controllers. Zero hallucinated numbers, read-only ERP sync, client names redacted before AI.">
+<meta property="og:description" content="Review variances, collect explanations and prepare a board pack. Closebrief checks the numbers in each draft against your financial data.">
 <meta property="og:url" content="https://closebrief.onrender.com/">
 <meta property="og:image" content="https://closebrief.onrender.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Closebrief: Board-ready close commentary in 10 minutes. Zero hallucinated numbers.">
+<meta property="og:image:alt" content="Closebrief — Review actuals against plan and prepare board commentary.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://closebrief.onrender.com/og.png">
 <link rel="canonical" href="https://closebrief.onrender.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Closebrief","url":"https://closebrief.onrender.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Board-ready month-end variance commentary: every KPI, variance, PVM bridge, and GL reclassification computed in code, AI drafts the prose, and every figure is verified.","image":"https://closebrief.onrender.com/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="13" fill="%23092e2c"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2376f6c3" stroke-width="5.5" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23f4faf6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/redhat-mono.woff2" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="/vendor/fonts/Newsreader.ttf" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="/vendor/fonts/NewsreaderItalic.ttf" crossorigin>
 <script>
   (function(){
     var h=location.hash;
-    if(/^#(metric=|dashboard|digest|context|analytics|review|import|costs|notifications|admin|portfolio|invite=)\b/.test(h))location.replace("/app"+h);
-    try{var t=localStorage.getItem("cb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}
+    if(/^#(?:(?:metric|invite|month|tab|settings)=|(?:dashboard|digest|context|analytics|review|import|costs|notifications|admin|portfolio|library|analyze|data)(?:$|&))/.test(h))location.replace("/app"+h);
+    try{
+      var t=localStorage.getItem("cb-theme");
+      if(t==="light"||t==="dark"){
+        document.documentElement.setAttribute("data-theme",t);
+      }else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){
+        document.documentElement.setAttribute("data-theme","dark");
+      }else{
+        document.documentElement.setAttribute("data-theme","light");
+      }
+    }catch(e){}
   })();
 </script>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/site.css">
+<script defer src="/vendor/public.js?v=5"></script>
 <style>
-  /* ---- True Dual-Theme System (Night Close <-> Ledger Daylight) ---- */
-  :root,
-  :root[data-theme="dark"]{
-    --p-bg:#070B0E;
-    --p-bg-alt:#0C1216;
-    --p-surface:#10181D;
-    --p-surface-2:#162128;
-    --p-stage:linear-gradient(145deg, #112228 0%, #091317 100%);
-    --p-line:#1D2B33;
-    --p-line-strong:#2B3E49;
-    --p-text:#F2F6F7;
-    --p-text-2:#A5B8C0;
-    --p-text-3:#6F848D;
-    --p-accent:#2DD48F;
-    --p-accent-hover:#52E3A6;
-    --p-on-accent:#04150E;
-    --p-accent-wash:rgba(45,212,143,.14);
-    --p-danger:#FF6B6B;
-    --p-danger-wash:rgba(255,107,107,.14);
-    --p-review:#F5B749;
-    --p-select:#8CC8FF;
-    --p-select-wash:rgba(140,200,255,.14);
-    --p-shadow:0 32px 80px -30px rgba(0,0,0,.85);
-    --p-nav-scroll:rgba(7,11,14,.88);
-    --p-feat-bg:#14252C;
-    --p-feat-text:#F2F6F7;
-    --p-feat-muted:#A5B8C0;
-    --p-bento-tint:#0E161B;
-    --p-wm:rgba(242,246,247,.065);
-    --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out:cubic-bezier(0.77, 0, 0.175, 1);
-    --text-heading:clamp(1.95rem, 3.3vw, 2.85rem);
-    --text-body:1.0625rem;
-    --text-sm:0.875rem;
-  }
-  :root[data-theme="light"]{
-    --p-bg:#FFFFFF;
-    --p-bg-alt:#F4F6F5;
-    --p-surface:#FFFFFF;
-    --p-surface-2:#EDF1EF;
-    --p-stage:linear-gradient(145deg, #253835 0%, #132120 100%);
-    --p-line:#DCE3E0;
-    --p-line-strong:#C2CDC8;
-    --p-text:#0B1417;
-    --p-text-2:#44565B;
-    --p-text-3:#697B80;
-    --p-accent:#0A7A4B;
-    --p-accent-hover:#08613B;
-    --p-on-accent:#FFFFFF;
-    --p-accent-wash:#E1F4EC;
-    --p-danger:#C8281C;
-    --p-danger-wash:#FCE8E6;
-    --p-review:#B45309;
-    --p-select:#2563EB;
-    --p-select-wash:#E8F0FF;
-    --p-shadow:0 28px 68px -32px rgba(11,20,23,.22);
-    --p-nav-scroll:rgba(255,255,255,.90);
-    --p-feat-bg:#0B191E;
-    --p-feat-text:#F2F6F7;
-    --p-feat-muted:#A5B8C0;
-    --p-bento-tint:#F6F8F7;
-    --p-wm:rgba(11,20,23,.06);
-  }
-
-  /* Smooth Night <-> Light transitions (explicit properties only) */
-  body, header, section, footer, .stage-mat, .bento-card, .wp, .tier, .free-strip, .life-card, .tele-box {
-    transition:background-color 260ms var(--ease-out), color 260ms var(--ease-out), border-color 260ms var(--ease-out);
-  }
-
-  body{background:var(--p-bg);color:var(--p-text);font-size:var(--text-body)}
-  h1,h2,h3{color:var(--p-text);text-wrap:balance}
-  h1{
-    font-size:clamp(2.85rem, 5.4vw, 4.75rem);
-    font-weight:750;
-    line-height:0.99;
-    letter-spacing:-0.042em;
-    max-width:14ch;
-  }
-  h2{
-    font-size:var(--text-heading);
-    font-weight:750;
-    line-height:1.06;
-    letter-spacing:-0.036em;
-  }
-  h2 .muted{color:var(--p-text-3);font-weight:600}
-  h3{
-    font-size:var(--text-body);
-    font-weight:750;
-    line-height:1.3;
-    letter-spacing:-0.015em;
-  }
-  .sec{padding:112px 0}
-  .sec.alt{background:var(--p-bg-alt);border-top:1px solid var(--p-line);border-bottom:1px solid var(--p-line)}
-  .sec-sub{margin-top:14px;font-size:var(--text-body);line-height:1.6;color:var(--p-text-2);max-width:54ch}
-
-  /* Scroll-reveal choreography (emil-design-eng: subtle, fast, GPU-only) */
-  .rv{opacity:1;transform:none;transition:opacity 440ms var(--ease-out), transform 440ms var(--ease-out)}
-  .js-anim .rv{opacity:0;transform:translateY(14px)}
-  .js-anim .rv.in{opacity:1;transform:translateY(0)}
-  .js-anim .rv.d1{transition-delay:60ms}
-  .js-anim .rv.d2{transition-delay:120ms}
-  .js-anim .rv.d3{transition-delay:180ms}
-
-  /* ---- Header ---- */
-  .site-nav{position:fixed;left:0;right:0;background:transparent;border-bottom:1px solid transparent}
-  .site-nav.scrolled{background:var(--p-nav-scroll);border-bottom-color:var(--p-line)}
-  .site-nav .wordmark{color:var(--p-text)}
-  .site-nav .nav-links a{color:var(--p-text-2)}
-  .site-nav .nav-links a[aria-current="page"]{color:var(--p-text);background:var(--p-surface-2)}
-  @media(hover:hover) and (pointer:fine){
-    .site-nav .nav-links a:hover{color:var(--p-text);background:var(--p-surface-2)}
-  }
-  .site-nav .icon-btn{border-color:var(--p-line);color:var(--p-text-2)}
-  .site-nav .btn.ghost{color:var(--p-text);border-color:var(--p-line-strong)}
-  .site-nav .btn.primary{background:var(--p-accent);color:var(--p-on-accent);border-color:var(--p-accent)}
-  .site-nav .logo-check{stroke:var(--p-text)}
-
-  /* ---- SECTION 1: ASYMMETRIC ARCHITECTURAL HERO ---- */
-  .hero{padding:128px 0 84px;background:var(--p-bg)}
-  .hero-top{
+  /* ---- Hero (47% / 53% split, overall ~1180px) ---- */
+  .home-v4 .v4-hero{
     display:grid;
-    grid-template-columns:1.25fr 0.85fr;
-    gap:48px;
-    align-items:end;
-  }
-  .hero-top>*{min-width:0}
-  .hero-right{padding-bottom:6px}
-  .hero-sub{font-size:1.125rem;line-height:1.58;color:var(--p-text-2);max-width:44ch}
-  .hero-ctas{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
-  .hero-ctas .btn.primary{background:var(--p-accent);color:var(--p-on-accent);border-color:var(--p-accent)}
-  .hero-note{margin-top:12px;font-size:var(--text-sm);color:var(--p-text-3)}
-
-  /* Architectural Matte Backdrop framing the real product UI */
-  .stage-mat{
-    margin-top:48px;
-    padding:36px 36px 0;
-    border-radius:18px;
-    background:var(--p-stage);
-    border:1px solid var(--p-line);
-    overflow:hidden;
-    position:relative;
-  }
-  .stage-mat::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
-    background-size:24px 24px;
-    opacity:.65;
-  }
-  .product-frame{
-    position:relative;z-index:2;
-    border-radius:12px 12px 0 0;
-    border:1px solid rgba(255,255,255,.12);border-bottom:none;
-    background:var(--p-surface);
-    box-shadow:0 -12px 64px -16px rgba(0,0,0,.6);
-    overflow:hidden;
-  }
-  .product-frame img,.product-frame video{width:100%;height:auto;display:block}
-  .product-frame video{display:none;background:#000}
-  .product-frame.playing .shot-dark,.product-frame.playing .shot-light{display:none}
-  .product-frame.playing video{display:block}
-
-  /* Animated Deterministic Signal-Flow Strip */
-  .flow-strip{
-    margin-top:44px;
-    padding:28px 0 0;
-    border-top:1px solid var(--p-line);
-    display:grid;
-    grid-template-columns:1fr 56px auto 56px 1fr;
-    gap:12px;
+    grid-template-columns:minmax(0, 47fr) minmax(0, 53fr);
+    gap:5%;
     align-items:center;
+    padding:clamp(48px, 5.6vw, 92px) 0 clamp(52px, 5.8vw, 88px);
   }
-  .flow-col{display:flex;flex-wrap:wrap;gap:8px}
-  .flow-col.right{justify-content:flex-end}
-  .flow-node{
-    font-size:13.5px;font-weight:550;color:var(--p-text-2);
-    padding:7px 12px;border-radius:8px;
-    background:var(--p-surface);border:1px solid var(--p-line);
-    transition:border-color 180ms var(--ease-out), color 180ms var(--ease-out);
-  }
-  @media(hover:hover) and (pointer:fine){
-    .flow-node:hover{border-color:var(--p-line-strong);color:var(--p-text)}
-  }
-  .flow-node.ok{color:var(--p-accent);border-color:color-mix(in srgb,var(--p-accent) 38%,var(--p-line));background:var(--p-accent-wash)}
-  .flow-wire{width:100%;height:20px;display:block;overflow:visible}
-  .flow-wire .wire-bg{stroke:var(--p-line-strong);stroke-width:1.5;fill:none}
-  .flow-wire .wire-sig{
-    stroke:var(--p-accent);stroke-width:2;fill:none;
-    stroke-dasharray:14 46;
-    animation:wireFlow 2.6s linear infinite;
-  }
-  @keyframes wireFlow{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
-  .flow-core{
-    display:flex;align-items:center;gap:12px;
-    padding:10px 18px;border-radius:10px;
-    background:var(--p-surface-2);border:1px solid var(--p-line-strong);
-    font-size:var(--text-sm);font-weight:700;color:var(--p-text);
-    white-space:nowrap;
-  }
-  .flow-pulse{
-    width:8px;height:8px;border-radius:50%;background:var(--p-accent);
-    box-shadow:0 0 0 4px var(--p-accent-wash);
-  }
-
-  /* ---- SECTION 2: SIGNATURE CHROMATIC PEAK — EMERALD-INK VERIFICATION LEDGER ---- */
-  .ink-band{
-    padding:116px 0;
-    background:linear-gradient(180deg, #041912 0%, #051F16 55%, #041510 100%);
-    color:#F2F7F5;
-    border-top:1px solid rgba(45,212,143,.18);
-    border-bottom:1px solid rgba(45,212,143,.18);
-    position:relative;
-    overflow:hidden;
-  }
-  .ink-band::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background-image:radial-gradient(rgba(45,212,143,.09) 1px, transparent 1px);
-    background-size:28px 28px;
-    mask-image:linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 70%);
-    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 70%);
-  }
-  .ink-band .wrap{position:relative;z-index:2}
-  .ink-band h2{color:#F2F7F5}
-  .ink-band h2 .muted{color:#7FA496}
-  .ink-band .sec-sub{color:#A8C2B8}
-
-  .proof-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
-  .scen-tabs{
-    display:inline-flex;gap:4px;padding:4px;border-radius:10px;
-    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  }
-  .scen-btn{
-    padding:8px 14px;border-radius:7px;border:none;background:transparent;
-    color:#A8C2B8;font-size:var(--text-sm);font-weight:650;cursor:pointer;
-    transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .scen-btn:active{transform:scale(0.97)}
-  .scen-btn[aria-selected="true"]{background:#2DD48F;color:#04150E}
-  @media(hover:hover) and (pointer:fine){
-    .scen-btn:not([aria-selected="true"]):hover{color:#F2F7F5;background:rgba(255,255,255,.07)}
-  }
-
-  .audit-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;
-    transition:opacity 170ms var(--ease-out), filter 170ms var(--ease-out);
-  }
-  .audit-grid.swap{opacity:.55;filter:blur(2px)}
-  .audit-grid>*{min-width:0}
-  .audit-card{
-    background:rgba(6,29,22,.82);
-    border:1px solid rgba(255,255,255,.11);
-    border-radius:14px;
-    padding:28px 30px;display:flex;flex-direction:column;gap:18px;
-  }
-  .audit-card.verified{
-    background:rgba(8,38,28,.94);
-    border-color:rgba(45,212,143,.45);
-    box-shadow:0 24px 60px -32px rgba(0,0,0,.7);
-  }
-  .audit-top{display:flex;justify-content:space-between;align-items:center;font-size:var(--text-sm);font-weight:650}
-  .audit-top .lbl{color:#8AA89D}
-  .audit-top .st-bad{color:#FF7B7B}
-  .audit-top .st-ok{color:#2DD48F}
-  .audit-prose{font-size:1.125rem;line-height:1.68;color:#F2F7F5}
-  .audit-card.rejected .audit-prose{color:#B9CFC6}
-  .f-ok,.f-bad{
-    font-family:var(--font-mono);font-variant-numeric:tabular-nums;
-    font-size:0.9em;font-weight:650;padding:2px 7px;border-radius:6px;
-  }
-  .f-ok{background:rgba(45,212,143,.16);color:#42E5A0}
-  .f-bad{background:rgba(255,107,107,.16);color:#FF8484;text-decoration:line-through}
-  .audit-checks{
-    margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);
-    list-style:none;display:flex;flex-direction:column;gap:8px;
-    font-size:var(--text-sm);
-  }
-  .audit-checks li{display:flex;align-items:center;gap:8px}
-  .audit-checks svg{width:15px;height:15px;flex:none}
-  .audit-card.rejected .audit-checks li{color:#FF8484}
-  .audit-card.verified .audit-checks li{color:#42E5A0}
-
-  /* Adyen-inspired Monumental Tabular Proof Ledger */
-  .proof-ledger{
-    margin-top:64px;
-    border-top:1px solid rgba(255,255,255,.14);
-  }
-  .pl-row{
-    display:grid;
-    grid-template-columns:1.1fr 1.2fr auto;
-    align-items:baseline;
-    gap:24px;
-    padding:22px 0;
-    border-bottom:1px solid rgba(255,255,255,.12);
-  }
-  .pl-label{
-    font-family:var(--font-mono);
-    font-size:12.5px;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color:#7FA496;
-  }
-  .pl-desc{font-size:var(--text-sm);color:#B9CFC6;max-width:46ch}
-  .pl-val{
-    font-family:var(--font-mono);
-    font-variant-numeric:tabular-nums;
-    font-size:clamp(2.2rem, 4.2vw, 3.6rem);
-    font-weight:700;
+  .home-v4 .v4-pitch h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(48px, 5.4vw, 78px);
+    line-height:1.02;
     letter-spacing:-0.04em;
-    line-height:1;
-    color:#F2F7F5;
-    text-align:right;
+    color:var(--ink);
+    text-wrap:balance;
+    margin:0;
   }
-  .pl-val .em{color:#2DD48F}
+  .home-v4 .v4-pitch p{
+    max-width:455px;
+    font-size:17.5px;
+    line-height:1.6;
+    color:var(--secondary);
+    letter-spacing:-0.014em;
+    margin:22px 0 30px;
+    text-wrap:pretty;
+  }
+  .home-v4 .v4-pitch-actions{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px 24px;
+  }
+  .home-v4 .v4-pitch-actions .v4-btn{min-height:48px;padding-inline:20px}
 
-  /* ---- SECTION 3: ZOOMED MICRO-UI CAPABILITY BENTO ---- */
-  .bento-grid{
-    margin-top:44px;
-    display:grid;
-    grid-template-columns:repeat(12, 1fr);
-    gap:20px;
+  /* ---- Flat Pine Interactive Panel ---- */
+  .home-v4 .v4-pine-panel{
+    background:var(--night);
+    color:var(--bright);
+    border-radius:13px;
+    min-width:0;
+    overflow:hidden;
+    padding:0 6%;
   }
-  .bento-card{
-    background:var(--p-bento-tint);
-    border:1px solid var(--p-line);
-    border-radius:16px;
-    padding:28px;
+  .home-v4 .v4-pine-panel :focus-visible{outline-color:var(--mint)}
+  .home-v4 .v4-panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:64px;
+    border-bottom:1px solid rgba(255,255,255,0.18);
+    font-size:15px;
+    font-weight:620;
+    color:#f5fff8;
+  }
+  .home-v4 .v4-panel-head span{
+    color:#c1d9d0;
+    font-size:13px;
+    font-weight:460;
+  }
+  .home-v4 .v4-stage{
     display:flex;
     flex-direction:column;
-    justify-content:space-between;
-    gap:22px;
-    overflow:hidden;
-    transition:border-color 200ms var(--ease-out), transform 200ms var(--ease-out);
+    min-height:392px;
+    padding:24px 0 20px;
   }
+  .home-v4 .v4-stage-pane{
+    display:none;
+    flex-direction:column;
+    flex:1;
+  }
+  .home-v4 .v4-stage-pane.active{display:flex}
+  .home-v4 .v4-stage-kicker{
+    font-size:15px;
+    font-weight:500;
+    color:#d7e9e1;
+    margin:0;
+  }
+  .home-v4 .v4-amount-line{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(34px, 3.4vw, 52px);
+    line-height:1.08;
+    letter-spacing:-0.032em;
+    color:#ffffff;
+    margin:10px 0 16px;
+  }
+  .home-v4 .v4-chart-head{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    font-size:13px;
+    color:#d4e9e2;
+    margin-bottom:10px;
+  }
+  .home-v4 .v4-chart-head span{display:inline-flex;align-items:center;gap:7px}
+  .home-v4 .v4-chart-head .unit{margin-left:auto;color:#b6cdc6}
+  .home-v4 .v4-leg{width:18px;border-top:2px solid var(--mint)}
+  .home-v4 .v4-leg.plan{border-top:2px dashed #96b4ac}
+  .home-v4 .v4-chart-wrap{
+    width:100%;
+    height:156px;
+    margin-bottom:8px;
+  }
+  .home-v4 .v4-chart-wrap svg{width:100%;height:100%;display:block;overflow:visible}
+  .home-v4 .v4-chart-wrap text{font-family:var(--sans);font-size:12.5px;fill:#b8d4cb;font-weight:520}
+  .home-v4 .v4-chart-wrap text.end-actual{font-size:13px;fill:var(--mint);font-weight:660}
+  .home-v4 .v4-chart-wrap text.end-plan{font-size:13px;fill:#e2f2ec;font-weight:620}
+
+  .home-v4 .v4-owner-meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:20px 0 14px;
+    font-size:13.5px;
+    color:#d0e4da;
+  }
+  .home-v4 .v4-avatar{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:#f1e0cb;
+    color:#614327;
+    font-size:12px;
+    font-weight:650;
+    display:grid;
+    place-items:center;
+    flex:none;
+  }
+  .home-v4 .v4-quote{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(22px, 2.05vw, 30px);
+    line-height:1.36;
+    letter-spacing:-0.015em;
+    color:#ffffff;
+    margin:0;
+  }
+  .home-v4 .v4-stage-note{
+    margin-top:14px;
+    font-size:13px;
+    color:#9ec0b6;
+  }
+  .home-v4 .v4-stage-cta{
+    margin-top:auto;
+    padding-top:16px;
+    color:var(--mint);
+    font-size:14px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    width:fit-content;
+    background:none;
+    border:0;
+    text-decoration:none;
+    cursor:pointer;
+  }
+  .home-v4 .v4-stage-cta svg{width:15px;height:15px;transition:transform 160ms var(--ease-out)}
   @media(hover:hover) and (pointer:fine){
-    .bento-card:hover{border-color:var(--p-line-strong)}
+    .home-v4 .v4-stage-cta:hover{text-decoration:underline;text-underline-offset:4px}
+    .home-v4 .v4-stage-cta:hover svg{transform:translateX(2px)}
   }
-  .bento-card.span-7{grid-column:span 7}
-  .bento-card.span-5{grid-column:span 5}
-  .bento-card.span-6{grid-column:span 6}
-  .bento-copy h3{font-size:1.25rem;letter-spacing:-0.02em;margin-bottom:6px}
-  .bento-copy p{font-size:var(--text-sm);color:var(--p-text-2);line-height:1.58;max-width:44ch}
 
-  /* Micro-UI 1: Interactive Formula Engine */
-  .mu-box{
-    background:var(--p-surface);
-    border:1px solid var(--p-line);
-    border-radius:12px;
-    padding:18px;
+  .home-v4 .v4-panel-tabs{
+    display:flex;
+    align-items:center;
+    gap:28px;
+    border-top:1px solid rgba(255,255,255,0.18);
   }
-  .mu-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-  .mu-chip{
-    font-family:var(--font-mono);font-size:12.5px;font-weight:600;
-    padding:6px 11px;border-radius:8px;border:1px solid var(--p-line);
-    background:var(--p-bg-alt);color:var(--p-text-2);cursor:pointer;
-    transition:background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .mu-chip:active{transform:scale(0.97)}
-  .mu-chip[aria-pressed="true"]{background:var(--p-accent-wash);color:var(--p-accent);border-color:color-mix(in srgb,var(--p-accent) 45%,var(--p-line))}
-  .mu-code{
-    font-family:var(--font-mono);font-size:13px;line-height:1.6;
-    padding:14px 16px;border-radius:8px;
-    background:var(--p-bg-alt);border:1px solid var(--p-line);
-    color:var(--p-text);
-  }
-  .mu-code .k{color:var(--p-text-3)}
-  .mu-code .v{color:var(--p-accent);font-weight:700}
-
-  /* Micro-UI 2: Read-Only ERP Switchboard */
-  .mu-list{display:flex;flex-direction:column;gap:8px}
-  .mu-row{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:11px 14px;border-radius:9px;
-    background:var(--p-bg-alt);border:1px solid var(--p-line);
-    font-size:13.5px;
-  }
-  .mu-row b{color:var(--p-text);font-weight:650}
-  .mu-scope{
-    font-family:var(--font-mono);font-size:12px;font-weight:600;
-    color:var(--p-accent);background:var(--p-accent-wash);
-    padding:3px 8px;border-radius:6px;white-space:nowrap;
-  }
-  .mu-scope.zero{color:var(--p-text-2);background:var(--p-surface-2)}
-
-  /* Micro-UI 3: Interactive Live Redaction Toggle */
-  .redact-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-  .redact-lbl{font-size:12.5px;font-weight:650;color:var(--p-text-3)}
-  .redact-toggle{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:6px 12px;border-radius:8px;border:1px solid var(--p-line-strong);
-    background:var(--p-bg-alt);color:var(--p-text);font-size:12.5px;font-weight:650;cursor:pointer;
-    transition:background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .redact-toggle:active{transform:scale(0.97)}
-  .redact-toggle[aria-pressed="true"]{background:var(--p-accent-wash);border-color:var(--p-accent);color:var(--p-accent)}
-  .redact-sample{
-    font-size:14.5px;line-height:1.65;color:var(--p-text-2);
-    padding:14px 16px;border-radius:8px;background:var(--p-bg-alt);border:1px solid var(--p-line);
-  }
-  .r-tok{
-    font-family:var(--font-mono);font-size:0.92em;font-weight:650;
-    padding:2px 6px;border-radius:5px;
-    background:var(--p-surface-2);color:var(--p-text);
-    transition:background-color 200ms var(--ease-out), color 200ms var(--ease-out);
-  }
-  .r-tok.masked{background:var(--p-accent-wash);color:var(--p-accent)}
-
-  /* Micro-UI 4: Month-End Resolved Checklist */
-  .res-list{display:flex;flex-direction:column;gap:8px}
-  .res-item{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
-    padding:11px 14px;border-radius:9px;
-    background:var(--p-bg-alt);border:1px solid var(--p-line);
-    font-size:13.5px;
-  }
-  .res-left{display:flex;align-items:center;gap:10px;min-width:0}
-  .res-chk{
-    width:18px;height:18px;border-radius:5px;flex:none;
-    background:var(--p-accent-wash);color:var(--p-accent);
-    display:grid;place-items:center;
-  }
-  .res-chk svg{width:12px;height:12px}
-  .res-old{color:var(--p-text-3);text-decoration:line-through;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .res-new{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--p-accent);white-space:nowrap}
-
-  /* ---- SECTION 4: FRAMED INTERACTIVE WORKBENCH ---- */
-  .bench-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
-  .clip-tabs{position:relative;display:inline-flex;background:var(--p-surface-2);border:1px solid var(--p-line);padding:4px;border-radius:10px}
-  .clip-base,.clip-active{display:flex;gap:4px}
-  .clip-active{
-    position:absolute;inset:4px;pointer-events:none;background:var(--p-text);border-radius:7px;
-    clip-path:inset(0 66% 0 0 round 7px);
-    transition:clip-path 260ms var(--ease-out);
-  }
-  .ctab-btn,.ctab-ghost{padding:9px 16px;font-size:var(--text-sm);font-weight:650;border:none;background:transparent;cursor:pointer;white-space:nowrap}
-  .ctab-btn{color:var(--p-text-2)}
-  .ctab-ghost{color:var(--p-bg)}
-
-  .bench-mat{
-    padding:28px;border-radius:18px;background:var(--p-stage);border:1px solid var(--p-line);
-  }
-  .stage-view{display:none}
-  .stage-view.active{display:block;animation:paneIn 220ms var(--ease-out)}
-  @keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-  .stage-shot{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
-  .stage-shot img{width:100%;display:block}
-
-  /* Interactive Working Paper (#wp-demo) */
-  .wp{
-    background:var(--p-surface);color:var(--p-text);
-    border:1px solid var(--p-line-strong);border-radius:12px;overflow:hidden;
-    box-shadow:0 24px 60px -24px rgba(0,0,0,.55);
-  }
-  .wp-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    padding:12px 20px 0;background:var(--p-bg-alt);border-bottom:1px solid var(--p-line);
-  }
-  .wp-title{font-size:var(--text-sm);font-weight:650;color:var(--p-text);padding-bottom:12px}
-  .wp-tabs{display:flex;gap:6px}
-  .wp-tab{
-    font-size:var(--text-sm);font-weight:650;padding:8px 12px 12px;
-    border:none;border-bottom:2px solid transparent;background:transparent;
-    color:var(--p-text-2);cursor:pointer;transition:color 160ms var(--ease-out), border-color 160ms var(--ease-out);
-  }
-  .wp-tab[aria-selected="true"]{color:var(--p-text);border-bottom-color:var(--p-accent)}
-  .wp-body{display:grid;grid-template-columns:235px 1fr 235px}
-  .wp-body>*{min-width:0}
-  .wp-side{padding:16px;background:var(--p-bg-alt);border-right:1px solid var(--p-line);display:flex;flex-direction:column;gap:4px}
-  .wp-side-lbl{font-size:12.5px;font-weight:700;color:var(--p-text-3);margin:10px 6px 4px}
-  .wp-side-lbl:first-child{margin-top:0}
-  .wp-row{
-    width:100%;text-align:left;background:transparent;border:none;cursor:pointer;
-    display:flex;justify-content:space-between;align-items:center;gap:8px;
-    padding:7px 9px;border-radius:8px;font-size:var(--text-sm);color:var(--p-text-2);
-    transition:background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .wp-row:active{transform:scale(0.98)}
-  @media(hover:hover) and (pointer:fine){.wp-row:hover{background:var(--p-surface);color:var(--p-text)}}
-  .wp-row.active{background:var(--p-select-wash);color:var(--p-text);font-weight:650}
-  .wp-row .val{font-family:var(--font-mono);font-size:13px}
-  .wp-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px}
-  .wp-dot.exc{background:var(--p-danger)}
-  .wp-dot.rev{background:var(--p-review)}
-  .wp-dot.ver{background:var(--p-accent)}
-  .wp-main{padding:26px 28px;transition:filter 160ms var(--ease-out), opacity 160ms var(--ease-out)}
-  .wp-main.morph{filter:blur(2px);opacity:.65}
-  .wp-pane{display:none}
-  .wp-pane.active{display:block}
-  .wp-h3{font-size:21px;font-weight:750;color:var(--p-text);margin-bottom:4px}
-  .wp-meta{font-size:var(--text-sm);color:var(--p-text-3);margin-bottom:16px}
-  .wp-prose{font-size:var(--text-body);line-height:1.7;color:var(--p-text);padding:18px 20px;background:var(--p-bg-alt);border:1px solid var(--p-line);border-radius:10px}
-  .wp .f-ok{background:var(--p-accent-wash);color:var(--p-accent)}
-  .wp .f-ok[data-trace]{cursor:pointer;transition:background-color 150ms var(--ease-out), color 150ms var(--ease-out)}
-  .wp .f-ok[data-trace].lit{background:var(--p-accent);color:var(--p-on-accent)}
-  .wp-notes{margin-top:16px;display:flex;flex-wrap:wrap;gap:16px;font-size:var(--text-sm);color:var(--p-text-2)}
-  .wp-notes .ok{color:var(--p-accent);font-weight:650}
-  .wp-notes .rev{color:var(--p-review);font-weight:650}
-  .wp-right{padding:18px;border-left:1px solid var(--p-line);background:var(--p-bg-alt)}
-  .wp-kv{display:flex;justify-content:space-between;padding:8px 8px;margin:0 -8px;border-radius:6px;border-bottom:1px solid var(--p-line);font-size:var(--text-sm);transition:background-color 150ms var(--ease-out), transform 150ms var(--ease-out)}
-  .wp-kv:last-of-type{border-bottom:none}
-  .wp-kv.lit{background:var(--p-accent-wash);transform:translateX(3px)}
-  .wp-kv span{color:var(--p-text-3)}
-  .wp-kv b{font-family:var(--font-mono);font-weight:650;color:var(--p-text)}
-  .wp-kv b.bad{color:var(--p-danger)}
-  .wp-kv b.ok{color:var(--p-accent)}
-  .wp-tip{margin-top:14px;font-size:var(--text-sm);color:var(--p-text-3)}
-
-  /* ---- SECTION 5: HORIZONTAL 6-STAGE CLOSE TIMELINE ---- */
-  .rail-wrap{position:relative;margin-top:40px}
-  .rail-track{
-    display:grid;grid-template-columns:repeat(6,1fr);
-    border-bottom:1px solid var(--p-line);
+  .home-v4 .v4-panel-tabs button{
     position:relative;
+    min-height:54px;
+    background:none;
+    border:0;
+    padding:0;
+    font-size:14px;
+    font-weight:540;
+    color:#c1d9d0;
+    cursor:pointer;
+    transition:color 150ms ease;
   }
-  .rail-bar{
-    position:absolute;bottom:-1px;left:0;height:2px;width:16.666%;
-    background:var(--p-accent);
-    transform:translateX(200%);
-    transition:transform 260ms var(--ease-out);
-    pointer-events:none;
+  .home-v4 .v4-panel-tabs button[aria-selected="true"]{color:#ffffff;font-weight:600}
+  .home-v4 .v4-panel-tabs button[aria-selected="true"]::before{
+    content:'';
+    position:absolute;
+    top:-1px;
+    left:0;
+    right:0;
+    height:2px;
+    background:var(--mint);
   }
-  .rail-btn{
-    text-align:left;background:transparent;border:none;padding:14px 12px 18px;cursor:pointer;
-    color:var(--p-text-3);position:relative;transition:color 160ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .rail-btn:active{transform:scale(0.98)}
-  .rail-btn span{display:block;font-family:var(--font-mono);font-size:12px;margin-bottom:4px}
-  .rail-btn b{font-size:var(--text-body);font-weight:700}
-  .rail-btn[aria-selected="true"]{color:var(--p-text)}
-  .rail-btn[aria-selected="true"] span{color:var(--p-accent)}
-
-  .life-card{
-    margin-top:28px;display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;
-    padding:34px;border-radius:16px;background:var(--p-surface);border:1px solid var(--p-line);
-    transition:opacity 160ms var(--ease-out), background-color 260ms var(--ease-out), border-color 260ms var(--ease-out);
-  }
-  .life-card.swap{opacity:.6}
-  .life-card>*{min-width:0}
-  .life-h3{font-size:clamp(1.5rem, 2.3vw, 1.95rem);font-weight:750;letter-spacing:-.03em;color:var(--p-text)}
-  .life-sub{margin-top:10px;color:var(--p-text-2)}
-  .life-bullets{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:10px}
-  .life-bullets li{display:flex;align-items:flex-start;gap:10px;font-size:var(--text-sm);color:var(--p-text-2)}
-  .life-bullets svg{width:16px;height:16px;color:var(--p-accent);flex:none;margin-top:3px}
-  .life-foot{margin-top:22px}
-  .life-foot .btn.link{color:var(--p-accent)}
-
-  .tele-box{background:var(--p-bg-alt);border:1px solid var(--p-line);border-radius:12px;padding:22px}
-  .tele-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--p-line);font-size:var(--text-sm)}
-  .tele-head b{color:var(--p-text)}
-  .tele-head span{color:var(--p-accent);font-weight:650}
-  .tele-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-  .tele-stat{padding:12px;border-radius:8px;background:var(--p-surface);border:1px solid var(--p-line)}
-  .tele-stat span{display:block;font-size:12px;color:var(--p-text-3)}
-  .tele-stat b{font-family:var(--font-mono);font-size:20px;color:var(--p-text)}
-  .tele-rows{margin-top:14px;display:flex;flex-direction:column;gap:6px}
-  .tele-row{display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;background:var(--p-surface);font-size:13.5px}
-  .tele-row span:first-child{color:var(--p-text-2)}
-  .tele-row .val{font-family:var(--font-mono);font-weight:600;color:var(--p-accent)}
-
-  /* ---- SECTION 6: PRICING ---- */
-  .price-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:40px}
-  .cadence-wrap{display:inline-flex;gap:4px;padding:4px;background:var(--p-surface-2);border:1px solid var(--p-line);border-radius:10px}
-  .cadence-btn{
-    display:inline-flex;align-items:center;gap:8px;font-size:var(--text-sm);font-weight:650;
-    padding:8px 14px;border-radius:7px;border:none;background:transparent;color:var(--p-text-2);cursor:pointer;
-    transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .cadence-btn:active{transform:scale(0.97)}
-  .cadence-btn[aria-pressed="true"]{background:var(--p-surface);color:var(--p-text);box-shadow:0 2px 8px rgba(0,0,0,.1)}
-  .save-note{color:var(--p-accent);font-weight:700}
-
-  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .price-grid>*{min-width:0}
-  .tier{
-    background:var(--p-surface);color:var(--p-text);border:1px solid var(--p-line);
-    border-radius:16px;padding:30px 26px;display:flex;flex-direction:column;gap:14px;
-  }
-  .tier.featured{
-    background:var(--p-feat-bg);color:var(--p-feat-text);border-color:var(--p-accent);
-  }
-  .tier-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-  .tier h3{color:inherit;font-size:20px}
-  .tier-badge{font-size:13px;font-weight:700;color:#2DD48F;white-space:nowrap}
-  .tier-for,.tier-note{font-size:var(--text-sm);color:var(--p-text-3)}
-  .tier.featured .tier-for,.tier.featured .tier-note{color:var(--p-feat-muted)}
-  .tier-price{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:42px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
-  .tier-price small{font-family:var(--font-sans);font-size:var(--text-sm);font-weight:500;opacity:.7;margin-left:2px}
-  .tier ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;flex:1}
-  .tier li{font-size:var(--text-sm);line-height:1.5;color:var(--p-text-2);padding-left:22px;position:relative}
-  .tier.featured li{color:var(--p-feat-text)}
-  .tier li::before{
-    content:"";position:absolute;left:0;top:3px;width:15px;height:15px;background-color:var(--p-accent);
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / contain;
-    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") no-repeat center / contain;
-  }
-  .tier.featured li::before{background-color:#2DD48F}
-  .tier .btn.ghost{color:var(--p-text);border-color:var(--p-line-strong)}
-  .tier.featured .btn.primary{background:#2DD48F;color:#04150E;border-color:#2DD48F}
-
-  .free-strip{
-    margin-top:22px;padding:20px 24px;background:var(--p-surface);border:1px solid var(--p-line);
-    border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  }
-  .free-strip p{font-size:var(--text-body);color:var(--p-text-2)}
-  .free-strip b{color:var(--p-text)}
-  .free-strip .btn.ghost{color:var(--p-text);border-color:var(--p-line-strong)}
-
-  /* ---- SECTION 7: FAQ ---- */
-  .faq-grid{display:grid;grid-template-columns:4fr 8fr;gap:64px;align-items:start}
-  .faq-grid>*{min-width:0}
-  .faq-grid .btn.link{color:var(--p-accent);margin-top:18px}
-  .faq-list{border-top:1px solid var(--p-line)}
-  .faq-list details{border-bottom:1px solid var(--p-line);interpolate-size:allow-keywords}
-  .faq-list details::details-content{
-    opacity:0;block-size:0;overflow:clip;
-    transition:block-size 220ms var(--ease-out), opacity 180ms ease, content-visibility 220ms allow-discrete;
-  }
-  .faq-list details[open]::details-content{opacity:1;block-size:auto}
-  .faq-list summary{
-    list-style:none;cursor:pointer;padding:20px 0;
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    font-size:var(--text-body);font-weight:650;color:var(--p-text);
-  }
-  .faq-list summary::-webkit-details-marker{display:none}
-  .faq-list summary svg{width:18px;height:18px;color:var(--p-text-3);flex:none;transition:transform 180ms var(--ease-out)}
-  .faq-list details[open] summary svg{transform:rotate(180deg)}
-  .faq-a{padding:0 0 22px;font-size:var(--text-body);line-height:1.65;color:var(--p-text-2);max-width:64ch}
-  .faq-a a{color:var(--p-accent)}
-
-  /* ---- SECTION 8: CLOSING & ARCHITECTURAL FOOTER ---- */
-  .closing-band{
-    background:linear-gradient(180deg, #041912 0%, #06251B 100%);
-    color:#F2F7F5;
-    border-top:1px solid rgba(45,212,143,.22);
-    padding:104px 0;text-align:center;
-  }
-  .closing-band h2{color:#F2F7F5;max-width:18ch;margin:0 auto}
-  .closing-band p{margin:16px auto 0;color:#A8C2B8;max-width:50ch}
-  .closing-ctas{margin-top:28px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
-  .closing-ctas .btn.primary{background:#2DD48F;color:#04150E;border-color:#2DD48F}
-  .closing-ctas .btn.ghost{color:#F2F7F5;border-color:rgba(255,255,255,.24)}
-
-  .site-foot{background:var(--p-bg);border-top:1px solid var(--p-line);overflow:hidden}
-  .site-foot .wordmark{color:var(--p-text)}
-  .site-foot .logo-check{stroke:var(--p-text)}
-  .site-foot .foot-col h3,.site-foot .foot-copy{color:var(--p-text-3)}
-  .site-foot .foot-col a,.site-foot .foot-brand p{color:var(--p-text-2)}
   @media(hover:hover) and (pointer:fine){
-    .site-foot .foot-col a:hover{color:var(--p-text)}
+    .home-v4 .v4-panel-tabs button:hover{color:#ffffff}
   }
-  .foot-monument{
-    margin-top:52px;
-    padding-top:24px;
-    border-top:1px solid var(--p-line);
-    font-size:clamp(4rem, 15.8vw, 13.5rem);
-    font-weight:800;
-    letter-spacing:-0.06em;
-    line-height:0.84;
-    color:var(--p-wm);
-    user-select:none;
-    text-align:center;
+
+  /* ---- Supported Data Sources Strip ---- */
+  .home-v4 .v4-sources{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    padding:28px 0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    font-size:15.5px;
+    font-weight:580;
+    color:var(--ink);
+  }
+  .home-v4 .v4-sources h2{
+    font-family:var(--sans);
+    font-size:14.5px;
+    font-weight:480;
+    letter-spacing:0;
+    color:var(--secondary);
+    margin:0;
+  }
+
+  /* ---- Report Extract Section ---- */
+  .home-v4 .v4-report-sec{
+    display:grid;
+    grid-template-columns:minmax(0, 4.2fr) minmax(0, 5fr);
+    gap:6%;
+    align-items:center;
+    padding:clamp(64px, 7vw, 100px) 0;
+  }
+  .home-v4 .v4-display{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(34px, 3.8vw, 52px);
+    line-height:1.08;
+    letter-spacing:-0.032em;
+    color:var(--ink);
+    margin:0;
+  }
+  .home-v4 .v4-report-copy p{
+    color:var(--secondary);
+    font-size:16.5px;
+    line-height:1.66;
+    max-width:42ch;
+    margin:20px 0 26px;
+  }
+  .home-v4 .v4-extract{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:26px 30px;
+  }
+  .home-v4 .v4-extract-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    color:var(--secondary);
+  }
+  .home-v4 .v4-extract-org{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:630;
+    color:var(--ink);
+  }
+  .home-v4 .v4-extract-title{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(28px, 3vw, 38px);
+    line-height:1.12;
+    letter-spacing:-0.025em;
+    color:var(--ink);
+    margin:24px 0 16px;
+  }
+  .home-v4 .v4-extract-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 0;
+    border-top:1px solid var(--line);
+  }
+  .home-v4 .v4-extract-row b{
+    display:block;
+    font-size:14.5px;
+    font-weight:620;
+    color:var(--ink);
+  }
+  .home-v4 .v4-extract-row span{
+    font-size:13.5px;
+    color:var(--secondary);
+    font-variant-numeric:tabular-nums;
+  }
+  .home-v4 .v4-spark{width:76px;height:24px;flex:none;color:var(--chart)}
+  .home-v4 .v4-extract-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--quiet);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ---- Walkthrough Video Section (preserved & styled in V4) ---- */
+  .home-v4 .v4-tour-sec{
+    padding:clamp(56px, 6vw, 84px) 0;
+    border-top:1px solid var(--line);
+  }
+  .home-v4 .v4-tour-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+  }
+  .home-v4 .v4-tour-head p{
+    color:var(--secondary);
+    font-size:16px;
+    max-width:52ch;
+    margin-top:10px;
+  }
+  .home-v4 .v4-tour-frame{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:11px;
+    overflow:hidden;
+  }
+  .home-v4 .tour-screen{position:relative;background:#092e2c}
+  .home-v4 .tour-screen video{width:100%;height:auto;display:block;background:#092e2c}
+  .home-v4 .tour-open{
+    position:absolute;
+    left:27%;
+    width:46%;
+    top:58%;
+    height:15%;
+    border-radius:999px;
+  }
+  .home-v4 .tour-open:focus-visible,.home-v4 .tour-open:hover{outline:3px solid #ffffff}
+  .home-v4 .tour-jumps{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 8px;
+    padding:10px 14px;
+    border-top:1px solid var(--line);
+    background:var(--card);
+  }
+  .home-v4 .tour-jumps button,.home-v4 .tour-jumps a{
+    padding:8px 12px;
+    min-height:40px;
+    font-family:var(--sans);
+    font-size:13.5px;
+    font-weight:560;
+    color:var(--secondary);
+    background:none;
+    border:0;
+    border-radius:6px;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    transition:background-color 150ms ease, color 150ms ease;
+  }
+  .home-v4 .tour-jumps a{margin-left:auto;color:var(--accent);font-weight:620}
+  @media(hover:hover) and (pointer:fine){
+    .home-v4 .tour-jumps button:hover{background:var(--shade);color:var(--ink)}
+    .home-v4 .tour-jumps a:hover{text-decoration:underline;text-underline-offset:4px}
+  }
+
+  /* ---- Pricing Section (V4 ledger rows) ---- */
+  .home-v4 .v4-pricing{
+    padding:clamp(60px, 6.5vw, 88px) 0;
+    border-top:1px solid var(--line);
+  }
+  .home-v4 .v4-pricing-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .home-v4 .v4-switch{
+    display:inline-flex;
+    gap:4px;
+    padding:4px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--card);
+  }
+  .home-v4 .v4-switch button{
+    min-height:38px;
+    padding:0 16px;
+    border:0;
+    border-radius:6px;
+    background:transparent;
+    color:var(--secondary);
+    font-size:14px;
+    font-weight:580;
+    cursor:pointer;
+    transition:background-color 150ms ease, color 150ms ease;
+  }
+  .home-v4 .v4-switch button[aria-pressed="true"]{
+    background:var(--wash);
+    color:var(--accent);
+    font-weight:620;
+  }
+
+  .home-v4 .v4-plan-row{
+    display:grid;
+    grid-template-columns:minmax(0, 1.15fr) minmax(0, 1.15fr) auto auto;
+    align-items:center;
+    gap:14px 24px;
+    padding:24px 0;
+    border-top:1px solid var(--line);
+  }
+  .home-v4 .v4-plan-row h3{
+    font-size:18px;
+    font-weight:630;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+    margin:0;
+  }
+  .home-v4 .v4-plan-row .v4-plan-for{
+    font-size:14px;
+    color:var(--secondary);
+    margin-top:3px;
+  }
+  .home-v4 .v4-plan-limits{
+    font-size:14.5px;
+    color:var(--secondary);
+  }
+  .home-v4 .v4-plan-price{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
     white-space:nowrap;
   }
+  .home-v4 .v4-plan-price b{
+    font-size:20px;
+    font-weight:640;
+    color:var(--ink);
+  }
+  .home-v4 .v4-plan-price .v4-per{
+    font-size:14px;
+    color:var(--secondary);
+  }
+  .home-v4 .v4-plan-price .v4-billed{
+    display:block;
+    font-size:13px;
+    color:var(--quiet);
+    margin-top:2px;
+  }
+  .home-v4 .v4-plan-action .v4-btn{min-height:40px;padding:0 15px;font-size:14px}
 
-  /* Modal (Emil scale(0.95) entry, faster exit) */
-  .modal-bg{
-    position:fixed;inset:0;background:rgba(7,11,14,.72);
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;
-    opacity:0;pointer-events:none;transition:opacity 160ms var(--ease-out);
+  .home-v4 .v4-free-strip{
+    margin-top:16px;
+    padding:18px 22px;
+    border-radius:10px;
+    background:var(--shade);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
   }
-  .modal-bg.open{opacity:1;pointer-events:auto;transition:opacity 220ms var(--ease-out)}
-  .modal{
-    background:var(--p-surface);color:var(--p-text);
-    border:1px solid var(--p-line-strong);border-radius:16px;
-    max-width:480px;width:100%;padding:28px;box-shadow:var(--p-shadow);
-    transform:scale(0.95);transition:transform 160ms var(--ease-out);
+  .home-v4 .v4-free-strip h3{
+    font-size:15.5px;
+    font-weight:630;
+    color:var(--ink);
+    margin:0;
   }
-  .modal-bg.open .modal{transform:scale(1);transition:transform 220ms var(--ease-out)}
-  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-  .modal p{font-size:var(--text-sm);line-height:1.6;color:var(--p-text-2);margin-bottom:16px}
-  .modal-box{
-    padding:12px 14px;background:var(--p-bg-alt);border:1px solid var(--p-line);border-radius:8px;
-    font-family:var(--font-mono);font-size:var(--text-sm);
-    display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;
-  }
-  .modal-actions{display:flex;gap:10px;flex-wrap:wrap}
-
-  /* Reduced motion */
-  @media(prefers-reduced-motion:reduce){
-    .flow-wire .wire-sig{animation:none;stroke-dasharray:none}
-    .js-anim .rv{opacity:1;transform:none;transition:none}
-    .stage-view.active{animation:none}
-    .rail-bar,.clip-active{transition:none}
+  .home-v4 .v4-free-strip p{
+    font-size:14px;
+    color:var(--secondary);
+    margin:2px 0 0;
   }
 
-  /* Responsive */
-  @media(max-width:1020px){
-    .hero-top,.audit-grid,.life-card,.price-grid,.faq-grid{grid-template-columns:1fr;gap:28px}
-    .flow-strip{grid-template-columns:1fr;gap:16px}
-    .flow-wire{display:none}
-    .flow-col.right{justify-content:flex-start}
-    .bento-card.span-7,.bento-card.span-5,.bento-card.span-6{grid-column:span 12}
-    .pl-row{grid-template-columns:1fr auto;gap:8px 16px}
-    .pl-desc{grid-column:1 / -1;order:3}
-    .rail-track{grid-template-columns:repeat(3,1fr)}
-    .rail-bar{display:none}
-    .rail-btn[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--p-accent)}
-    .wp-body{grid-template-columns:1fr}
-    .wp-side{border-right:none;border-bottom:1px solid var(--p-line)}
-    .wp-right{border-left:none;border-top:1px solid var(--p-line)}
+  /* ---- FAQ Section ---- */
+  .home-v4 .v4-faq{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);
+    gap:24px 48px;
+    padding:clamp(56px, 6vw, 84px) 0;
+    border-top:1px solid var(--line);
+    align-items:start;
   }
-  @media(max-width:760px){
-    .hero{padding:104px 0 56px}
-    .stage-mat{padding:18px 18px 0}
-    .bench-mat{padding:14px}
-    .sec,.ink-band{padding:76px 0}
-    .rail-track{grid-template-columns:repeat(2,1fr)}
-    .life-card{padding:22px}
-    .tele-stats{grid-template-columns:1fr}
-    .closing-band{padding:72px 0}
-    .clip-tabs,.wp-tabs,.scen-tabs{max-width:100%;overflow-x:auto}
-    .ctab-btn,.ctab-ghost{padding:8px 12px;font-size:13px}
-    .res-item{flex-direction:column;align-items:flex-start;gap:6px}
-    .res-old{white-space:normal}
+  .home-v4 .v4-faq-side .v4-text-link{margin-top:16px;font-size:14px}
+  .home-v4 .v4-faq-list details{border-bottom:1px solid var(--line)}
+  .home-v4 .v4-faq-list details:first-child{border-top:1px solid var(--line)}
+  .home-v4 .v4-faq-list summary{
+    list-style:none;
+    cursor:pointer;
+    padding:19px 0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    font-size:17px;
+    font-weight:560;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+    transition:color 150ms ease;
+  }
+  .home-v4 .v4-faq-list summary::-webkit-details-marker{display:none}
+  .home-v4 .v4-faq-list summary svg{
+    width:17px;
+    height:17px;
+    flex:none;
+    color:var(--secondary);
+    transition:transform 180ms var(--ease-out);
+  }
+  .home-v4 .v4-faq-list details[open] summary svg{transform:rotate(180deg)}
+  .home-v4 .v4-faq-list p{
+    color:var(--secondary);
+    font-size:15px;
+    line-height:1.66;
+    max-width:60ch;
+    padding-bottom:22px;
+    margin:0;
+  }
+  .home-v4 .v4-faq-list a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  @media(hover:hover) and (pointer:fine){
+    .home-v4 .v4-faq-list summary:hover{color:var(--accent)}
+  }
+
+  /* ---- Concierge Activation Modal ---- */
+  .home-v4 .v4-modal-bg{
+    position:fixed;
+    inset:0;
+    background:rgba(7,30,30,0.68);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+    z-index:90;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity 160ms var(--ease-out), visibility 0s linear 160ms;
+  }
+  .home-v4 .v4-modal-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 200ms var(--ease-out), visibility 0s}
+  .home-v4 .v4-modal{
+    background:var(--card);
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:13px;
+    max-width:460px;
+    width:100%;
+    padding:26px;
+    transform:scale(0.96);
+    transition:transform 180ms var(--ease-out);
+  }
+  .home-v4 .v4-modal-bg.open .v4-modal{transform:scale(1)}
+  .home-v4 .v4-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .home-v4 .v4-modal-head h3{font-size:18px;font-weight:640;margin:0}
+  .home-v4 .v4-modal p{font-size:14px;line-height:1.6;color:var(--secondary);margin:0 0 16px}
+  .home-v4 .v4-modal-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 14px;
+    border-radius:8px;
+    background:var(--shade);
+    border:1px solid var(--line);
+    font-size:14px;
+    font-weight:560;
+    margin-bottom:18px;
+  }
+  .home-v4 .v4-modal-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ---- Responsive ---- */
+  @media(max-width:1040px){
+    .home-v4 .v4-hero{gap:4%}
+    .home-v4 .v4-pitch h1{font-size:clamp(42px, 5.2vw, 62px)}
+    .home-v4 .v4-pitch p{font-size:16px}
+    .home-v4 .v4-sources{font-size:14px}
+    .home-v4 .v4-plan-row{grid-template-columns:minmax(0, 1fr) auto auto}
+    .home-v4 .v4-plan-limits{grid-column:1 / -1;order:4}
+  }
+  @media(max-width:768px){
+    .home-v4 .v4-hero{
+      grid-template-columns:1fr;
+      gap:30px;
+      padding:36px 0 34px;
+    }
+    .home-v4 .v4-pitch h1{font-size:clamp(38px, 11vw, 56px)}
+    .home-v4 .v4-pitch p{font-size:16px;margin:16px 0 22px}
+    .home-v4 .v4-stage{min-height:376px;padding:20px 0 16px}
+    .home-v4 .v4-chart-wrap{height:142px}
+    .home-v4 .v4-panel-tabs{gap:18px}
+    .home-v4 .v4-sources{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px 16px;
+      padding:22px 0;
+    }
+    .home-v4 .v4-sources h2{grid-column:1 / -1}
+    .home-v4 .v4-report-sec{grid-template-columns:1fr;gap:30px;padding:52px 0}
+    .home-v4 .v4-extract{padding:20px}
+    .home-v4 .v4-plan-row{grid-template-columns:minmax(0, 1fr) auto;gap:8px 14px;padding:20px 0}
+    .home-v4 .v4-plan-limits{grid-column:1 / -1;order:3;font-size:13.5px}
+    .home-v4 .v4-plan-action{grid-column:1 / -1;order:4;margin-top:6px}
+    .home-v4 .v4-faq{grid-template-columns:1fr;gap:22px;padding:48px 0}
+    .home-v4 .v4-faq-list summary{font-size:16px}
+    .home-v4 .tour-jumps a{margin-left:0}
+  }
+  @media(max-width:380px){
+    .home-v4 .v4-stage{min-height:412px}
+    .home-v4 .v4-pitch-actions{gap:12px}
+    .home-v4 .v4-pitch-actions .v4-btn{padding:0 14px;font-size:14px}
+    .home-v4 .v4-amount-line{font-size:32px}
+    .home-v4 .v4-panel-tabs{gap:14px}
+    .home-v4 .v4-panel-tabs button{font-size:13px}
+    .home-v4 .v4-spark{display:none}
   }
 </style>
 </head>
-<body>
+<body class="public-site home-v4">
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-nav" id="site-nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="/">
-      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
-        <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--p-accent)" stroke-width="3.6" stroke-linecap="round"/>
-        <path class="logo-check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<header class="v4-header" id="site-nav">
+  <div class="v4-header-in">
+    <a class="v4-brand" href="/">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path class="ring" d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="wordmark"><strong>close</strong><span>brief</span></span>
+      <span>closebrief</span>
     </a>
 
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#verification">Verification</a>
-      <a href="#capabilities">Controls</a>
-      <a href="#preview">Workbench</a>
-      <a href="#lifecycle">Close flow</a>
+    <nav class="v4-nav" id="product-nav" aria-label="Product">
+      <a href="#example">See an example</a>
+      <a href="#reports">Reports</a>
       <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
       <a href="/security">Security</a>
     </nav>
 
-    <div class="nav-actions">
-      <button class="icon-btn" id="site-theme-btn" type="button" aria-label="Switch to light theme">
+    <div class="v4-head-actions">
+      <button class="v4-theme-btn" id="site-theme-btn" type="button" aria-label="Switch to dark theme">
         <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"/>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
@@ -788,976 +697,499 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
-      <a class="btn ghost sm" id="nav-signin" href="/app">Sign in</a>
-      <a class="btn primary sm" href="/app?demo=1">Try a live close</a>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
+      <a class="v4-btn outline" id="nav-signin" href="/app">
+        Open workspace
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+      <button class="v4-theme-btn nav-toggle" type="button" aria-controls="product-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
   </div>
-
-  <div class="site-menu" id="site-menu">
-    <div class="wrap">
-      <nav class="site-menu-links" aria-label="Mobile navigation">
-        <a href="#verification">Verification</a>
-        <a href="#capabilities">Controls</a>
-        <a href="#preview">Workbench</a>
-        <a href="#lifecycle">Close flow</a>
-        <a href="#pricing">Pricing</a>
-        <a href="/security">Security</a>
-      </nav>
-      <div class="site-menu-cta">
-        <a class="btn ghost md" href="/app">Sign in</a>
-        <a class="btn primary md" href="/app?demo=1">Try a live close</a>
-      </div>
-    </div>
-  </div>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
-  <!-- SECTION 1: ASYMMETRIC ARCHITECTURAL HERO -->
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-top">
-        <h1>Board-ready close commentary. Own every number.</h1>
-        <div class="hero-right">
-          <p class="hero-sub">Zero hallucinated numbers. Closebrief computes every variance, PVM bridge and GL reclassification in code before AI drafts a single sentence.</p>
-          <div class="hero-ctas">
-            <a class="btn primary lg" href="/app?demo=1">
-              Try a live close
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <button class="btn link" id="tour-btn" type="button" style="color:var(--p-text-2)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              Watch 34-second tour
-            </button>
-          </div>
-          <p class="hero-note">No sign-up. Sample company, read-only.</p>
-        </div>
-      </div>
-
-      <div class="stage-mat">
-        <div class="product-frame" id="hero-frame">
-          <img class="shot-dark" src="/media/product-kpis-dark.webp" width="1600" height="956" fetchpriority="high" alt="Closebrief's KPI review screen: the queue of KPIs, a drafted commentary with checked figures highlighted, and the figures inspector.">
-          <img class="shot-light" src="/media/product-kpis-light.webp" width="1600" height="956" fetchpriority="high" alt="Closebrief's KPI review screen in light theme: the queue of KPIs, a drafted commentary with checked figures highlighted, and the figures inspector.">
-          <video id="tour-video" controls playsinline preload="none" poster="/media/closebrief-tour.jpg">
-            <source src="/media/closebrief-tour.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-
-      <!-- Animated Deterministic Signal-Flow Strip -->
-      <div class="flow-strip" aria-label="Deterministic data flow">
-        <div class="flow-col">
-          <span class="flow-node">QuickBooks Online</span>
-          <span class="flow-node">Xero</span>
-          <span class="flow-node">NetSuite CSV</span>
-          <span class="flow-node">Excel (.xlsx)</span>
-          <span class="flow-node">Google Sheets</span>
-          <span class="flow-node">Trial balance</span>
-        </div>
-        <svg class="flow-wire" viewBox="0 0 56 20" aria-hidden="true">
-          <path class="wire-bg" d="M0 10 H56"/>
-          <path class="wire-sig" d="M0 10 H56"/>
-        </svg>
-        <div class="flow-core">
-          <span class="flow-pulse" aria-hidden="true"></span>
-          Python Compute + Faithfulness Guard
-        </div>
-        <svg class="flow-wire" viewBox="0 0 56 20" aria-hidden="true">
-          <path class="wire-bg" d="M0 10 H56"/>
-          <path class="wire-sig" d="M0 10 H56"/>
-        </svg>
-        <div class="flow-col right">
-          <span class="flow-node ok">Verified Commentary</span>
-          <span class="flow-node ok">GL Reclass Alerts</span>
-          <span class="flow-node ok">Locked Board Pack</span>
-        </div>
+  <!-- HERO -->
+  <section class="v4-wrap v4-hero">
+    <div class="v4-pitch">
+      <h1 id="hero-title">Explain the gap between actuals and plan.</h1>
+      <p>Upload your actuals and budget. Closebrief flags variances, collects notes from department leads and drafts commentary for the board.</p>
+      <div class="v4-pitch-actions">
+        <a class="v4-btn primary" href="/app?demo=1">
+          Try the sample close
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a class="v4-text-link" href="/app?demo=1#tab=boardpack">
+          View board pack
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
       </div>
     </div>
-  </section>
 
-  <!-- SECTION 2: SIGNATURE CHROMATIC PEAK — EMERALD-INK VERIFICATION LEDGER -->
-  <section class="ink-band" id="verification">
-    <div class="wrap">
-      <div class="proof-head rv">
-        <div>
-          <h2>Two drafts. <span class="muted">Only one survives an auditor.</span></h2>
-          <p class="sec-sub">General AI writers invent round numbers and guess causes. Closebrief computes every figure in code first and blocks any draft with an unmatched number.</p>
-        </div>
-        <div class="scen-tabs" role="tablist" aria-label="Audit comparison scenarios">
-          <button class="scen-btn" type="button" role="tab" aria-selected="true" data-scen="hosting">Cloud hosting</button>
-          <button class="scen-btn" type="button" role="tab" aria-selected="false" data-scen="revenue">Net revenue</button>
-          <button class="scen-btn" type="button" role="tab" aria-selected="false" data-scen="reclass">GL reclass</button>
-        </div>
+    <!-- FLAT PINE INTERACTIVE FINANCIAL PANEL -->
+    <div class="v4-pine-panel" id="example" aria-label="Interactive variance example">
+      <div class="v4-panel-head">
+        <div>Northstar</div>
+        <span>December 2025 · Sample</span>
       </div>
 
-      <div class="audit-grid rv d1" id="audit-grid">
-        <article class="audit-card rejected">
-          <div class="audit-top">
-            <span class="lbl" id="aud-bad-lbl">General AI Writer · Cloud Hosting</span>
-            <span class="st-bad">Rejected</span>
+      <div class="v4-stage" aria-live="polite">
+        <!-- Pane 0: Variance -->
+        <div class="v4-stage-pane active" id="pane-variance" role="tabpanel" aria-labelledby="tab-variance">
+          <h2 class="v4-stage-kicker">Operating expenses</h2>
+          <div class="v4-amount-line">$97k below plan</div>
+          <p class="sr">December 2025 operating expenses: $2,049,154.94 actual against $2,146,154.78 plan, which is $96,999.84 or 4.5% below plan.</p>
+          <div class="v4-chart-head">
+            <span><i class="v4-leg" aria-hidden="true"></i>Actual</span>
+            <span><i class="v4-leg plan" aria-hidden="true"></i>Plan</span>
+            <span class="unit">USD · 12 months</span>
           </div>
-          <p class="audit-prose" id="aud-bad-prose">Cloud costs jumped to <span class="f-bad">$380K</span> this month because <span class="f-bad">AWS raised prices across the board</span>, up <span class="f-bad">+42%</span> on last year.</p>
-          <ul class="audit-checks" id="aud-bad-checks">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>$380K does not exist in your trial balance</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cause is invented — not in your context notes</span></li>
-          </ul>
-        </article>
-
-        <article class="audit-card verified">
-          <div class="audit-top">
-            <span class="lbl" id="aud-ok-lbl">Closebrief · Cloud Hosting</span>
-            <span class="st-ok">Verified in code</span>
+          <div class="v4-chart-wrap">
+            <svg viewBox="0 0 460 156" role="img" aria-labelledby="sample-chart-title sample-chart-desc">
+              <title id="sample-chart-title">Operating expenses actual versus plan over 12 months</title>
+              <desc id="sample-chart-desc">Twelve-month operating expenses from January to December 2025. December actual is $2,049,154.94 ($2.05M) against $2,146,154.78 ($2.15M) plan, $96,999.84 or 4.5% below plan.</desc>
+              <defs>
+                <linearGradient id="v4-area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#49ebaf" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#49ebaf" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Horizontal dotted grid -->
+              <g stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="2 4">
+                <line x1="48" y1="16" x2="394" y2="16"/>
+                <line x1="48" y1="50" x2="394" y2="50"/>
+                <line x1="48" y1="84" x2="394" y2="84"/>
+                <line x1="48" y1="118" x2="394" y2="118"/>
+              </g>
+              <!-- Y-axis labels -->
+              <text x="0" y="20">$2.2M</text>
+              <text x="0" y="54">$2.1M</text>
+              <text x="0" y="88">$2.0M</text>
+              <text x="0" y="122">$1.9M</text>
+              <!-- Area under actual -->
+              <path d="M48,108 C70,92 84,78 111,64 C132,52 146,42 174,62 C196,78 214,66 237,56 C258,47 268,94 300,76 C322,63 336,28 363,44 C378,53 386,62 394,72 L394,118 L48,118 Z" fill="url(#v4-area)"/>
+              <!-- Plan dashed series -->
+              <path d="M48,94 C74,72 95,68 122,70 C150,72 175,68 206,66 C238,64 268,69 300,66 C332,63 356,56 394,38" fill="none" stroke="#96b4ac" stroke-width="1.6" stroke-dasharray="4 4"/>
+              <!-- Actual solid series -->
+              <path d="M48,108 C70,92 84,78 111,64 C132,52 146,42 174,62 C196,78 214,66 237,56 C258,47 268,94 300,76 C322,63 336,28 363,44 C378,53 386,62 394,72" fill="none" stroke="#76f6c3" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- December endpoints -->
+              <circle cx="394" cy="38" r="3.5" fill="#d3e8e2"/>
+              <circle cx="394" cy="72" r="7.5" fill="#76f6c3" opacity="0.22"/>
+              <circle cx="394" cy="72" r="4" fill="#76f6c3" stroke="#092e2c" stroke-width="1.5"/>
+              <text x="404" y="42" class="end-plan">$2.15M</text>
+              <text x="404" y="76" class="end-actual">$2.05M</text>
+              <!-- X-axis month labels -->
+              <g text-anchor="middle">
+                <text x="48" y="144">Jan</text>
+                <text x="80" y="144">Feb</text>
+                <text x="111" y="144">Mar</text>
+                <text x="143" y="144">Apr</text>
+                <text x="174" y="144">May</text>
+                <text x="206" y="144">Jun</text>
+                <text x="237" y="144">Jul</text>
+                <text x="269" y="144">Aug</text>
+                <text x="300" y="144">Sep</text>
+                <text x="332" y="144">Oct</text>
+                <text x="363" y="144">Nov</text>
+                <text x="394" y="144">Dec</text>
+              </g>
+            </svg>
           </div>
-          <p class="audit-prose" id="aud-ok-prose">Cloud hosting closed at <span class="f-ok">$48,200</span>, <span class="f-ok">+31.0%</span> over plan. The increase is the annual reserved-cluster renewal Engineering signed on 12 June.</p>
-          <ul class="audit-checks" id="aud-ok-checks">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>$48,200 matches trial balance account 6420</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Cause cites Engineering renewal · context note #12</span></li>
-          </ul>
-        </article>
-      </div>
-
-      <!-- Adyen-style Monumental Tabular Verification Ledger -->
-      <div class="proof-ledger rv d2" aria-label="15-case golden evaluation results">
-        <div class="pl-row">
-          <span class="pl-label">Faithfulness · 15-case eval</span>
-          <span class="pl-desc">Every dollar, percent, and basis-point figure in the draft verified against Python-computed trial-balance outputs.</span>
-          <span class="pl-val"><span class="em">100</span>%</span>
-        </div>
-        <div class="pl-row">
-          <span class="pl-label">Context Recall@5</span>
-          <span class="pl-desc">Relevant department explanations and prior-period notes retrieved before drafting begins.</span>
-          <span class="pl-val">100<span class="em">%</span></span>
-        </div>
-        <div class="pl-row">
-          <span class="pl-label">Groundedness</span>
-          <span class="pl-desc">Commentary stays strictly anchored to your context library and computed ledger variances.</span>
-          <span class="pl-val">100<span class="em">%</span></span>
-        </div>
-        <div class="pl-row">
-          <span class="pl-label">LLM-computed figures</span>
-          <span class="pl-desc">Zero arithmetic delegated to language models. Code computes the books; AI writes only the words.</span>
-          <span class="pl-val"><span class="em">0</span></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: ZOOMED MICRO-UI CAPABILITY BENTO -->
-  <section class="sec" id="capabilities">
-    <div class="wrap">
-      <div class="rv">
-        <h2>Math by the engine. <span class="muted">Controls built for controllers.</span></h2>
-        <p class="sec-sub">Inspect how Closebrief protects your numbers, your ledger, and your client names at every step of the month-end close.</p>
-      </div>
-
-      <div class="bento-grid">
-        <!-- Card 1: Interactive Formula Inspector -->
-        <article class="bento-card span-7 rv">
-          <div class="bento-copy">
-            <h3>Deterministic Python compute before prose</h3>
-            <p>Click any metric below to inspect the exact code calculation Closebrief locks before a prompt is ever built.</p>
-          </div>
-          <div class="mu-box">
-            <div class="mu-chips" role="group" aria-label="Formula examples">
-              <button class="mu-chip" type="button" aria-pressed="true" data-mu="var">Variance vs Plan</button>
-              <button class="mu-chip" type="button" aria-pressed="false" data-mu="reclass">GL Reclass Offset</button>
-              <button class="mu-chip" type="button" aria-pressed="false" data-mu="pvm">Gross Margin bps</button>
-            </div>
-            <div class="mu-code" id="mu-code">
-              <span class="k"># Account 6420 · Cloud hosting</span><br>
-              variance_usd = 48200 - 36800  <span class="k"># -&gt;</span> <span class="v">+$11,400</span><br>
-              variance_pct = 11400 / 36800  <span class="k"># -&gt;</span> <span class="v">+31.0%</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 2: Read-Only ERP Switchboard -->
-        <article class="bento-card span-5 rv d1">
-          <div class="bento-copy">
-            <h3>Reads your books, never writes to them</h3>
-            <p>QuickBooks Online and Xero connect with strict read-only OAuth scope. Nothing is ever posted or edited in your ledger.</p>
-          </div>
-          <div class="mu-box">
-            <div class="mu-list">
-              <div class="mu-row"><b>QuickBooks Online</b><span class="mu-scope">Read-only OAuth</span></div>
-              <div class="mu-row"><b>Xero Accounting</b><span class="mu-scope">reports.read</span></div>
-              <div class="mu-row"><b>Journal posts / edits</b><span class="mu-scope zero">0 writes</span></div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 3: Interactive Live Redaction Toggle -->
-        <article class="bento-card span-5 rv">
-          <div class="bento-copy">
-            <h3>Client names stay on your side</h3>
-            <p>Sensitive client, vendor, and entity names are swapped for placeholders before any prompt leaves your server, then restored locally.</p>
-          </div>
-          <div class="mu-box">
-            <div class="redact-bar">
-              <span class="redact-lbl" id="redact-lbl">Outbound prompt payload</span>
-              <button class="redact-toggle" id="redact-btn" type="button" aria-pressed="true">Redacted for AI</button>
-            </div>
-            <div class="redact-sample" id="redact-sample">
-              <span class="r-tok masked" data-real="Northstar Health" data-mask="[Name A]">[Name A]</span> renewed its annual cluster with <span class="r-tok masked" data-real="AWS Cloud" data-mask="[Vendor B]">[Vendor B]</span>, adding <span class="mono">$11,400</span> to June hosting.
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 4: Month-End Resolved Checklist -->
-        <article class="bento-card span-7 rv d1">
-          <div class="bento-copy">
-            <h3>Your close-week busywork, resolved before review</h3>
-            <p>Replace manual spreadsheet copy-paste and Slack chases with deterministic checks and accountless 7-day approval links.</p>
-          </div>
-          <div class="mu-box">
-            <div class="res-list">
-              <div class="res-item">
-                <div class="res-left">
-                  <span class="res-chk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                  <span class="res-old">Copy-pasting trial balance numbers into slide decks</span>
-                </div>
-                <span class="res-new">Synced in code</span>
-              </div>
-              <div class="res-item">
-                <div class="res-left">
-                  <span class="res-chk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                  <span class="res-old">Hunting for offsetting GL misclassifications by hand</span>
-                </div>
-                <span class="res-new">Auto-flagged</span>
-              </div>
-              <div class="res-item">
-                <div class="res-left">
-                  <span class="res-chk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                  <span class="res-old">Chasing CEO &amp; VP sign-off across email threads</span>
-                </div>
-                <span class="res-new">7-day /approve link</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 4: FRAMED INTERACTIVE WORKBENCH -->
-  <section class="sec alt" id="preview">
-    <div class="wrap">
-      <div class="bench-head rv">
-        <div>
-          <h2>Everything the close needs, <span class="muted">in one workspace.</span></h2>
-          <p class="sec-sub">Click any KPI in the queue or hover a highlighted figure to trace it directly to code. Switch tabs to inspect the live Close Checklist and Board Pack.</p>
+          <button class="v4-stage-cta" type="button" data-sample-step="1">
+            Why were expenses lower?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
         </div>
 
-        <div class="clip-tabs" id="clip-tabs" role="tablist" aria-label="Workspace views">
-          <div class="clip-base">
-            <button class="ctab-btn" type="button" role="tab" aria-selected="true" data-stage="sv-wp">Working paper</button>
-            <button class="ctab-btn" type="button" role="tab" aria-selected="false" data-stage="sv-check">Close checklist</button>
-            <button class="ctab-btn" type="button" role="tab" aria-selected="false" data-stage="sv-pack">Board pack</button>
+        <!-- Pane 1: Owner's note -->
+        <div class="v4-stage-pane" id="pane-note" role="tabpanel" aria-labelledby="tab-note">
+          <h2 class="v4-stage-kicker">Note from Facilities</h2>
+          <div class="v4-owner-meta">
+            <span class="v4-avatar" aria-hidden="true">MC</span>
+            <span>Maya Chen · Facilities</span>
           </div>
-          <div class="clip-active" id="clip-active" aria-hidden="true">
-            <span class="ctab-ghost">Working paper</span>
-            <span class="ctab-ghost">Close checklist</span>
-            <span class="ctab-ghost">Board pack</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="bench-mat rv d1">
-        <div class="stage-view active" id="sv-wp">
-          <div class="wp" id="wp-demo">
-            <div class="wp-bar">
-              <div class="wp-title">Acme SaaS Inc. · June 2026 close · 14 of 14 KPIs verified</div>
-              <div class="wp-tabs" role="tablist" aria-label="Working paper views">
-                <button class="wp-tab" role="tab" type="button" data-wp-tab="wp-t1" aria-selected="true">KPI Commentary</button>
-                <button class="wp-tab" role="tab" type="button" data-wp-tab="wp-t2" aria-selected="false">GL Reclass Alert</button>
-                <button class="wp-tab" role="tab" type="button" data-wp-tab="wp-t3" aria-selected="false">Prior-Month Diff</button>
-              </div>
-            </div>
-
-            <div class="wp-body">
-              <aside class="wp-side" aria-label="Close queue">
-                <div class="wp-side-lbl">Exceptions · <span class="mono">1</span></div>
-                <button class="wp-row" type="button" data-kpi="bad-debt"><span><span class="wp-dot exc"></span>Bad debt</span><span class="val">$212K</span></button>
-                <div class="wp-side-lbl">Needs review · <span class="mono">4</span></div>
-                <button class="wp-row active" type="button" data-kpi="cloud"><span><span class="wp-dot rev"></span>Cloud hosting</span><span class="val">$48.2K</span></button>
-                <button class="wp-row" type="button" data-kpi="cogs"><span><span class="wp-dot rev"></span>COGS</span><span class="val">$1.42M</span></button>
-                <button class="wp-row" type="button" data-kpi="mkt"><span><span class="wp-dot rev"></span>Marketing</span><span class="val">$386K</span></button>
-                <div class="wp-side-lbl">Approved · <span class="mono">9</span></div>
-                <button class="wp-row" type="button" data-kpi="rev"><span><span class="wp-dot ver"></span>Net revenue</span><span class="val">$10.7M</span></button>
-                <button class="wp-row" type="button" data-kpi="gm"><span><span class="wp-dot ver"></span>Gross margin</span><span class="val">38.6%</span></button>
-              </aside>
-
-              <div class="wp-main" id="wp-main">
-                <div class="wp-pane active" id="wp-t1" role="tabpanel">
-                  <div class="wp-h3" id="wp-k-title">Cloud hosting</div>
-                  <div class="wp-meta" id="wp-k-meta">Opex · June 2026 · Account <span class="mono">6420</span> · Lower is better</div>
-                  <div class="wp-prose" id="wp-k-prose">
-                    Cloud hosting closed at <span class="f-ok" data-trace="kv-actual" tabindex="0">$48,200</span>, <span class="f-ok" data-trace="kv-plan" tabindex="0">$11,400</span> (<span class="f-ok" data-trace="kv-vsplan" tabindex="0">+31.0%</span>) over plan. The increase is the annual reserved-cluster renewal Engineering signed on 12 June; without it, run-rate spend was <span class="f-ok" data-trace="kv-run" tabindex="0">$36,900</span>, in line with plan.
-                  </div>
-                  <div class="wp-notes" id="wp-k-notes">
-                    <span class="ok">4 of 4 figures match the books</span>
-                    <span>Cites: Reserved cluster renewal · note #12</span>
-                    <span class="rev">Waiting on CEO approval</span>
-                  </div>
-                </div>
-
-                <div class="wp-pane" id="wp-t2" role="tabpanel">
-                  <div class="wp-h3">GL Reclassification Detected</div>
-                  <div class="wp-meta">Deterministic account-pair scan · 2 offsetting swings</div>
-                  <div class="wp-prose">
-                    Software &amp; Hosting (<span class="f-ok">GL 6420</span>) rose <span class="f-ok">+$18,500</span> MoM while IT Contractors (<span class="f-ok">GL 6110</span>) dropped <span class="f-ok">−$18,200</span> MoM (<span class="mono">98.4%</span> offset). Likely vendor reclassification; confirm before publishing the flux memo.
-                  </div>
-                  <div class="wp-notes">
-                    <span class="rev">Offset ratio: 98.4%</span>
-                    <span class="ok">Computed in code (zero LLM math)</span>
-                    <span>1-click: Log as context note</span>
-                  </div>
-                </div>
-
-                <div class="wp-pane" id="wp-t3" role="tabpanel">
-                  <div class="wp-h3">Prior-Month Commentary Diff</div>
-                  <div class="wp-meta">May 2026 → June 2026 · Recurring vs. one-time drivers</div>
-                  <div class="wp-prose">
-                    <strong>May 2026:</strong> Cloud hosting was <span class="f-ok">$37,100</span> (<span class="mono">+0.8%</span> vs plan) with steady usage.<br><br>
-                    <strong>June 2026:</strong> Jumped <span class="f-ok">+$11,100</span> (<span class="f-ok">+29.9%</span> MoM) due to the one-time annual reserved-cluster renewal logged via <span class="mono">/explain</span> by the VP Engineering.
-                  </div>
-                  <div class="wp-notes">
-                    <span class="ok">Prior-period narrative linked</span>
-                    <span>Stakeholder reply saved to Context Library</span>
-                  </div>
-                </div>
-              </div>
-
-              <aside class="wp-right" aria-label="Verified figures" id="wp-right">
-                <div class="wp-side-lbl" style="margin:0 0 8px">Computed in code</div>
-                <div class="wp-kv" data-kv="kv-actual"><span>Actual</span><b>$48,200</b></div>
-                <div class="wp-kv" data-kv="kv-plan"><span>Plan</span><b>$36,800</b></div>
-                <div class="wp-kv" data-kv="kv-vsplan"><span>Vs plan</span><b class="bad">+31.0%</b></div>
-                <div class="wp-kv" data-kv="kv-mom"><span>Vs May</span><b>+29.9%</b></div>
-                <div class="wp-kv" data-kv="kv-yoy"><span>Vs last year</span><b>+12.1%</b></div>
-                <div class="wp-kv" data-kv="kv-run"><span>Run-rate</span><b class="ok">$36,900</b></div>
-                <div class="wp-kv" data-kv="kv-red"><span>Redacted</span><b>[Name A]</b></div>
-              </aside>
-            </div>
-          </div>
+          <blockquote class="v4-quote">“We moved the office refit to January. The contractor will invoice us then.”</blockquote>
+          <p class="v4-stage-note">Local sample note · no message is sent and no private workspace data is queried.</p>
+          <button class="v4-stage-cta" type="button" data-sample-step="2">
+            Read the proposed explanation
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
         </div>
 
-        <div class="stage-view" id="sv-check">
-          <div class="stage-shot">
-            <img class="shot-dark" src="/media/product-overview-dark.webp" width="1600" height="956" alt="Closebrief Overview tab showing the five-step close checklist, top movers at a glance, and activity feed.">
-            <img class="shot-light" src="/media/product-overview-light.webp" width="1600" height="956" alt="Closebrief Overview tab in light theme showing the five-step close checklist, top movers at a glance, and activity feed.">
-          </div>
-        </div>
-
-        <div class="stage-view" id="sv-pack">
-          <div class="stage-shot">
-            <img class="shot-dark" src="/media/product-boardpack-dark.webp" width="1600" height="956" alt="Closebrief Board pack tab showing the print-ready December 2025 Board Pack with executive summary and export options.">
-            <img class="shot-light" src="/media/product-boardpack-light.webp" width="1600" height="956" alt="Closebrief Board pack tab in light theme showing the print-ready December 2025 Board Pack with executive summary and export options.">
-          </div>
-        </div>
-      </div>
-      <p class="wp-tip">Try it: click <strong>Bad debt</strong> or <strong>Net revenue</strong> in the queue, then hover any green figure to trace it to the right-hand ledger.</p>
-    </div>
-  </section>
-
-  <!-- SECTION 5: HORIZONTAL 6-STAGE CLOSE TIMELINE -->
-  <section class="sec" id="lifecycle">
-    <div class="wrap">
-      <div class="rv">
-        <h2>From trial balance to a locked board pack.</h2>
-        <p class="sec-sub">Six steps, one workspace. Click any stage or use Left and Right arrow keys to follow the month-end close.</p>
-      </div>
-
-      <div class="rail-wrap rv d1">
-        <div class="rail-track" role="tablist" aria-label="Close lifecycle stages">
-          <button class="rail-btn" id="st-tab-0" type="button" role="tab" data-stage="0" aria-selected="false" tabindex="-1"><span>01</span><b>Import</b></button>
-          <button class="rail-btn" id="st-tab-1" type="button" role="tab" data-stage="1" aria-selected="false" tabindex="-1"><span>02</span><b>Compute</b></button>
-          <button class="rail-btn" id="st-tab-2" type="button" role="tab" data-stage="2" aria-selected="true" tabindex="0"><span>03</span><b>Verify</b></button>
-          <button class="rail-btn" id="st-tab-3" type="button" role="tab" data-stage="3" aria-selected="false" tabindex="-1"><span>04</span><b>Explain</b></button>
-          <button class="rail-btn" id="st-tab-4" type="button" role="tab" data-stage="4" aria-selected="false" tabindex="-1"><span>05</span><b>Approve</b></button>
-          <button class="rail-btn" id="st-tab-5" type="button" role="tab" data-stage="5" aria-selected="false" tabindex="-1"><span>06</span><b>Lock</b></button>
-          <div class="rail-bar" id="rail-bar" aria-hidden="true"></div>
-        </div>
-      </div>
-
-      <div class="life-card rv d2" id="life-panel" role="tabpanel" aria-labelledby="st-tab-2" aria-live="polite">
-        <div>
-          <h3 class="life-h3" id="lf-title">Verify</h3>
-          <p class="life-sub" id="lf-sub">Every number in every sentence is checked against the computed books.</p>
-          <ul class="life-bullets" id="lf-bullets">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Extract every dollar, percent, and basis-point figure from the draft</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Match each figure to the deterministic trial-balance computation</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Block unverified numbers before the commentary reaches review</span></li>
-          </ul>
-          <div class="life-foot">
-            <a class="btn link" href="/app?demo=1">
-              Inspect in the live workspace
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="tele-box">
-          <div class="tele-head"><b id="sp-head">Verify · June 2026</b><span id="sp-badge">14 of 14 verified</span></div>
-          <div class="tele-stats">
-            <div class="tele-stat"><span>Figures</span><b id="sp-s1">62</b></div>
-            <div class="tele-stat"><span>Flagged</span><b id="sp-s2">0</b></div>
-            <div class="tele-stat"><span>Approved</span><b id="sp-s3">9 / 14</b></div>
-          </div>
-          <div class="tele-rows" id="sp-rows">
-            <div class="tele-row"><span>Net revenue</span><span class="val">$10.70M · +3.1%</span></div>
-            <div class="tele-row"><span>Cloud hosting</span><span class="val">$48,200 · +31.0%</span></div>
-            <div class="tele-row"><span>GL reclass 6110→6420</span><span class="val">Flagged</span></div>
-            <div class="tele-row"><span>Hidden words</span><span class="val">[Name A] · [Name B]</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: PRICING -->
-  <section class="sec alt" id="pricing">
-    <div class="wrap">
-      <div class="price-head rv">
-        <div>
-          <h2>Simple pricing for close teams and CAS firms</h2>
-          <p class="sec-sub">Built for Fractional CFOs, CAS firms, and Controllers. Closebrief is a month-end review instrument — it isn't a planning, budgeting or BI tool.</p>
-        </div>
-        <div class="cadence-wrap" role="group" aria-label="Billing cadence">
-          <button class="cadence-btn" type="button" data-cadence="annual" aria-pressed="true">Annual <span class="save-note">Save 15%</span></button>
-          <button class="cadence-btn" type="button" data-cadence="monthly" aria-pressed="false">Monthly</button>
-        </div>
-      </div>
-
-      <div class="price-grid rv d1">
-        <article class="tier">
-          <div class="tier-top"><h3>Pro</h3></div>
-          <p class="tier-for">In-house controller · 1 workspace</p>
-          <div class="tier-price"><span class="p-val" data-m="$79" data-a="$67">$67</span><small>/mo</small></div>
-          <div class="tier-note p-note" data-m="Billed monthly · cancel anytime" data-a="Billed annually ($804/yr)">Billed annually ($804/yr)</div>
-          <ul>
-            <li>Read-only QuickBooks Online &amp; Xero sync</li>
-            <li>Deterministic variance, PVM bridge &amp; GL reclass</li>
-            <li>Client-name redaction (<span class="mono">[Name A]</span>) before AI</li>
-            <li>Accountless <span class="mono">/explain</span> &amp; <span class="mono">/approve</span> links</li>
-          </ul>
-          <button class="btn ghost md open-plan" type="button" data-plan="Pro">Activate Pro</button>
-        </article>
-
-        <article class="tier">
-          <div class="tier-top"><h3>Team</h3></div>
-          <p class="tier-for">Multi-entity FP&amp;A · 3 entities · 5 seats</p>
-          <div class="tier-price"><span class="p-val" data-m="$199" data-a="$169">$169</span><small>/mo</small></div>
-          <div class="tier-note p-note" data-m="Billed monthly · cancel anytime" data-a="Billed annually ($2,028/yr)">Billed annually ($2,028/yr)</div>
-          <ul>
-            <li>Everything in Pro across 3 entities</li>
-            <li>Prior-month commentary diff &amp; context library</li>
-            <li>Auditor flux workpaper (.xlsx) &amp; Board Pack (.pptx)</li>
-            <li>Role-based workspace invites &amp; audit trail</li>
-          </ul>
-          <button class="btn ghost md open-plan" type="button" data-plan="Team">Activate Team</button>
-        </article>
-
-        <article class="tier featured">
-          <div class="tier-top"><h3>Fractional CFO / CAS Partner</h3><span class="tier-badge">Best for CAS Firms</span></div>
-          <p class="tier-for">Advisory practices · 10 client workspaces</p>
-          <div class="tier-price"><span class="p-val" data-m="$249" data-a="$212">$212</span><small>/mo</small></div>
-          <div class="tier-note p-note" data-m="Billed monthly · cancel anytime" data-a="Billed annually ($2,544/yr)">Billed annually ($2,544/yr)</div>
-          <ul>
-            <li>Everything in Team for up to 10 clients</li>
-            <li>Multi-client Portfolio Command Center</li>
-            <li>White-label <span class="mono">/approve</span> links &amp; Board Packs (your logo &amp; accent)</li>
-            <li>Concierge onboarding within 12 hours</li>
-          </ul>
-          <button class="btn primary md open-plan" type="button" data-plan="CAS Partner">Become a CAS Partner</button>
-        </article>
-      </div>
-
-      <div class="free-strip rv d2">
-        <p><b>Free Sandbox — $0 forever.</b> One workspace, upload your own CSV/Excel trial balance, every figure verified in code. No credit card required.</p>
-        <a class="btn ghost sm" href="/app?demo=1">Start free workspace</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 7: FAQ -->
-  <section class="sec" id="faq">
-    <div class="wrap">
-      <div class="faq-grid rv">
-        <div>
-          <h2>Questions finance teams ask</h2>
-          <a class="btn link" href="/security">
-            Read the security &amp; governance page
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <!-- Pane 2: Draft -->
+        <div class="v4-stage-pane" id="pane-draft" role="tabpanel" aria-labelledby="tab-draft">
+          <h2 class="v4-stage-kicker">Draft for review</h2>
+          <blockquote class="v4-quote" style="margin-top:20px">Operating expenses were $2.05M, 4.5% below plan ($96,999.84 under the $2.15M plan). Facilities delayed the office refit, which may shift cost into January.</blockquote>
+          <p class="v4-stage-note">Every figure verified against actual ($2,049,154.94) and plan ($2,146,154.78) before review.</p>
+          <a class="v4-stage-cta" href="/app?demo=1">
+            Review this draft in the sample close
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
         </div>
+      </div>
 
-        <div class="faq-list">
-          <details>
-            <summary><span>Does the AI calculate any of the numbers?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">No. Every KPI, variance and total is computed in code from your file. The AI only writes the words, and every number in a draft is checked against the computed figures; a draft with a number that doesn't match is marked and can only be approved with a written reason.</p>
-          </details>
-          <details>
-            <summary><span>What can I import?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">Read-only QuickBooks Online and Xero sync on paid plans, or CSV/Excel exports from NetSuite, QuickBooks or any spreadsheet, Google Sheets and raw trial balances. Closebrief never posts or edits anything in your ledger.</p>
-          </details>
-          <details>
-            <summary><span>What gets sent to the AI provider?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">A KPI's computed figures, the notes that explain it, and text you type. Uploaded files aren't sent, and words you list (company, customers, people) are swapped for placeholders like <span class="mono">[Name A]</span> first. OpenAI doesn't train on API data.</p>
-          </details>
-          <details>
-            <summary><span>Can I try it without signing up?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">Yes. The live demo opens a sample company's close, read-only, with no account.</p>
-          </details>
-          <details>
-            <summary><span>How do paid plans start?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">Paid workspaces are activated by invoice within 12 hours. Email <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> with your firm name and plan.</p>
-          </details>
-          <details>
-            <summary><span>Is Closebrief SOC 2 audited?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p class="faq-a">Not yet. There's no SOC 2 or other independent audit, no SAML SSO and no signed DPA today. The <a href="/security">security page</a> lists exactly what is and isn't in place.</p>
-          </details>
-        </div>
+      <div class="v4-panel-tabs" role="tablist" aria-label="Example steps">
+        <button id="tab-variance" type="button" role="tab" aria-selected="true" aria-controls="pane-variance" data-sample-step="0">Variance</button>
+        <button id="tab-note" type="button" role="tab" aria-selected="false" aria-controls="pane-note" data-sample-step="1" tabindex="-1">Owner’s note</button>
+        <button id="tab-draft" type="button" role="tab" aria-selected="false" aria-controls="pane-draft" data-sample-step="2" tabindex="-1">Draft</button>
       </div>
     </div>
   </section>
 
-  <!-- SECTION 8: CLOSING BAND -->
-  <section class="closing-band">
-    <div class="wrap rv">
-      <h2>Close on time with zero unverified numbers.</h2>
-      <p>Explore the preloaded June 2026 sample close right now, or drop in your own trial balance CSV in under two minutes.</p>
-      <div class="closing-ctas">
-        <a class="btn primary lg" href="/app?demo=1">
-          Try a live close
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-        <a class="btn ghost lg" href="/security">Read the security overview</a>
+  <!-- SUPPORTED DATA SOURCES -->
+  <section class="v4-wrap v4-sources" aria-label="Supported data sources">
+    <h2>Supported data sources</h2>
+    <div>Excel &amp; CSV</div>
+    <div>Google Sheets</div>
+    <div>QuickBooks Online</div>
+    <div>Xero</div>
+  </section>
+
+  <!-- REPORT EXTRACT (APPROVED SAMPLE ENTRIES ONLY) -->
+  <section class="v4-wrap v4-report-sec" id="reports">
+    <div class="v4-report-copy">
+      <h2 class="v4-display">What goes in the board pack?</h2>
+      <p>You decide which explanations to approve. The board sees the approved text and supporting figures. Private notes and earlier drafts stay with Finance.</p>
+      <a class="v4-btn primary" href="/app?demo=1#tab=boardpack">
+        Preview the board pack
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+    </div>
+
+    <article class="v4-extract" aria-label="Sample board pack extract">
+      <div class="v4-extract-top">
+        <strong class="v4-extract-org">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+          Northstar
+        </strong>
+        <span>December 2025</span>
       </div>
+      <h3 class="v4-extract-title">Financial review</h3>
+
+      <div class="v4-extract-row">
+        <div>
+          <b>Operating expenses</b>
+          <span>$2.05M · 4.5% below plan</span>
+        </div>
+        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
+          <polyline points="2,20 12,15 22,10 34,14 46,11 58,6 74,14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="v4-extract-row">
+        <div>
+          <b>Cash balance</b>
+          <span>$10.72M · 2.5% below plan</span>
+        </div>
+        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
+          <polyline points="2,18 14,15 26,8 38,14 50,12 62,19 74,16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="v4-extract-row">
+        <div>
+          <b>Active customers</b>
+          <span>3,347 · 2.5% below plan</span>
+        </div>
+        <svg class="v4-spark" viewBox="0 0 76 24" fill="none" aria-hidden="true">
+          <polyline points="2,21 15,18 28,15 41,13 54,10 65,8 74,5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="v4-extract-foot">
+        <span>Sample extract · Approved entries only</span>
+        <span>3 of 10 approved</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- PRODUCT WALKTHROUGH (PRESERVED VIDEO, POSTER, CAPTIONS & CHAPTERS) -->
+  <section class="v4-wrap v4-tour-sec" id="walkthrough">
+    <div class="v4-tour-head">
+      <div>
+        <h2 class="v4-display">See the 35-second close walkthrough</h2>
+        <p>Watch how Closebrief moves from imported figures to owner context, verified commentary and a print-ready board pack.</p>
+      </div>
+    </div>
+
+    <div class="v4-tour-frame" id="hero-frame">
+      <div class="tour-screen">
+        <video id="tour-video" aria-label="Closebrief before the board meeting" controls playsinline preload="none" poster="/media/closebrief-tour.jpg">
+          <source src="/media/closebrief-tour.mp4" type="video/mp4">
+          <track kind="captions" src="/media/closebrief-tour.vtt" srclang="en" label="English">
+        </video>
+        <a class="tour-open" href="/app?demo=1" aria-label="Try the sample close" hidden></a>
+      </div>
+      <nav class="tour-jumps" aria-label="Video chapters">
+        <button type="button" data-time="0">Start</button>
+        <button type="button" data-time="10.5">Compare</button>
+        <button type="button" data-time="15">Ask</button>
+        <button type="button" data-time="23.5">Review</button>
+        <button type="button" data-time="28">Board pack</button>
+        <a href="/app?demo=1">Try the demo →</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="v4-wrap v4-pricing" id="pricing">
+    <div class="v4-pricing-head">
+      <h2 class="v4-display">Pricing</h2>
+      <div class="v4-switch" role="group" aria-label="Billing cadence">
+        <button type="button" data-cadence="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-cadence="annual" aria-pressed="true">Annual</button>
+      </div>
+    </div>
+
+    <div id="plans" aria-live="polite">
+      <div class="v4-plan-row">
+        <div>
+          <h3>Pro</h3>
+          <div class="v4-plan-for">In-house controllers</div>
+        </div>
+        <div class="v4-plan-limits">1 workspace · QBO &amp; Xero read-only sync · /explain &amp; /approve links</div>
+        <div class="v4-plan-price">
+          <b class="p-val" data-m="$79" data-a="$67">$67</b><span class="v4-per"> / mo</span>
+          <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$804 billed annually">$804 billed annually</span>
+        </div>
+        <div class="v4-plan-action">
+          <button class="v4-btn outline open-plan" type="button" data-plan="Pro">Activate Pro</button>
+        </div>
+      </div>
+
+      <div class="v4-plan-row">
+        <div>
+          <h3>Team</h3>
+          <div class="v4-plan-for">FP&amp;A teams</div>
+        </div>
+        <div class="v4-plan-limits">3 entities · 5 seats · Auditor flux (.xlsx) &amp; Board Pack (.pptx)</div>
+        <div class="v4-plan-price">
+          <b class="p-val" data-m="$199" data-a="$169">$169</b><span class="v4-per"> / mo</span>
+          <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$2,028 billed annually">$2,028 billed annually</span>
+        </div>
+        <div class="v4-plan-action">
+          <button class="v4-btn outline open-plan" type="button" data-plan="Team">Activate Team</button>
+        </div>
+      </div>
+
+      <div class="v4-plan-row">
+        <div>
+          <h3>Fractional CFO</h3>
+          <div class="v4-plan-for">Advisory practices &amp; CAS firms</div>
+        </div>
+        <div class="v4-plan-limits">10 client workspaces · Portfolio command center · White-label Board Packs</div>
+        <div class="v4-plan-price">
+          <b class="p-val" data-m="$249" data-a="$212">$212</b><span class="v4-per"> / mo</span>
+          <span class="v4-billed p-note" data-m="Billed monthly · cancel anytime" data-a="$2,544 billed annually">$2,544 billed annually</span>
+        </div>
+        <div class="v4-plan-action">
+          <button class="v4-btn outline open-plan" type="button" data-plan="CAS Partner">Activate CAS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="v4-free-strip">
+      <div>
+        <h3>Free sandbox</h3>
+        <p>One workspace · $0 · Upload your own CSV or Excel trial balance · No credit card required</p>
+      </div>
+      <a class="v4-text-link" href="/app?demo=1">
+        Explore the sample
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="v4-wrap v4-faq" id="faq">
+    <div class="v4-faq-side">
+      <h2 class="v4-display">Common questions</h2>
+      <a class="v4-text-link" href="/security">
+        Read the security &amp; governance page
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="v4-faq-list">
+      <details>
+        <summary>
+          <span>Where does Closebrief fit in the close?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Keep your existing budgeting and BI tools. Once actuals are ready, bring them into Closebrief alongside your plan. Review the differences, ask owners what changed and approve the commentary for your board.</p>
+      </details>
+      <details>
+        <summary>
+          <span>What can I import?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Read-only QuickBooks Online and Xero sync on paid plans, or CSV and Excel exports from NetSuite, QuickBooks, Google Sheets, or any spreadsheet trial balance. Closebrief never posts or edits anything in your ledger.</p>
+      </details>
+
+      <details>
+        <summary>
+          <span>Who checks the numbers?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Closebrief calculates KPIs and variances from the data you import. It checks the numbers in each draft against those figures. If a number doesn’t match, the reviewer must correct it or explain why they’re approving it.</p>
+      </details>
+
+      <details>
+        <summary>
+          <span>What goes into the board pack?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Only approved commentary and verified figures appear in the board pack and leadership digest. Private reviewer notes and earlier drafts stay inside the finance workspace. You can preview a draft while reviews are still open, then print or save as PDF.</p>
+      </details>
+
+      <details>
+        <summary>
+          <span>What gets sent to the AI provider?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>A KPI’s computed figures, the notes that explain it, and text you type. Uploaded files aren’t sent, and names you list (company, customers, vendors) are swapped for placeholders like [Name A] before any prompt leaves your server.</p>
+      </details>
+
+      <details>
+        <summary>
+          <span>Can I try this without my own data?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Yes. The sample close opens a fictional company’s month-end close, read-only, with no account or credit card required.</p>
+      </details>
+
+      <details>
+        <summary>
+          <span>How do paid plans start, and is Closebrief SOC 2 audited?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p>Paid workspaces are activated by invoice within 12 hours — email <a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a> with your firm name and plan. There is no SOC 2 audit, SAML SSO or signed DPA yet; the <a href="/security">security page</a> lists exactly what is and isn’t in place.</p>
+      </details>
     </div>
   </section>
 </main>
 
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="/">
-          <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
-            <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--p-accent)" stroke-width="3.6" stroke-linecap="round"/>
-            <path class="logo-check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span class="wordmark"><strong>close</strong><span>brief</span></span>
-        </a>
-        <p>Month-end variance commentary where every figure is computed in code and checked.</p>
-        <div class="foot-copy">© 2026 Closebrief</div>
-      </div>
+<footer class="v4-footer">
+  <div class="v4-footer-in">
+    <a class="v4-brand" href="/">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path class="ring" d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>closebrief</span>
+    </a>
 
-      <div class="foot-col">
-        <h3>Product</h3>
-        <ul>
-          <li><a href="/app?demo=1">Live demo</a></li>
-          <li><a href="#preview">Workbench</a></li>
-          <li><a href="#lifecycle">Close flow</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#faq">FAQ</a></li>
-        </ul>
-      </div>
+    <nav class="v4-foot-links" aria-label="Footer">
+      <a href="/security">Security</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a>
+      <a href="mailto:b.aditya.741@gmail.com">Contact</a>
+    </nav>
 
-      <div class="foot-col">
-        <h3>Trust</h3>
-        <ul>
-          <li><a href="/security">Security</a></li>
-          <li><a href="/privacy">Privacy</a></li>
-          <li><a href="/terms">Terms</a></li>
-          <li><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></li>
-        </ul>
-      </div>
-
-      <div class="foot-col">
-        <h3>Contact</h3>
-        <ul>
-          <li><a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="foot-monument" aria-hidden="true">closebrief</div>
+    <a class="v4-text-link" href="/app?demo=1">
+      Try the sample close
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
   </div>
 </footer>
 
-<!-- CONCIERGE ACTIVATION MODAL (NO CARD CHECKOUT) -->
-<div class="modal-bg" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
-  <div class="modal">
-    <div class="modal-head">
+<!-- CONCIERGE INVOICE ACTIVATION MODAL (NO FAKE CHECKOUT) -->
+<div class="v4-modal-bg" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" aria-hidden="true" inert>
+  <div class="v4-modal">
+    <div class="v4-modal-head">
       <h3 id="pm-title">Activate Closebrief</h3>
-      <button class="icon-btn" id="pm-close" type="button" aria-label="Close">
+      <button class="v4-theme-btn" id="pm-close" type="button" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
-    <p id="pm-desc">Paid workspaces are activated directly by invoice within 12 hours — email Aditya with your firm name and chosen plan to turn on read-only QBO/Xero sync and white-label exports.</p>
-    <div class="modal-box">
+    <p id="pm-desc">Paid workspaces are activated directly by invoice within 12 hours — email Aditya with your firm name and chosen plan to enable read-only QBO/Xero sync and white-label exports.</p>
+    <div class="v4-modal-box">
       <span>b.aditya.741@gmail.com</span>
-      <button class="btn ghost sm" id="pm-copy" type="button">Copy email</button>
+      <button class="v4-btn outline" id="pm-copy" type="button">Copy email</button>
     </div>
-    <div class="modal-actions">
-      <a class="btn primary md" id="pm-mailto" href="mailto:b.aditya.741@gmail.com?subject=Closebrief%20Plan%20Activation">Email to activate</a>
-      <a class="btn ghost md" href="/app?demo=1">Try free sandbox first</a>
+    <div class="v4-modal-actions">
+      <a class="v4-btn primary" id="pm-mailto" href="mailto:b.aditya.741@gmail.com?subject=Closebrief%20Plan%20Activation">Email to activate</a>
+      <a class="v4-btn outline" href="/app?demo=1">Try free sandbox first</a>
     </div>
   </div>
 </div>
 
 <script>
 (function(){
-  /* ---- Progressive Scroll-Reveal Choreography (zero stuck-hidden guarantee) ---- */
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!reduced&&"IntersectionObserver"in window){
-    document.documentElement.classList.add("js-anim");
-    var rvs=Array.prototype.slice.call(document.querySelectorAll(".rv"));
-    function revealVisible(){
-      var cut=window.innerHeight+140;
-      rvs.forEach(function(el){
-        if(!el.classList.contains("in")&&el.getBoundingClientRect().top<cut)el.classList.add("in");
-      });
-    }
-    var rvIO=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){e.target.classList.add("in");rvIO.unobserve(e.target);}
-      });
-    },{rootMargin:"0px 0px 120px 0px",threshold:0});
-    rvs.forEach(function(el){rvIO.observe(el);});
-    revealVisible();
-    window.addEventListener("scroll",revealVisible,{passive:true});
-    window.addEventListener("hashchange",function(){setTimeout(revealVisible,80);});
-  }
-
-  /* ---- Sticky header + scroll progress hairline ---- */
-  var nav=document.getElementById("site-nav");
-  var prog=document.getElementById("scroll-progress");
-  function syncScroll(){
-    var y=window.scrollY;
-    if(nav)nav.classList.toggle("scrolled",y>20);
-    if(prog){
-      var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-      prog.style.transform="scaleX("+Math.min(1,Math.max(0,y/max)).toFixed(4)+")";
-    }
-  }
-  syncScroll();
-  window.addEventListener("scroll",syncScroll,{passive:true});
-
-  /* ---- Active nav tracking ---- */
-  var navLinks=Array.prototype.slice.call(document.querySelectorAll(".nav-links a[href^='#']"));
-  if(navLinks.length&&"IntersectionObserver"in window){
-    var secIO=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting){
-          var id="#"+e.target.id;
-          navLinks.forEach(function(a){a.setAttribute("aria-current",a.getAttribute("href")===id?"page":"false");});
-        }
-      });
-    },{rootMargin:"-30% 0px -55% 0px"});
-    navLinks.forEach(function(a){var el=document.querySelector(a.getAttribute("href"));if(el)secIO.observe(el);});
-  }
-
-  /* ---- True Dual-Theme toggle (Night Close <-> Ledger Daylight) ---- */
-  var root=document.documentElement;
-  var tBtn=document.getElementById("site-theme-btn");
-  function syncThemeAria(){
-    var isLight=root.getAttribute("data-theme")==="light";
-    if(tBtn)tBtn.setAttribute("aria-label",isLight?"Switch to dark theme":"Switch to light theme");
-  }
-  syncThemeAria();
-  if(tBtn)tBtn.addEventListener("click",function(){
-    var next=root.getAttribute("data-theme")==="light"?"dark":"light";
-    root.setAttribute("data-theme",next);
-    try{localStorage.setItem("cb-theme",next);}catch(e){}
-    syncThemeAria();
-  });
-
-  /* ---- Mobile menu ---- */
-  var mBtn=document.getElementById("menu-btn"), mPanel=document.getElementById("site-menu");
-  function setMenu(open){
-    if(!mBtn||!mPanel)return;
-    mPanel.classList.toggle("open",open);
-    mBtn.setAttribute("aria-expanded",open?"true":"false");
-  }
-  if(mBtn&&mPanel){
-    mBtn.addEventListener("click",function(){setMenu(!mPanel.classList.contains("open"));});
-    mPanel.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){setMenu(false);});});
-    document.addEventListener("click",function(e){
-      if(mPanel.classList.contains("open")&&!mPanel.contains(e.target)&&!mBtn.contains(e.target))setMenu(false);
+  /* ---- Interactive Pine Sample Panel (local only, keyboard accessible) ---- */
+  var sampleTabs=Array.prototype.slice.call(document.querySelectorAll('.v4-panel-tabs [role="tab"]'));
+  var samplePanes=Array.prototype.slice.call(document.querySelectorAll('.v4-stage-pane'));
+  function setSampleStep(idx, focusTab){
+    var i=Math.max(0,Math.min(sampleTabs.length-1,Number(idx)||0));
+    sampleTabs.forEach(function(tab,tIdx){
+      var on=tIdx===i;
+      tab.setAttribute("aria-selected",on?"true":"false");
+      tab.setAttribute("tabindex",on?"0":"-1");
     });
-  }
-
-  /* ---- Inline 34s tour video ---- */
-  var tourBtn=document.getElementById("tour-btn"), hFrame=document.getElementById("hero-frame"), tourVideo=document.getElementById("tour-video");
-  if(tourBtn&&hFrame&&tourVideo){
-    tourBtn.addEventListener("click",function(){
-      hFrame.classList.add("playing");
-      hFrame.scrollIntoView({behavior:"smooth",block:"center"});
-      var p=tourVideo.play();if(p&&p.catch)p.catch(function(){});
+    samplePanes.forEach(function(pane,pIdx){
+      pane.classList.toggle("active",pIdx===i);
     });
+    if(focusTab&&sampleTabs[i])sampleTabs[i].focus({preventScroll:true});
   }
-
-  /* ---- Section 2: Interactive Audit Scenario Switcher ---- */
-  var BAD_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-  var OK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  var SCENS={
-    hosting:{
-      bl:"General AI Writer · Cloud Hosting",
-      bp:'Cloud costs jumped to <span class="f-bad">$380K</span> this month because <span class="f-bad">AWS raised prices across the board</span>, up <span class="f-bad">+42%</span> on last year.',
-      bc:["$380K does not exist in your trial balance","Cause is invented — not in your context notes"],
-      ol:"Closebrief · Cloud Hosting",
-      op:'Cloud hosting closed at <span class="f-ok">$48,200</span>, <span class="f-ok">+31.0%</span> over plan. The increase is the annual reserved-cluster renewal Engineering signed on 12 June.',
-      oc:["$48,200 matches trial balance account 6420","Cause cites Engineering renewal · context note #12"]
-    },
-    revenue:{
-      bl:"General AI Writer · Net Revenue",
-      bp:'Revenue surged to <span class="f-bad">$11.2M</span> on <span class="f-bad">strong seasonal holiday demand</span>, beating budget by <span class="f-bad">+8.5%</span>.',
-      bc:["$11.2M overstates actual net revenue by $500K","Seasonal holiday demand is fabricated"],
-      ol:"Closebrief · Net Revenue",
-      op:'Net revenue closed at <span class="f-ok">$10.70M</span>, beating plan (<span class="f-ok">$10.38M</span>) by <span class="f-ok">+3.1%</span> on three enterprise renewals pulled forward from July.',
-      oc:["$10.70M matches trial balance account 4010","Cites Q2 enterprise renewals · context note #04"]
-    },
-    reclass:{
-      bl:"General AI Writer · IT &amp; Hosting",
-      bp:'Hosting spend <span class="f-bad">spiked unexpectedly</span> while contractor fees <span class="f-bad">fell due to headcount savings</span> across Engineering.',
-      bc:["Missed the 98.4% offsetting GL reclassification","Reported a vendor reclass as real savings"],
-      ol:"Closebrief · GL Reclass Alert",
-      op:'Software &amp; Hosting (<span class="f-ok">GL 6420</span>) rose <span class="f-ok">+$18,500</span> while IT Contractors (<span class="f-ok">GL 6110</span>) fell <span class="f-ok">−$18,200</span> (<span class="f-ok">98.4%</span> offset) — flagged as vendor reclass.',
-      oc:["Offset ratio 98.4% computed in Python","Blocked from board pack until confirmed"]
-    }
-  };
-  var scenBtns=document.querySelectorAll(".scen-btn"), audGrid=document.getElementById("audit-grid");
-  scenBtns.forEach(function(b){
-    b.addEventListener("click",function(){
-      var key=b.getAttribute("data-scen"), d=SCENS[key];
-      if(!d)return;
-      scenBtns.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
-      if(audGrid)audGrid.classList.add("swap");
-      setTimeout(function(){
-        document.getElementById("aud-bad-lbl").innerHTML=d.bl;
-        document.getElementById("aud-bad-prose").innerHTML=d.bp;
-        document.getElementById("aud-bad-checks").innerHTML=d.bc.map(function(x){return "<li>"+BAD_ICO+"<span>"+x+"</span></li>";}).join("");
-        document.getElementById("aud-ok-lbl").innerHTML=d.ol;
-        document.getElementById("aud-ok-prose").innerHTML=d.op;
-        document.getElementById("aud-ok-checks").innerHTML=d.oc.map(function(x){return "<li>"+OK_ICO+"<span>"+x+"</span></li>";}).join("");
-        if(audGrid)audGrid.classList.remove("swap");
-      },110);
+  document.querySelectorAll("[data-sample-step]").forEach(function(el){
+    el.addEventListener("click",function(){
+      setSampleStep(el.getAttribute("data-sample-step"), el.getAttribute("role")!=="tab");
     });
   });
-
-  /* ---- Section 3: Micro-UI Formula Inspector + Live Redaction Toggle ---- */
-  var MU_FORMULAS={
-    var:'<span class="k"># Account 6420 · Cloud hosting</span><br>variance_usd = 48200 - 36800  <span class="k"># -&gt;</span> <span class="v">+$11,400</span><br>variance_pct = 11400 / 36800  <span class="k"># -&gt;</span> <span class="v">+31.0%</span>',
-    reclass:'<span class="k"># Pair scan: GL 6420 vs GL 6110</span><br>delta_a, delta_b = +18500, -18200<br>offset_ratio = min(abs(delta_a), abs(delta_b)) / max(...)  <span class="k"># -&gt;</span> <span class="v">98.4% FLAGGED</span>',
-    pvm:'<span class="k"># Derived KPI · Gross margin</span><br>gm_actual = (10700000 - 6570000) / 10700000  <span class="k"># -&gt;</span> <span class="v">38.6%</span><br>delta_bps = (0.386 - 0.372) * 10000          <span class="k"># -&gt;</span> <span class="v">+140 bps</span>'
-  };
-  var muBtns=document.querySelectorAll(".mu-chip"), muCode=document.getElementById("mu-code");
-  muBtns.forEach(function(b){
-    b.addEventListener("click",function(){
-      muBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
-      if(muCode)muCode.innerHTML=MU_FORMULAS[b.getAttribute("data-mu")]||MU_FORMULAS.var;
-    });
-  });
-
-  var redBtn=document.getElementById("redact-btn"), redLbl=document.getElementById("redact-lbl");
-  if(redBtn){
-    redBtn.addEventListener("click",function(){
-      var masked=redBtn.getAttribute("aria-pressed")==="true";
-      var next=!masked;
-      redBtn.setAttribute("aria-pressed",next?"true":"false");
-      redBtn.textContent=next?"Redacted for AI":"Restored locally";
-      if(redLbl)redLbl.textContent=next?"Outbound prompt payload":"Local controller view";
-      document.querySelectorAll("#redact-sample .r-tok").forEach(function(el){
-        el.classList.toggle("masked",next);
-        el.textContent=el.getAttribute(next?"data-mask":"data-real");
-      });
-    });
-  }
-
-  /* ---- Section 4: Clip-path animated tab switcher ---- */
-  var cWrap=document.getElementById("clip-tabs"), cActive=document.getElementById("clip-active");
-  var cBtns=Array.prototype.slice.call(document.querySelectorAll(".ctab-btn"));
-  function syncClipTab(btn){
-    if(!cWrap||!cActive||!btn)return;
-    var wr=cWrap.getBoundingClientRect(), br=btn.getBoundingClientRect();
-    cActive.style.clipPath="inset(0 "+Math.max(0,wr.right-br.right-4)+"px 0 "+Math.max(0,br.left-wr.left-4)+"px round 7px)";
-  }
-  if(cBtns.length){
-    setTimeout(function(){syncClipTab(cBtns[0]);},60);
-    window.addEventListener("resize",function(){
-      var cur=cBtns.find(function(b){return b.getAttribute("aria-selected")==="true";})||cBtns[0];
-      syncClipTab(cur);
-    });
-    cBtns.forEach(function(b){
-      b.addEventListener("click",function(){
-        cBtns.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
-        syncClipTab(b);
-        var id=b.getAttribute("data-stage");
-        document.querySelectorAll(".stage-view").forEach(function(v){v.classList.toggle("active",v.id===id);});
-      });
-    });
-  }
-
-  /* ---- Working Paper tabs + clickable KPI queue + bidirectional figure trace ---- */
-  var wpTabs=document.querySelectorAll("[data-wp-tab]");
-  wpTabs.forEach(function(b){
-    b.addEventListener("click",function(){
-      var id=b.getAttribute("data-wp-tab");
-      wpTabs.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
-      document.querySelectorAll(".wp-pane").forEach(function(p){p.classList.toggle("active",p.id===id);});
-    });
-  });
-
-  var WP_KPIS={
-    "bad-debt":{
-      t:"Bad debt",m:"Opex · June 2026 · Account <span class=\"mono\">6810</span> · Exception flagged",
-      p:"Bad debt reserve rose to <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">$212,000</span>, <span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">+63.1%</span> over plan (<span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">$130,000</span>), triggered by a single 90+ day receivable from <span class=\"mono\">[Name B]</span>.",
-      n:"<span class=\"ok\">3 of 3 figures match the books</span><span>Exception: 2.9× seasonal spread</span><span class=\"rev\">Needs controller sign-off</span>",
-      kv:[["kv-actual","Actual","$212,000",""],["kv-plan","Plan","$130,000",""],["kv-vsplan","Vs plan","+63.1%","bad"],["kv-mom","Vs May","+48.2%","bad"],["kv-yoy","Vs last year","+54.0%",""],["kv-run","Run-rate","$134,000","ok"],["kv-red","Redacted","[Name B]",""]]
-    },
-    "cloud":{
-      t:"Cloud hosting",m:"Opex · June 2026 · Account <span class=\"mono\">6420</span> · Lower is better",
-      p:"Cloud hosting closed at <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">$48,200</span>, <span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">$11,400</span> (<span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">+31.0%</span>) over plan. The increase is the annual reserved-cluster renewal Engineering signed on 12 June; without it, run-rate spend was <span class=\"f-ok\" data-trace=\"kv-run\" tabindex=\"0\">$36,900</span>, in line with plan.",
-      n:"<span class=\"ok\">4 of 4 figures match the books</span><span>Cites: Reserved cluster renewal · note #12</span><span class=\"rev\">Waiting on CEO approval</span>",
-      kv:[["kv-actual","Actual","$48,200",""],["kv-plan","Plan","$36,800",""],["kv-vsplan","Vs plan","+31.0%","bad"],["kv-mom","Vs May","+29.9%",""],["kv-yoy","Vs last year","+12.1%",""],["kv-run","Run-rate","$36,900","ok"],["kv-red","Redacted","[Name A]",""]]
-    },
-    "cogs":{
-      t:"COGS",m:"Cost of revenue · June 2026 · Account <span class=\"mono\">5100</span> · Lower is better",
-      p:"Cost of goods sold finished at <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">$1.42M</span>, <span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">+2.9%</span> above plan (<span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">$1.38M</span>), tracking higher enterprise onboarding volume.",
-      n:"<span class=\"ok\">3 of 3 figures match the books</span><span>Cites: Enterprise onboarding surge · note #09</span><span class=\"rev\">Draft ready for review</span>",
-      kv:[["kv-actual","Actual","$1.42M",""],["kv-plan","Plan","$1.38M",""],["kv-vsplan","Vs plan","+2.9%","bad"],["kv-mom","Vs May","+1.8%",""],["kv-yoy","Vs last year","+9.4%",""],["kv-run","Run-rate","$1.40M","ok"],["kv-red","Redacted","None",""]]
-    },
-    "mkt":{
-      t:"Marketing",m:"Opex · June 2026 · Account <span class=\"mono\">6200</span> · Lower is better",
-      p:"Marketing spend was <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">$386,000</span>, <span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">−4.2%</span> under plan (<span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">$403,000</span>) as Q2 paid-search spend shifted into July's launch window.",
-      n:"<span class=\"ok\">3 of 3 figures match the books</span><span>Cites: Paid-search shift · note #15</span><span class=\"rev\">Draft ready for review</span>",
-      kv:[["kv-actual","Actual","$386,000",""],["kv-plan","Plan","$403,000",""],["kv-vsplan","Vs plan","−4.2%","ok"],["kv-mom","Vs May","−2.1%",""],["kv-yoy","Vs last year","+6.0%",""],["kv-run","Run-rate","$392,000",""],["kv-red","Redacted","None",""]]
-    },
-    "rev":{
-      t:"Net revenue",m:"Revenue · June 2026 · Account <span class=\"mono\">4010</span> · Higher is better",
-      p:"Net revenue closed at <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">$10.70M</span>, beating plan (<span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">$10.38M</span>) by <span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">+3.1%</span> on three enterprise renewals pulled forward from July.",
-      n:"<span class=\"ok\">3 of 3 figures match the books</span><span>Approved by Daniel Ortiz · 10:15</span>",
-      kv:[["kv-actual","Actual","$10.70M","ok"],["kv-plan","Plan","$10.38M",""],["kv-vsplan","Vs plan","+3.1%","ok"],["kv-mom","Vs May","+4.4%","ok"],["kv-yoy","Vs last year","+22.8%","ok"],["kv-run","Run-rate","$10.55M",""],["kv-red","Redacted","[Name A]",""]]
-    },
-    "gm":{
-      t:"Gross margin",m:"Profitability · June 2026 · Derived KPI · Higher is better",
-      p:"Gross margin reached <span class=\"f-ok\" data-trace=\"kv-actual\" tabindex=\"0\">38.6%</span>, up <span class=\"f-ok\" data-trace=\"kv-vsplan\" tabindex=\"0\">+1.4 pts</span> versus plan (<span class=\"f-ok\" data-trace=\"kv-plan\" tabindex=\"0\">37.2%</span>) as hosting optimization offset onboarding costs.",
-      n:"<span class=\"ok\">3 of 3 figures match the books</span><span>Approved by Priya Nair · 09:50</span>",
-      kv:[["kv-actual","Actual","38.6%","ok"],["kv-plan","Plan","37.2%",""],["kv-vsplan","Vs plan","+1.4 pts","ok"],["kv-mom","Vs May","+0.6 pts","ok"],["kv-yoy","Vs last year","+2.1 pts","ok"],["kv-run","Run-rate","38.4%",""],["kv-red","Redacted","None",""]]
-    }
-  };
-  function bindTrace(){
-    var figs=document.querySelectorAll("#wp-k-prose [data-trace]");
-    var kvs=document.querySelectorAll("#wp-right .wp-kv");
-    function clear(){figs.forEach(function(f){f.classList.remove("lit");});kvs.forEach(function(k){k.classList.remove("lit");});}
-    function light(id){
-      clear();
-      figs.forEach(function(f){if(f.getAttribute("data-trace")===id)f.classList.add("lit");});
-      kvs.forEach(function(k){if(k.getAttribute("data-kv")===id)k.classList.add("lit");});
-    }
-    figs.forEach(function(f){
-      var id=f.getAttribute("data-trace");
-      f.addEventListener("mouseenter",function(){light(id);});
-      f.addEventListener("focus",function(){light(id);});
-      f.addEventListener("mouseleave",clear);
-      f.addEventListener("blur",clear);
-    });
-    kvs.forEach(function(k){
-      var id=k.getAttribute("data-kv");
-      k.addEventListener("mouseenter",function(){light(id);});
-      k.addEventListener("mouseleave",clear);
-    });
-  }
-  bindTrace();
-  var wpMain=document.getElementById("wp-main"), wpRows=document.querySelectorAll(".wp-row[data-kpi]");
-  wpRows.forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var key=btn.getAttribute("data-kpi"), d=WP_KPIS[key];
-      if(!d)return;
-      wpRows.forEach(function(x){x.classList.toggle("active",x===btn);});
-      wpTabs.forEach(function(x){x.setAttribute("aria-selected",x.getAttribute("data-wp-tab")==="wp-t1"?"true":"false");});
-      document.querySelectorAll(".wp-pane").forEach(function(p){p.classList.toggle("active",p.id==="wp-t1");});
-      if(wpMain)wpMain.classList.add("morph");
-      setTimeout(function(){
-        document.getElementById("wp-k-title").textContent=d.t;
-        document.getElementById("wp-k-meta").innerHTML=d.m;
-        document.getElementById("wp-k-prose").innerHTML=d.p;
-        document.getElementById("wp-k-notes").innerHTML=d.n;
-        document.getElementById("wp-right").innerHTML='<div class="wp-side-lbl" style="margin:0 0 8px">Computed in code</div>'+d.kv.map(function(r){
-          return '<div class="wp-kv" data-kv="'+r[0]+'"><span>'+r[1]+'</span><b'+(r[3]?' class="'+r[3]+'"':'')+'>'+r[2]+'</b></div>';
-        }).join("");
-        bindTrace();
-        if(wpMain)wpMain.classList.remove("morph");
-      },120);
-    });
-  });
-
-  /* ---- Horizontal 6-stage Close Timeline (instant on keyboard, smooth on pointer) ---- */
-  var STAGES=[
-    {t:"Import",s:"Pull trial balance and prior periods without touching your ledger.",th:"Import · June 2026",tb:"Read-only sync",s1:"642",s2:"0",s3:"100%",b:["Read-only OAuth for QuickBooks Online and Xero","Drop in NetSuite CSV, Excel .xlsx, or Google Sheets","Auto-maps accounts and flags missing prior periods"],rows:[["QuickBooks Online","Synced · 08:14"],["Trial balance rows","642 accounts"],["Ledger writes","0 (read-only)"],["Entities ready","10 / 10"]]},
-    {t:"Compute",s:"Every KPI, variance, PVM bridge, and GL reclass runs deterministically in Python.",th:"Compute · June 2026",tb:"Python engine",s1:"14",s2:"1",s3:"0.4s",b:["Zero LLM math — every dollar and percent is calculated in code","Detects offsetting GL reclassifications automatically","Flags seasonal and month-over-month anomalies above your threshold"],rows:[["Net revenue","$10.70M · +3.1%"],["Cloud hosting","$48,200 · +31.0%"],["GL reclass 6110→6420","98.4% offset"],["Runtime","412 ms"]]},
-    {t:"Verify",s:"Every number in every sentence is checked against the computed books.",th:"Verify · June 2026",tb:"14 of 14 verified",s1:"62",s2:"0",s3:"9 / 14",b:["Extract every dollar, percent, and basis-point figure from the draft","Match each figure to the deterministic trial-balance computation","Block unverified numbers before the commentary reaches review"],rows:[["Net revenue","$10.70M · +3.1%"],["Cloud hosting","$48,200 · +31.0%"],["GL reclass 6110→6420","Flagged"],["Hidden words","[Name A] · [Name B]"]]},
-    {t:"Explain",s:"Collect the why from department heads without adding seats.",th:"Explain · June 2026",tb:"2 replies saved",s1:"3",s2:"1",s3:"2 / 3",b:["Send a 7-day /explain link to Engineering, Sales, or Ops","Replies save straight into your recurring Context Library","Client and vendor names stay redacted as [Name A] before AI"],rows:[["VP Engineering","Replied · 09:42"],["Cloud hosting note","#12 · Reserved cluster"],["Redaction active","[Name A] · [Name B]"],["Login required","None"]]},
-    {t:"Approve",s:"Accountless CEO and partner sign-off with a complete audit trail.",th:"Approve · June 2026",tb:"12 of 14 approved",s1:"14",s2:"0",s3:"12 / 14",b:["Share a white-labeled /approve link with your firm logo and accent","Reviewers approve or request changes inline without creating an account","Every decision logs reviewer name, timestamp, and exact revision"],rows:[["Daniel Ortiz, CEO","Approved · 10:15"],["Priya Nair, FP&A","Approved · 09:50"],["White-label brand","Northstar Advisory"],["Audit log","Immutable"]]},
-    {t:"Lock",s:"Ship a board-ready pack and auditor flux workpaper in one click.",th:"Lock · June 2026",tb:"Period locked",s1:"14",s2:"0",s3:"14 / 14",b:["Export branded Board Pack (.pptx / PDF) and Auditor Flux (.xlsx)","Lock the period so approved commentary cannot drift","Roll recurring context notes forward into next month's close"],rows:[["Board Pack .pptx","Ready · White-label"],["Auditor Flux .xlsx","Ready · 14 tabs"],["Period status","Locked · 11:02"],["Next close","July 2026 ready"]]}
-  ];
-  var CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-  var railBtns=Array.prototype.slice.call(document.querySelectorAll(".rail-btn"));
-  var lifePanel=document.getElementById("life-panel"), railBar=document.getElementById("rail-bar");
-  function renderStage(idx){
-    var st=STAGES[idx]||STAGES[2];
-    document.getElementById("lf-title").textContent=st.t;
-    document.getElementById("lf-sub").textContent=st.s;
-    document.getElementById("lf-bullets").innerHTML=st.b.map(function(x){return '<li>'+CHECK_SVG+'<span>'+x+'</span></li>';}).join("");
-    document.getElementById("sp-head").textContent=st.th;
-    document.getElementById("sp-badge").textContent=st.tb;
-    document.getElementById("sp-s1").textContent=st.s1;
-    document.getElementById("sp-s2").textContent=st.s2;
-    document.getElementById("sp-s3").textContent=st.s3;
-    document.getElementById("sp-rows").innerHTML=st.rows.map(function(r){return '<div class="tele-row"><span>'+r[0]+'</span><span class="val">'+r[1]+'</span></div>';}).join("");
-  }
-  function showStage(idx, fromKey){
-    railBtns.forEach(function(b,i){var on=i===idx;b.setAttribute("aria-selected",on?"true":"false");b.setAttribute("tabindex",on?"0":"-1");});
-    if(railBar)railBar.style.transform="translateX("+(idx*100)+"%)";
-    if(fromKey&&railBtns[idx])railBtns[idx].focus();
-    if(lifePanel)lifePanel.setAttribute("aria-labelledby","st-tab-"+idx);
-    if(fromKey||reduced){renderStage(idx);return;}
-    if(lifePanel)lifePanel.classList.add("swap");
-    setTimeout(function(){renderStage(idx);if(lifePanel)lifePanel.classList.remove("swap");},90);
-  }
-  railBtns.forEach(function(b,i){
-    b.addEventListener("click",function(){showStage(i,false);});
-    b.addEventListener("keydown",function(e){
+  sampleTabs.forEach(function(tab,idx){
+    tab.addEventListener("keydown",function(e){
       var next=null;
-      if(e.key==="ArrowRight"||e.key==="ArrowDown")next=(i+1)%railBtns.length;
-      else if(e.key==="ArrowLeft"||e.key==="ArrowUp")next=(i-1+railBtns.length)%railBtns.length;
+      if(e.key==="ArrowRight")next=(idx+1)%sampleTabs.length;
+      else if(e.key==="ArrowLeft")next=(idx-1+sampleTabs.length)%sampleTabs.length;
       else if(e.key==="Home")next=0;
-      else if(e.key==="End")next=railBtns.length-1;
-      if(next!==null){e.preventDefault();showStage(next,true);}
+      else if(e.key==="End")next=sampleTabs.length-1;
+      if(next!==null){e.preventDefault();setSampleStep(next,true);}
     });
   });
 
-  /* ---- Billing cadence toggle ---- */
-  var cadBtns=document.querySelectorAll("[data-cadence]"), currentCadence="annual";
+  /* ---- Walkthrough Video Controls (preserved chapters & end CTA overlay) ---- */
+  var hFrame=document.getElementById("hero-frame"), tourVideo=document.getElementById("tour-video");
+  if(hFrame&&tourVideo){
+    var demoLink=hFrame.querySelector(".tour-open");
+    tourVideo.addEventListener("timeupdate",function(){
+      if(demoLink)demoLink.hidden=tourVideo.currentTime<32;
+    });
+    hFrame.querySelectorAll("[data-time]").forEach(function(button){
+      button.addEventListener("click",function(){
+        tourVideo.currentTime=Number(button.dataset.time);
+        tourVideo.play().catch(function(){});
+      });
+    });
+  }
+
+  /* ---- Pricing Cadence Toggle ---- */
+  var cadBtns=Array.prototype.slice.call(document.querySelectorAll("[data-cadence]"));
+  var currentCadence="annual";
   cadBtns.forEach(function(b){
     b.addEventListener("click",function(){
       currentCadence=b.getAttribute("data-cadence");
       cadBtns.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
-      document.querySelectorAll(".p-val").forEach(function(el){el.textContent=el.getAttribute(currentCadence==="annual"?"data-a":"data-m");});
-      document.querySelectorAll(".p-note").forEach(function(el){el.textContent=el.getAttribute(currentCadence==="annual"?"data-a":"data-m");});
+      document.querySelectorAll(".p-val").forEach(function(el){
+        el.textContent=el.getAttribute(currentCadence==="annual"?"data-a":"data-m");
+      });
+      document.querySelectorAll(".p-note").forEach(function(el){
+        el.textContent=el.getAttribute(currentCadence==="annual"?"data-a":"data-m");
+      });
     });
   });
 
-  /* ---- Concierge activation modal ---- */
-  var modal=document.getElementById("plan-modal"), pmTitle=document.getElementById("pm-title"), pmMailto=document.getElementById("pm-mailto"), pmCopy=document.getElementById("pm-copy"), pmClose=document.getElementById("pm-close");
+  /* ---- Concierge Invoice Activation Modal (focus trap, scroll lock, honest copy) ---- */
+  var modal=document.getElementById("plan-modal");
+  var pmTitle=document.getElementById("pm-title");
+  var pmMailto=document.getElementById("pm-mailto");
+  var pmCopy=document.getElementById("pm-copy");
+  var pmClose=document.getElementById("pm-close");
   var lastTrigger=null;
+  function modalFocusables(){
+    if(!modal)return [];
+    return Array.prototype.slice.call(modal.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+  }
   document.querySelectorAll(".open-plan").forEach(function(b){
     b.addEventListener("click",function(){
       lastTrigger=b;
@@ -1766,29 +1198,50 @@
       var subj=encodeURIComponent("Closebrief "+plan+" ("+currentCadence+") Activation");
       var body=encodeURIComponent("Hi Aditya,\n\nI'd like to activate Closebrief "+plan+" ("+currentCadence+" billing).\nFirm / Company: \nERP (QBO / Xero / CSV): \n");
       pmMailto.href="mailto:b.aditya.741@gmail.com?subject="+subj+"&body="+body;
+      modal.removeAttribute("inert");
       modal.classList.add("open");
+      modal.setAttribute("aria-hidden","false");
+      document.body.style.overflow="hidden";
       if(pmClose)pmClose.focus();
     });
   });
   function closeModal(){
-    if(!modal.classList.contains("open"))return;
+    if(!modal||!modal.classList.contains("open"))return;
     modal.classList.remove("open");
+    modal.setAttribute("aria-hidden","true");
+    modal.setAttribute("inert","");
+    document.body.style.overflow="";
     if(lastTrigger){lastTrigger.focus();lastTrigger=null;}
   }
   if(pmClose)pmClose.addEventListener("click",closeModal);
   if(modal)modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();setMenu(false);}});
+  document.addEventListener("keydown",function(e){
+    if(!modal||!modal.classList.contains("open"))return;
+    if(e.key==="Escape"){e.preventDefault();closeModal();return;}
+    if(e.key==="Tab"){
+      var items=modalFocusables();
+      if(!items.length)return;
+      var first=items[0], last=items[items.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
   if(pmCopy)pmCopy.addEventListener("click",function(){
-    if(navigator.clipboard)navigator.clipboard.writeText("b.aditya.741@gmail.com");
-    pmCopy.textContent="Copied";
-    setTimeout(function(){pmCopy.textContent="Copy email";},1800);
+    var reset=function(){setTimeout(function(){pmCopy.textContent="Copy email";},2200);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText("b.aditya.741@gmail.com").then(function(){
+        pmCopy.textContent="Copied";
+        reset();
+      }).catch(function(){
+        pmCopy.textContent="Copy failed";
+        reset();
+      });
+    }else{
+      pmCopy.textContent="Copy unavailable";
+      reset();
+    }
   });
 
-  /* ---- Live auth check ---- */
-  fetch("/auth/session").then(function(r){return r.ok?r.json():null;}).then(function(d){
-    var el=document.getElementById("nav-signin");
-    if(el&&d&&d.signed_in)el.textContent="Open app";
-  }).catch(function(){});
 })();
 </script>
 </body>

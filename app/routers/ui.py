@@ -59,6 +59,7 @@ def share_image() -> FileResponse:
 # and captured product screenshots (dark & light themes).
 _MEDIA = {
     "closebrief-tour.mp4": "video/mp4",
+    "closebrief-tour.vtt": "text/vtt",
     "closebrief-tour.jpg": "image/jpeg",
     "product-kpis-dark.webp": "image/webp",
     "product-kpis-light.webp": "image/webp",
@@ -109,5 +110,7 @@ def ui_vendor(filename: str) -> FileResponse:
         raise HTTPException(status_code=404, detail="not found")
     # Windows mimetypes lacks woff2; wrong MIME makes browsers reject the font.
     media_type = "font/woff2" if path.suffix == ".woff2" else None
-    return FileResponse(path, media_type=media_type,
-                        headers={"Cache-Control": "public, max-age=604800, immutable"})
+    # App styles and shared public navigation change in place between releases.
+    mutable = path.suffix == ".css" or path.name in {"public.js", "review-links.js"}
+    cache = "no-cache" if mutable else "public, max-age=604800, immutable"
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": cache})

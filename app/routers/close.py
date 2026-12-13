@@ -285,11 +285,11 @@ def _steps(period, s, rollup=False, unit="month"):
         step(
             "review",
             "Review the biggest movers",
-            f"{n(flagged, 'draft has', 'drafts have')} a figure to check · open KPIs"
+            f"{n(flagged, 'draft has', 'drafts have')} a figure to check · open Review queue"
             if flagged
-            else f"{n(undrafted, *undrafted_words)} not drafted yet · open KPIs"
+            else f"{n(undrafted, *undrafted_words)} not drafted yet · open Review queue"
             if undrafted
-            else "Figures checked · open KPIs to review movers",
+            else "Figures checked · open Review queue to review movers",
             "todo" if flagged or undrafted else "done",
             flagged + undrafted,
             "kpis",
@@ -299,9 +299,9 @@ def _steps(period, s, rollup=False, unit="month"):
             f"Add reasons for {n(s['needs_reason'], 'variance')}"
             if s["needs_reason"]
             else "Every variance has a reason",
-            f"{n(s['needs_reason'], 'variance needs', 'variances need')} a reason · open Context"
+            f"{n(s['needs_reason'], 'variance needs', 'variances need')} a reason · open Close notes"
             if s["needs_reason"]
-            else "Reasons recorded · open Context to review notes",
+            else "Reasons recorded · open Close notes to review notes",
             "todo" if s["needs_reason"] else "done",
             s["needs_reason"],
             "context",
@@ -309,11 +309,11 @@ def _steps(period, s, rollup=False, unit="month"):
         step(
             "approve",
             f"Approve {n(pending_drafts, 'draft')}" if pending_drafts else "Approve the drafts",
-            f"{n(pending_drafts, 'draft needs', 'drafts need')} approval · open KPIs"
+            f"{n(pending_drafts, 'draft needs', 'drafts need')} approval · open Review queue"
             if pending_drafts
-            else "Draft commentary on KPIs before approving"
+            else "Draft commentary in Review queue before approving"
             if remaining
-            else "Drafts approved · open KPIs to read commentary",
+            else "Drafts approved · open Review queue to read commentary",
             "done" if not remaining else "todo" if pending_drafts else "blocked",
             pending_drafts,
             "kpis",
@@ -325,7 +325,7 @@ def _steps(period, s, rollup=False, unit="month"):
             if s["status"] == "shared"
             else "Open Digest to prepare the leadership summary"
             if not remaining
-            else "Approve the drafts on KPIs before sharing",
+            else "Approve the drafts in Review queue before sharing",
             "done" if s["status"] == "shared" else "todo" if not remaining else "blocked",
             int(s["status"] == "shared"),
             "digest",

@@ -10,6 +10,14 @@ Closebrief handles the last mile of month-end close commentary—your financial 
 
 Try it live at **[closebrief.onrender.com](https://closebrief.onrender.com)** with the built-in sample close or your own data.
 
+### Watch a month-end close
+
+[![Watch the Closebrief walkthrough](docs/closebrief-walkthrough.jpg)](https://raw.githubusercontent.com/Adityabeecha/Closebrief/main/docs/closebrief-walkthrough.mp4)
+
+[Watch or download the walkthrough (4m 50s)](https://raw.githubusercontent.com/Adityabeecha/Closebrief/main/docs/closebrief-walkthrough.mp4) · [Chapters and transcript](docs/walkthrough.md) · [English captions](docs/closebrief-walkthrough.vtt)
+
+The first 52 seconds explain who Closebrief helps, how it works with your spreadsheets and what you can export. Then follow one operating expense variance from import through review, sign-off and reporting. The walkthrough uses sample data and AI-generated narration. The public demo is read-only. Use a writable workspace to try the editing and approval steps.
+
 | Close Overview | Verified KPI Commentary |
 |---|---|
 | ![Close overview checklist and period status](ui/web/media/product-overview-dark.webp) | ![KPI commentary with inline verified figures and breakdowns](ui/web/media/product-kpis-dark.webp) |

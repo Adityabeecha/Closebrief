@@ -16,8 +16,9 @@ def test_homepage_pricing_contact_modal_and_interactive_preview():
     assert "b.aditya.741@gmail.com" in home
     assert "mailto:b.aditya.741@gmail.com" in home
     assert 'data-cadence="annual"' in home and 'data-cadence="monthly"' in home
-    assert 'data-wp-tab="wp-t1"' in home and 'data-wp-tab="wp-t2"' in home and 'data-wp-tab="wp-t3"' in home
-    assert "Best for CAS Firms" in home
+    for key in ("variance", "note", "draft"):
+        assert f'id="tab-{key}"' in home and f'aria-controls="pane-{key}"' in home and f'id="pane-{key}"' in home
+    assert "Advisory practices &amp; CAS firms" in home and 'data-plan="CAS Partner"' in home
     assert "stripe" not in home.lower()
     assert "CloseBrief" not in home
     assert "/app?demo=1#data" not in home

@@ -29,7 +29,7 @@ const EST_COST_PER_NARR=0.006,modalConfirm=async(...args)=>{modalCalls.push(args
 """
 
 LOADERS = [
-    ("loadDigest", "digest-list", "async function loadDigest(", "/* ---------- context", "Nothing approved yet", "Open KPIs"),
+    ("loadDigest", "digest-list", "async function loadDigest(", "/* ---------- context", "Nothing approved yet", "Open Review queue"),
     ("loadContext", "ctx-rows", "async function loadContext(", "async function addContext(", "No context", None),
     ("loadAnalytics", "analytics-state", "function _metricList(", "/* ---- Forecast", "No metrics", "Import data"),
     ("loadCosts", "costs-state", "async function loadCosts(", "function deltaChip(", "No usage", "Open the dashboard"),
@@ -154,7 +154,7 @@ def test_schedule_failed_runs_explain_recovery_without_raw_provider_errors():
 def test_read_only_context_empty_state_offers_a_reachable_action():
     run_screen(L["loadContext"], r"""
       currentUser.role='executive';await loadContext();assert.match($('ctx-rows').innerHTML,/Ask an analyst/);
-      assert.match($('ctx-rows').innerHTML,/Open KPIs/);assert.doesNotMatch($('ctx-rows').innerHTML,/c-title/);
+      assert.match($('ctx-rows').innerHTML,/Open Review queue/);assert.doesNotMatch($('ctx-rows').innerHTML,/c-title/);
     """)
 
 
@@ -186,7 +186,7 @@ def test_digest_shows_only_approved_items_and_what_is_still_waiting():
       assert.ok(calls.some(([p])=>p==='/digest?period=2026-06&top_n=5'));
       assert.ok(!calls.some(([p,o])=>o&&o.method==='POST'),'loading never generates or sends');
       assert.match(html,/Revenue fell to \$4\.2M\./);assert.match(html,/&lt;Revenue&gt;/);
-      assert.match(html,/2 KPIs still need approval/);assert.match(html,/Cash, Cost/);assert.match(html,/Open KPIs/);
+      assert.match(html,/2 KPIs still need approval/);assert.match(html,/Cash, Cost/);assert.match(html,/Open Review queue/);
       assert.match(html,/1 of 3 KPIs approved/);assert.match(html,/Not sent yet/);
       assert.equal($('digest-generate').style.display,'none');
     """)

@@ -4,8 +4,11 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.auth import authenticate
 from app.config import auth_active, check_production_auth, settings
@@ -115,6 +118,29 @@ app = FastAPI(
     openapi_url="/openapi.json" if _PUBLIC_DOCS else None,
 )
 
+@app.exception_handler(StarletteHTTPException)
+async def browser_http_error(request: Request, exc: StarletteHTTPException):
+    """Keep API errors as JSON and give browser navigations a readable recovery page."""
+    if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        from app.link_views import unavailable
+
+        if request.url.path in {"/approve", "/explain"} and exc.status_code in {404, 410, 503}:
+            return unavailable(exc.status_code, shared=True, revoked="revoked" in str(exc.detail))
+        if exc.status_code == 404:
+            return unavailable(404)
+    return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(RequestValidationError)
+async def missing_link_token(request: Request, exc: RequestValidationError):
+    if (request.method == "GET" and request.url.path in {"/approve", "/explain"}
+            and "text/html" in request.headers.get("accept", "") and "t" not in request.query_params):
+        from app.link_views import unavailable
+
+        return unavailable(422, shared=True)
+    return await request_validation_exception_handler(request, exc)
+
+
 # CORS: in production restrict cross-origin access to our own origin and
 # explicit headers/methods; dev/test remains permissive for local tooling.
 _CORS_ORIGINS = (
@@ -144,7 +170,7 @@ app.add_middleware(
 _OPEN_PATHS = {"/", "/app", "/theme.css", "/site.css", "/app.js", "/health", "/auth/config", "/auth/google",
                "/auth/session", "/auth/logout", "/privacy", "/terms", "/openapi.json", "/docs", "/redoc",
                "/samples/fpa.csv", "/og.png", "/security",
-               "/media/closebrief-tour.mp4", "/media/closebrief-tour.jpg",
+               "/media/closebrief-tour.mp4", "/media/closebrief-tour.jpg", "/media/closebrief-tour.vtt",
                "/media/product-kpis-dark.webp", "/media/product-kpis-light.webp",
                "/media/product-overview-dark.webp", "/media/product-overview-light.webp",
                "/media/product-boardpack-dark.webp", "/media/product-boardpack-light.webp",

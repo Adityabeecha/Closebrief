@@ -1,4 +1,7 @@
 # Keep the build context (and image) small and secret-free.
+.film/
+.filmdeps/
+docs/
 .venv/
 __pycache__/
 *.pyc

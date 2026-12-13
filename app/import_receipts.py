@@ -3,6 +3,8 @@
 import json
 import logging
 
+from app.compute.aggregate import infer_aggregation_type
+
 logger = logging.getLogger(__name__)
 
 
@@ -20,6 +22,9 @@ def _kpi_totals(conn, dataset_id: int, written_pairs) -> list[dict]:
             "metric": row["name"], "periods": 0, "value_total": 0.0, "budget_total": None, "rows": 0,
         })
         item["periods"] += 1
+        # The picker runs after an import. Preserve the last observation so the
+        # eventual KPI configuration can display a balance without summing it.
+        item["latest"] = {key: row[key] for key in ("period", "value", "budget", "forecast")}
         item["value_total"] += float(row["value"])
         if row["budget"] is not None:
             item["budget_total"] = (item["budget_total"] or 0.0) + float(row["budget"])
@@ -69,10 +74,36 @@ def record_receipt(conn, dataset_id: int, *, kind: str, filename: str,
 
 def list_receipts(conn, dataset_id: int) -> list[dict]:
     """Read receipts only after the caller has scope-checked the dataset."""
-    return [
-        {"id": row["id"], "kind": row["kind"], "filename": row["filename"], "created_at": str(row["created_at"]),
-         "mapping": json.loads(row["mapping"]), "report": json.loads(row["report"]), "kpi_totals": json.loads(row["kpi_totals"])}
-        for row in conn.execute(
-            "SELECT * FROM import_receipts WHERE dataset_id = ? ORDER BY created_at DESC, id DESC", (dataset_id,),
-        ).fetchall()
-    ]
+    configs = {r["name"]: r for r in conn.execute(
+        """SELECT m.name, COALESCE(k.unit, m.unit) AS unit, k.aggregation_type
+           FROM metrics m LEFT JOIN kpi_configs k ON k.dataset_id=m.dataset_id AND k.source_metric=m.name
+           WHERE m.dataset_id = ?""", (dataset_id,),
+    ).fetchall()}
+    receipts = []
+    for row in conn.execute(
+        "SELECT * FROM import_receipts WHERE dataset_id = ? ORDER BY created_at DESC, id DESC", (dataset_id,),
+    ).fetchall():
+        totals = json.loads(row["kpi_totals"])
+        summary = []
+        for total in totals:
+            # Keep the original column checksums for clients reconciling an upload.
+            # Never read a later sync's values into an earlier receipt.
+            latest = total.pop("latest", {})
+            config = configs.get(total["metric"])
+            unit = config["unit"] if config else None
+            aggregation = (config and config["aggregation_type"]) or infer_aggregation_type(total["metric"], unit)
+            use_last = aggregation != "flow" and total["periods"] > 1
+            basis = ("As of " + latest["period"] if latest else "Not additive") if use_last else (
+                "Total" if total["periods"] > 1 else "Single period"
+            )
+            summary.append({
+                "metric": total["metric"], "periods": total["periods"], "rows": total["rows"],
+                "basis": basis, "unit": unit,
+                **{k: latest.get(k) if use_last else total.get(k + "_total") for k in ("value", "budget", "forecast")},
+            })
+        receipts.append({
+            "id": row["id"], "kind": row["kind"], "filename": row["filename"], "created_at": str(row["created_at"]),
+            "mapping": json.loads(row["mapping"]), "report": json.loads(row["report"]),
+            "kpi_totals": totals, "kpi_summary": summary,
+        })
+    return receipts

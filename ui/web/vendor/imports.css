@@ -1,0 +1,170 @@
+/* File import, field mapping, KPI selection and file reconciliation. */
+body.v4-shell #v-import {
+  --cell-pad:clamp(9px,1.1vw,17px);
+  --subtle:var(--surface-2);
+  & [hidden],&:not([data-step="1"]) :is(#data-health,#receipt-pane,#source-options) { display:none!important }
+  & :is(button,select,input) { max-width:100%; min-width:0 }
+  & :is(.btn,.pill-btn,select) { min-height:40px; font-size:14px; border-radius:7px }
+  & input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex:none; margin:0 }
+  & label:has(input[type=checkbox]) { cursor:pointer; display:inline-flex; align-items:center; gap:9px; color:var(--text-2); font-weight:500 }
+  & :is(.import-intro,.import-actions,#kpi-auto>div,.file-guide>div,.erp-card) {
+    display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap
+  }
+  & #import-title { margin:0; font:400 clamp(36px,3.7vw,54px)/1.04 var(--serif); letter-spacing:-.04em; scroll-margin-top:108px; overflow-wrap:anywhere }
+  & #import-title:focus { outline:0 }
+  & #import-sub { margin:8px 0 0; color:var(--text-2); overflow-wrap:anywhere; font-size:15px; line-height:1.55 }
+  & .steps { display:flex; gap:clamp(16px,2.5vw,42px); margin:20px 0 26px; padding:0; flex-wrap:nowrap; border-bottom:1px solid var(--line); overflow:visible }
+  & .steps .step { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 0; font-size:14px; font-weight:550; margin:0 0 -1px; min-width:0 }
+  & .steps .step.done { color:var(--verified) }
+  & .steps .step.active { font-weight:700 }
+  & #imp-upload { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr); gap:clamp(24px,4vw,64px); align-items:start }
+  & .import-file { min-width:0 }
+  & #imp-mode-row { display:flex; padding:0; gap:12px; align-items:end; flex-wrap:wrap; background:none; border:0; margin-bottom:20px }
+  & #imp-mode-row>div { flex:1 1 200px; min-width:0 }
+  & :is(#imp-mode-row,.map-options,.import-summary-form) .lbl { font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-2); display:block; margin:0 0 7px }
+  & #imp-mode-row select { width:100%; text-overflow:ellipsis; min-height:44px }
+  & #drop { display:flex; flex-flow:column; gap:8px; align-items:center; justify-content:center; padding:44px 20px; min-height:273px; border:1.5px dashed var(--line-strong); border-radius:10px; color:var(--accent); background:var(--surface) }
+  & #drop.drag { background:var(--select-wash); border-color:var(--select) }
+  & #drop b { font-size:20px; letter-spacing:-.025em; margin:10px 0 0; font-weight:600; line-height:1.25 }
+  & #drop small { color:var(--text-2); font-size:14px }
+  & #drop button { margin-top:15px; padding-inline:22px; min-height:44px }
+  & :is(.file-guide,.import-source,#kpi-auto,#receipt-pane,.form-title) h2,& h2.form-title {
+    font:600 19px/1.3 var(--font-sans); letter-spacing:-.02em; text-transform:none; margin:0; color:var(--text)
+  }
+  & .file-guide { border-left:1px solid var(--line); padding:6px 0 8px clamp(24px,3vw,44px); margin-top:18px }
+  & .file-guide ul { margin:24px 0; list-style:none; padding:0; color:var(--text-2); font-size:15px; line-height:1.55 }
+  & .file-guide li+li { margin-top:16px }
+  & .file-guide>div { justify-content:flex-start; border-top:1px solid var(--line); padding-top:20px; gap:10px 24px }
+  & .file-guide :is(button,a) { text-decoration:none; font:600 14px var(--font-sans); padding:4px 0; color:var(--accent) }
+  & .file-guide :is(button,a):hover { text-decoration:underline; text-underline-offset:4px }
+  & #source-options { margin-top:38px; border-block:1px solid var(--line); padding:0 }
+  & summary { cursor:pointer; color:var(--text-2); font-size:14px; font-weight:550 }
+  & #source-options>summary { padding:22px 2px; font-size:16px; font-weight:600; color:var(--text) }
+  & #source-options[open]>summary { margin-bottom:12px }
+  & :is(#erp-panel,#sync-panel) { padding:0 0 20px; border:0; background:transparent; margin:0 0 18px }
+  & #sync-panel { padding-top:24px; border-top:1px solid var(--line) }
+  & #source-options .psub { margin:8px 0 15px; font-size:14px; max-width:72ch }
+  & .erp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:16px }
+  & .erp-card { background:var(--surface); padding:17px 18px; border-radius:8px; border:1px solid var(--line) }
+  & #imp-result:not(:empty) { margin:20px 0 }
+  & #import-profile { display:flex; flex-wrap:wrap; gap:14px clamp(16px,3.25vw,54px); align-items:center; margin-bottom:22px }
+  & #import-profile span { font-size:13px; line-height:1.45; color:var(--text-2) }
+  & #import-profile b { display:block; margin-top:4px; font-size:18px; font-weight:600; color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:-.02em }
+  & :is(#map-warnings,#map-hint,#tpl-banner,#norm-summary) { display:block; padding:14px 17px; border:0; border-radius:7px; font-size:14px; line-height:1.55; font-weight:400; margin:0 0 18px; background:var(--surface-3); color:var(--text) }
+  & :is(#map-warnings,#map-hint,#tpl-banner,#norm-summary) b { font-weight:650 }
+  & #map-warnings p { margin:3px 0 0; color:var(--text-2) }
+  & #map-warnings p+p { margin-top:8px }
+  & .map-options { display:flex; flex-wrap:wrap; gap:14px 20px; align-items:end; margin:24px 0 8px }
+  & .map-options>div { min-width:0; max-width:100% }
+  & .map-options .pill-btn { max-width:100%; background:var(--surface); color:var(--text); font-weight:500 }
+  & #map-holder { margin-top:24px }
+  & table.map,& #receipt-pane table { table-layout:fixed; border-collapse:collapse; background:transparent; width:100%; border:0; border-radius:0 }
+  & :is(table.map,#receipt-pane table) :is(th,td) {
+    padding:12px var(--cell-pad); font-size:14px; font-weight:450; line-height:1.45; border-bottom:1px solid var(--line);
+    color:var(--text); overflow-wrap:anywhere; white-space:normal; text-transform:none; letter-spacing:0
+  }
+  & :is(table.map,#receipt-pane table) th { color:var(--text-2); font-weight:550; font-size:13px; background:var(--surface-3) }
+  & .map td:first-child b { font-weight:600 }
+  & .map th:nth-child(2) { width:12% }
+  & .map th:nth-child(3) { width:32% }
+  & .map th:last-child { width:32% }
+  & .map .samp { font-family:var(--font-sans); color:var(--text-2); font-size:13px; font-variant-numeric:tabular-nums }
+  & .map select { width:100%; font-weight:500; text-overflow:ellipsis }
+  & .import-actions { margin-top:24px; padding:0; line-height:1.45; font-size:14px }
+  & .import-actions .primary { min-height:44px; padding-inline:20px }
+  & #norm-summary.ok { background:var(--verified-wash) }
+  & #norm-summary b { margin-right:14px }
+  & #norm-summary details { margin-top:6px }
+  & :is(#norm-summary,#receipt-pane) ul { margin:6px 0; padding:0 0 0 19px; line-height:1.5; color:var(--text-2); font-size:14px }
+  & h2.form-title { margin:30px 0 15px }
+  & .import-summary-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 20px; padding:0 0 24px; margin:0 0 26px; background:none; border:0; border-bottom:1px solid var(--line); border-radius:0 }
+  & .import-summary-form>div { min-width:0 }
+  & .import-summary-form>div:last-child { grid-column:span 2 }
+  & .import-summary-form :is(input,select) { min-height:42px; font-weight:450; color:var(--text); background:var(--surface); padding-inline:11px; width:100% }
+  & #kpi-auto { display:block; padding:0; border:0; background:none; color:var(--text); margin:18px 0 12px }
+  & #kpi-auto h2 { margin:0 }
+  & #kpi-auto ul { list-style:none; padding:0; margin:10px 0 0 }
+  & #kpi-auto li { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,.85fr); gap:12px; align-items:center; border-bottom:1px solid var(--line); font-size:14px; line-height:1.45; padding:14px 0; color:var(--text-2); font-weight:450; overflow-wrap:anywhere }
+  & #kpi-auto li b { font-weight:600; color:var(--text) }
+  & .kpi-finish #kpi-selection { margin:0 auto 0 0; color:var(--text-2) }
+  & :is(#kpi-rows,.kpi-toolbar) :is(input:not([type=checkbox]),select) { min-height:40px; font-size:14px; color:var(--text) }
+  & .kpi-grid.hdr { font-size:13px; text-transform:none; letter-spacing:0 }
+  & :is(#data-health,#receipt-pane) { background:none; padding:0; margin-bottom:36px; border:0; border-radius:0 }
+  & #data-health .cl { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:15px 0 }
+  & #data-health .done .st { display:none }
+  & #data-health .cl b { font-size:15px; font-weight:550 }
+  & #receipt-pane .rc-meta { margin:8px 0; font-size:13px; letter-spacing:0; line-height:1.55; color:var(--text-2); overflow-wrap:anywhere }
+  & #receipt-pane table { margin:16px 0; font-variant-numeric:tabular-nums }
+  & #receipt-pane th:first-child { width:22% }
+  & #receipt-pane .n { font-family:var(--font-sans); text-align:right; padding-inline:7px }
+  & #receipt-pane tr td:first-child { font-weight:600 }
+  & #receipt-pane details { margin-top:20px }
+  & #receipt-pane details summary { color:var(--accent) }
+  & #receipt-pane { padding-bottom:26px; border-bottom:1px solid var(--line) }
+}
+body.v4-shell.in-month #v-import[data-step="1"] #import-title { font-size:34px }
+@media(max-width:1100px) {
+  body.v4-shell #v-import {
+    & .import-summary-form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    & .import-summary-form>div:last-child { grid-column:span 2 }
+    & #imp-upload { gap:24px }
+    & .file-guide { padding-left:22px }
+    & .file-guide ul { font-size:14px }
+    & #receipt-pane :is(td,th) { padding-inline:6px; font-size:13px }
+  }
+}
+@media(max-width:800px) {
+  body.v4-shell #v-import {
+    & .import-summary-form { grid-template-columns:1fr }
+    & .import-summary-form>div:last-child { grid-column:auto }
+    & #imp-upload { grid-template-columns:minmax(0,1fr); gap:25px }
+    & .file-guide { border:none; padding:0; margin:0 }
+    & .file-guide ul { margin:12px 0 15px }
+    & .file-guide li+li { margin-top:9px }
+    & .file-guide>div { border:none; padding:0 }
+    & #source-options { margin-top:25px }
+    & #map-holder .map,& .map tbody,& #receipt-pane table,& #receipt-pane tbody { display:block }
+    & .map thead,& #receipt-pane thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    & :is(.map,#receipt-pane) tbody tr { display:grid; border-top:1px solid var(--line); padding:14px 0; gap:6px 14px }
+    & .map tbody tr { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center }
+    & :is(.map,#receipt-pane) tbody tr td { display:block; border:0; padding:0; font-size:14px; text-align:left }
+    & .map tr td:nth-child(2) { display:none }
+    & .map tr td:nth-child(3) { grid-column:1; font-size:13px }
+    & .map tr td:last-child { grid-column:2; grid-row:1/3 }
+    & #receipt-pane .receipt-scroll { overflow:visible }
+    & #receipt-pane tbody tr { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px 15px }
+    & #receipt-pane tbody tr td:first-child { grid-column:1/-1; font-size:16px }
+    & #receipt-pane tbody td[data-label]::before { content:attr(data-label); font-size:12px; color:var(--text-3); display:block; margin-bottom:2px }
+    & #receipt-pane tbody td { overflow-wrap:anywhere }
+    & #kpi-auto li { grid-template-columns:repeat(3,minmax(0,auto)); font-size:13px; gap:5px 14px }
+    & #kpi-auto li b { grid-column:1/-1; font-size:15px }
+    & .import-actions { gap:14px }
+  }
+}
+@media(max-width:580px) {
+  body.v4-shell #v-import {
+    & #import-title { font-size:35px; scroll-margin-top:122px }
+    & #import-sub { font-size:14px }
+    & .steps { margin:12px 0 20px; gap:0; justify-content:space-between }
+    & .steps .step { font-size:clamp(11px,3.2vw,13px); padding:12px 0 }
+    & .steps .step svg { width:13px }
+    & #drop { min-height:220px; padding:26px 12px }
+    & #drop b { font-size:18px }
+    & #imp-mode-row { margin-bottom:14px }
+    & .import-summary-form,& .map-options { display:grid; grid-template-columns:1fr; gap:15px }
+    & .import-summary-form>div:last-child { grid-column:auto }
+    & :is(.map-options,.import-actions) :is(.pill-btn,.btn) { width:100% }
+    & .map tbody tr { grid-template-columns:minmax(0,1fr) auto; align-items:baseline }
+    & .map tr td:nth-child(2) { display:block; color:var(--text-3); font-size:12px }
+    & .map tr td:nth-child(3) { grid-column:1/-1; overflow-wrap:anywhere }
+    & .map tr td:last-child { grid-column:1/-1; grid-row:auto; margin-top:3px }
+    & :is(.btn,select,.pill-btn) { min-height:44px }
+    & :is(select,input:not([type=checkbox])) { font-size:16px }
+    & #data-health .cl { grid-template-columns:auto minmax(0,1fr) }
+    & #data-health .cl button { grid-column:2; justify-self:start }
+    & #receipt-pane tbody tr { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    & #import-profile { gap:14px 20px }
+    & #import-profile b { font-size:16px }
+    & #kpi-auto li { gap:6px 10px }
+  }
+}

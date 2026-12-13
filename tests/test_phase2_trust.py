@@ -199,7 +199,8 @@ def test_aud030_board_pack_failed_pill_is_red_not_green():
         "2026-01",
     )
     assert 'class="pill failed"' in html
-    assert ".bad,.pill.failed{color:#c8281c" in html
+    assert ".bad,.pill.failed{color:var(--bp-bad);background:var(--bp-bad-bg)}" in html
+    assert "--bp-bad:#aa4434;" in html and "--bp-bad-bg:#fdeeed;" in html
 
 
 def test_aud033_aud034_aud061_formula_depth_negative_scenario_and_slack_escape():

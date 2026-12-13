@@ -1,40 +1,46 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security — Closebrief</title>
 <meta name="description" content="Answers for a security or procurement review: AI provider, data location, access, audit trail, and what isn't in place yet.">
 <link rel="canonical" href="https://closebrief.onrender.com/security">
-<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="14" fill="%2304070d"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%232dd48f" stroke-width="6" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23e8f1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
-<script>try{var t=localStorage.getItem("cb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="13" fill="%23092e2c"/><path d="M44 24A17 17 0 1 1 36 13" fill="none" stroke="%2376f6c3" stroke-width="5.5" stroke-linecap="round"/><path d="M20 28.5l6 6L45 15" fill="none" stroke="%23f4faf6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'>
+<link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="/vendor/fonts/Newsreader.ttf" crossorigin>
+<script>
+try {
+  const theme = localStorage.getItem("cb-theme");
+  document.documentElement.dataset.theme = theme==="light"||theme==="dark"?theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+} catch {}
+</script>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/site.css">
+<script defer src="/vendor/public.js?v=5"></script>
 </head>
-<body>
+<body class="public-site documents">
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="site-nav" id="site-nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="/">
-      <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
-        <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
-        <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<header class="v4-header" id="site-nav">
+  <div class="v4-header-in">
+    <a class="v4-brand" href="/">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path class="ring" d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="wordmark"><strong>close</strong><span>brief</span></span>
+      <span>closebrief</span>
     </a>
 
-    <nav class="nav-links" aria-label="Primary">
-      <a href="/#verification">Verification</a>
-      <a href="/#capabilities">Controls</a>
-      <a href="/#preview">Workbench</a>
-      <a href="/#lifecycle">Close flow</a>
+    <nav class="v4-nav" id="product-nav" aria-label="Product">
+      <a href="/#example">See an example</a>
+      <a href="/#reports">Reports</a>
       <a href="/#pricing">Pricing</a>
-      <a href="/security" aria-current="page">Security</a>
+      <a href="/#faq">FAQ</a>
     </nav>
 
-    <div class="nav-actions">
-      <button class="icon-btn" id="site-theme-btn" type="button" aria-label="Switch to light theme">
+    <div class="v4-head-actions">
+      <button class="v4-theme-btn" id="site-theme-btn" type="button" aria-label="Switch to dark theme">
         <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"/>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
@@ -43,89 +49,57 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
-      <a class="btn ghost sm" id="nav-signin" href="/app">Sign in</a>
-      <a class="btn primary sm" href="/app?demo=1">Try a live close</a>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="site-menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
+      <a class="v4-btn outline" id="nav-signin" href="/app">
+        Open workspace
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+      <button class="v4-theme-btn nav-toggle" type="button" aria-controls="product-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
   </div>
-
-  <div class="site-menu" id="site-menu">
-    <div class="wrap">
-      <nav class="site-menu-links" aria-label="Mobile navigation">
-        <a href="/#verification">Verification</a>
-        <a href="/#capabilities">Controls</a>
-        <a href="/#preview">Workbench</a>
-        <a href="/#lifecycle">Close flow</a>
-        <a href="/#pricing">Pricing</a>
-        <a href="/security" aria-current="page">Security</a>
-      </nav>
-      <div class="site-menu-cta">
-        <a class="btn ghost md" href="/app">Sign in</a>
-        <a class="btn primary md" href="/app?demo=1">Try a live close</a>
-      </div>
-    </div>
-  </div>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 </header>
 
 <main class="doc-wrap" id="main">
-  <div class="doc-head">
+  <div class="doc-tools">
     <nav class="trust-nav" aria-label="Trust documentation">
       <a href="/security" aria-current="page">Security</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>
     </nav>
-    <h1>Security and governance</h1>
-    <p class="doc-updated">Last updated 14 November 2026</p>
-    <p class="doc-lede">Short answers to what a finance, IT or procurement review asks before real figures go in. Where something isn't in place, it says so.</p>
-    <div class="trust-banner" aria-label="Key security controls">
-      <div class="trust-pill"><b>0 writes</b><span>Read-only QBO &amp; Xero OAuth</span></div>
-      <div class="trust-pill"><b>100%</b><span>15-case eval faithfulness</span></div>
-      <div class="trust-pill"><b>[Name A]</b><span>Client names redacted pre-AI</span></div>
-      <div class="trust-pill"><b>Hash-chained</b><span>Tamper-evident audit log</span></div>
-    </div>
+    <button class="v4-text-link print-doc" type="button" onclick="window.print()">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM16 11.5h2"/></svg>
+      Print<span> or save PDF</span>
+    </button>
   </div>
-
-  <details class="doc-toc-mobile">
-    <summary>
-      <span>On this page</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </summary>
-    <ul>
-      <li><a href="#how-the-numbers-are-made">How the numbers are made</a></li>
-      <li><a href="#ai-provider">AI provider</a></li>
-      <li><a href="#where-data-lives">Where data lives</a></li>
-      <li><a href="#access">Access</a></li>
-      <li><a href="#audit-trail">Audit trail</a></li>
-      <li><a href="#your-data-out">Your data out</a></li>
-      <li><a href="#not-in-place-yet">Not in place yet</a></li>
-      <li><a href="#changes">Changes</a></li>
-      <li><a href="#evaluation-results">Evaluation results</a></li>
-      <li><a href="#trust-kit">Trust Kit for Finance &amp; Advisory Teams</a></li>
-    </ul>
-  </details>
-
+  <header class="doc-head">
+    <h1>Security and governance</h1>
+    <p>How Closebrief handles your financial data, checks draft commentary and records approvals.</p>
+    <span class="doc-updated">Last updated 14 November 2026</span>
+    <dl class="security-facts">
+      <div><dt>Accounting connections</dt><dd>Read-only access</dd></div>
+      <div><dt>AI commentary</dt><dd>Figures checked against data</dd></div>
+      <div><dt>Change history</dt><dd>Linked audit entries</dd></div>
+      <div><dt>Independent audit</dt><dd><a href="#not-in-place-yet">No SOC 2 audit <span aria-hidden="true">↘</span></a></dd></div>
+    </dl>
+  </header>
   <div class="doc-grid">
     <nav class="doc-toc" aria-label="On this page">
-      <div class="doc-toc-title">On this page</div>
-      <ul>
-        <li><a href="#how-the-numbers-are-made">How the numbers are made</a></li>
-        <li><a href="#ai-provider">AI provider</a></li>
-        <li><a href="#where-data-lives">Where data lives</a></li>
-        <li><a href="#access">Access</a></li>
-        <li><a href="#audit-trail">Audit trail</a></li>
-        <li><a href="#your-data-out">Your data out</a></li>
-        <li><a href="#not-in-place-yet">Not in place yet</a></li>
-        <li><a href="#changes">Changes</a></li>
-        <li><a href="#evaluation-results">Evaluation results</a></li>
-        <li><a href="#trust-kit">Trust Kit for Finance &amp; Advisory Teams</a></li>
-      </ul>
+      <button id="sections-btn" aria-expanded="false" aria-controls="section-links" type="button">On this page <span aria-hidden="true">⌄</span></button>
+      <p>On this page</p>
+      <ol id="section-links">
+          <li><a href="#how-the-numbers-are-made">How the numbers are made</a></li>
+          <li><a href="#ai-provider">AI provider</a></li>
+          <li><a href="#where-data-lives">Where data lives</a></li>
+          <li><a href="#access">Access</a></li>
+          <li><a href="#audit-trail">Audit trail</a></li>
+          <li><a href="#your-data-out">Your data out</a></li>
+          <li><a href="#not-in-place-yet">Not in place yet</a></li>
+          <li><a href="#evaluation-results">Evaluation results</a></li>
+          <li><a href="#trust-kit">Finance and advisory teams</a></li>
+          <li><a href="#changes">Changes</a></li>
+      </ol>
     </nav>
-
     <article class="doc-body">
       <h2 id="how-the-numbers-are-made">How the numbers are made</h2>
       <ul>
@@ -136,16 +110,16 @@
 
       <h2 id="ai-provider">AI provider</h2>
       <table>
-        <tr><th>Provider</th><td>OpenAI / Anthropic, through their commercial APIs.</td></tr>
-        <tr><th>What's sent</th><td>A KPI's computed figures, the notes that explain it, and any text you paste or question you ask. Your uploaded files aren't sent.</td></tr>
-        <tr><th>Training</th><td>OpenAI doesn't train its models on API data. It keeps API data for up to 30 days for abuse monitoring.</td></tr>
-        <tr><th>Hiding names</th><td>Words you list (company, customers, people) are swapped for placeholders before anything is sent, and put back in the reply.</td></tr>
+        <tr><th scope="row">Provider</th><td>OpenAI / Anthropic, through their commercial APIs.</td></tr>
+        <tr><th scope="row">What's sent</th><td>A KPI's computed figures, the notes that explain it, and any text you paste or question you ask. Your uploaded files aren't sent.</td></tr>
+        <tr><th scope="row">Training</th><td>OpenAI doesn't train its models on API data. It keeps API data for up to 30 days for abuse monitoring.</td></tr>
+        <tr><th scope="row">Hiding names</th><td>Words you list (company, customers, people) are swapped for placeholders before anything is sent, and put back in the reply.</td></tr>
       </table>
 
       <h2 id="where-data-lives">Where data lives</h2>
       <table>
-        <tr><th>Region</th><td>United States.</td></tr>
-        <tr><th>Sub-processors</th><td>
+        <tr><th scope="row">Region</th><td>United States.</td></tr>
+        <tr><th scope="row">Sub-processors</th><td>
           <b>Render</b>: application hosting.<br>
           <b>Supabase</b>: Postgres database and email sign-in.<br>
           <b>Upstash</b>: Redis cache for drafted text (entries expire automatically).<br>
@@ -153,8 +127,8 @@
           <b>Resend</b>: transactional email delivery for digests and alerts.<br>
           <b>Google</b>: only if you sign in with Google or link a Google Sheet.<br>
           <b>Sentry</b>: crash reports, if error monitoring is switched on.</td></tr>
-        <tr><th>In transit</th><td>HTTPS only, with HSTS.</td></tr>
-        <tr><th>Retention</th><td>Uploaded files are deleted after 7 days; the figures stay with the dataset. Unused workspaces are deleted after 12 months. Full details are on the <a href="/privacy">privacy page</a>.</td></tr>
+        <tr><th scope="row">In transit</th><td>HTTPS only, with HSTS.</td></tr>
+        <tr><th scope="row">Retention</th><td>Uploaded files are deleted after 7 days; the figures stay with the dataset. Unused workspaces are deleted after 12 months. Full details are on the <a href="/privacy">privacy page</a>.</td></tr>
       </table>
 
       <h2 id="access">Access</h2>
@@ -186,133 +160,50 @@
       </ul>
       <p>The <a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">source code</a> is public, so a reviewer can read exactly what happens to the data.</p>
 
-      <h2 id="changes">Changes</h2>
-      <p>If this page changes, the date at the top changes with it.</p>
-
       <h2 id="evaluation-results">Evaluation results</h2>
       <p>A 15-case evaluation set (<code>eval/fixtures/golden.json</code>, runnable via <code>python -m eval.run</code>) tests the retrieval, generation, and figure-verification pipeline on every release:</p>
       <table>
-        <tr><th>Faithfulness</th><td>100% — every generated commentary passed the figure check with no ungrounded numbers.</td></tr>
-        <tr><th>Recall@5</th><td>100% — the right context note appeared in the top five retrieved results.</td></tr>
-        <tr><th>Groundedness</th><td>100% — every cause named in commentary appeared in the retrieved context.</td></tr>
+        <tr><th scope="row">Faithfulness</th><td>100% — every generated commentary passed the figure check with no ungrounded numbers.</td></tr>
+        <tr><th scope="row">Recall@5</th><td>100% — the right context note appeared in the top five retrieved results.</td></tr>
+        <tr><th scope="row">Groundedness</th><td>100% — every cause named in commentary appeared in the retrieved context.</td></tr>
       </table>
 
-      <h2 id="trust-kit">Trust Kit for Finance &amp; Advisory Teams</h2>
+      <h2 id="trust-kit">Finance and advisory teams</h2>
       <ul>
         <li><b>Read-only architecture (Zero GL write-back):</b> Closebrief never posts journal entries or modifies QuickBooks, Xero, or your ERP.</li>
         <li><b>Zero-Training Commercial APIs (Zero-Data-Retention option):</b> Narrative drafting uses commercial API endpoints that never train models on your financial data (with Zero-Data-Retention enterprise agreements supported where required), and your workspace's <em>Hidden Words</em> list redacts company, customer, and people names into non-numeric placeholders (<code>[Name A]</code>) before prompts or embeddings leave the server.</li>
         <li><b>Self-serve data export &amp; purge:</b> Workspace admins can export all data as JSON or permanently delete workspace datasets, commentary, and embeddings at any time from <em>Settings → Workspace and data</em>.</li>
       </ul>
+      <h2 id="changes">Changes</h2>
+      <p>If this page changes, the date at the top changes with it.</p>
+
     </article>
   </div>
+  <a class="v4-text-link doc-return" href="#main">Back to top ↑</a>
 </main>
+<footer class="v4-footer">
+  <div class="v4-footer-in">
+    <a class="v4-brand" href="/">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path class="ring" d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="check" d="M12.5 18.2l4 4L29 9.5" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>closebrief</span>
+    </a>
 
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="/">
-          <svg class="logo-mark" viewBox="0 0 36 36" aria-hidden="true">
-            <path d="M29 15A11.5 11.5 0 1 1 23.5 7.8" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M12.5 18.2l4 4L29 9.5" fill="none" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span class="wordmark"><strong>close</strong><span>brief</span></span>
-        </a>
-        <p>Month-end variance commentary where every figure is computed in code and checked.</p>
-        <div class="foot-copy">© 2026 Closebrief</div>
-      </div>
+    <nav class="v4-foot-links" aria-label="Footer">
+      <a href="/security">Security</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a>
+      <a href="mailto:b.aditya.741@gmail.com">Contact</a>
+    </nav>
 
-      <div class="foot-col">
-        <h3>Product</h3>
-        <ul>
-          <li><a href="/app?demo=1">Live demo</a></li>
-          <li><a href="/#lifecycle">How it works</a></li>
-          <li><a href="/#pricing">Pricing</a></li>
-          <li><a href="/#faq">FAQ</a></li>
-        </ul>
-      </div>
-
-      <div class="foot-col">
-        <h3>Trust</h3>
-        <ul>
-          <li><a href="/security">Security</a></li>
-          <li><a href="/privacy">Privacy</a></li>
-          <li><a href="/terms">Terms</a></li>
-          <li><a href="https://github.com/Adityabeecha/Closebrief" rel="noopener">Source code</a></li>
-        </ul>
-      </div>
-
-      <div class="foot-col">
-        <h3>Contact</h3>
-        <ul>
-          <li><a href="mailto:b.aditya.741@gmail.com">b.aditya.741@gmail.com</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot-monument" aria-hidden="true">closebrief</div>
+    <a class="v4-text-link" href="/app?demo=1">
+      Try the sample close
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
   </div>
 </footer>
-
-<script>
-(function(){
-  var nav=document.getElementById("site-nav");
-  var prog=document.getElementById("scroll-progress");
-  function syncNav(){
-    var y=window.scrollY;
-    if(nav)nav.classList.toggle("scrolled",y>8);
-    if(prog){
-      var max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-      prog.style.transform="scaleX("+Math.min(1,Math.max(0,y/max)).toFixed(4)+")";
-    }
-  }
-  syncNav();
-  window.addEventListener("scroll",syncNav,{passive:true});
-
-  var root=document.documentElement;
-  var tBtn=document.getElementById("site-theme-btn");
-  function syncThemeAria(){
-    var isLight=root.getAttribute("data-theme")==="light";
-    if(tBtn)tBtn.setAttribute("aria-label",isLight?"Switch to dark theme":"Switch to light theme");
-  }
-  syncThemeAria();
-  if(tBtn)tBtn.addEventListener("click",function(){
-    var next=root.getAttribute("data-theme")==="light"?"dark":"light";
-    root.setAttribute("data-theme",next);
-    try{localStorage.setItem("cb-theme",next);}catch(e){}
-    syncThemeAria();
-  });
-
-  var mBtn=document.getElementById("menu-btn");
-  var mPanel=document.getElementById("site-menu");
-  function setMenu(open){
-    if(!mBtn||!mPanel)return;
-    mPanel.classList.toggle("open",open);
-    mBtn.setAttribute("aria-expanded",open?"true":"false");
-  }
-  if(mBtn&&mPanel){
-    mBtn.addEventListener("click",function(){setMenu(!mPanel.classList.contains("open"));});
-    mPanel.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){setMenu(false);});});
-    document.addEventListener("click",function(e){
-      if(mPanel.classList.contains("open")&&!mPanel.contains(e.target)&&!mBtn.contains(e.target))setMenu(false);
-    });
-    document.addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
-  }
-
-  var links=Array.prototype.slice.call(document.querySelectorAll(".doc-toc a"));
-  var headings=links.map(function(a){return document.querySelector(a.getAttribute("href"));}).filter(Boolean);
-  if(links.length&&"IntersectionObserver"in window){
-    links[0].classList.add("active");
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          var id="#"+en.target.id;
-          links.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")===id);});
-        }
-      });
-    },{rootMargin:"-96px 0px -65% 0px"});
-    headings.forEach(function(h){io.observe(h);});
-  }
-})();
-</script>
 </body>
 </html>

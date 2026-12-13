@@ -1,4 +1,6 @@
 # Python
+/.film/
+/.filmdeps/
 .venv/
 __pycache__/
 *.pyc

@@ -162,11 +162,12 @@ def test_summary_receipt_and_contributors(seeded):
     assert sum(r["Actual"].value for r in revenue) == 1000
     assert sum(r["Plan"].value for r in revenue) == 900
     receipt = list(book["Receipt"].values)
-    assert receipt[0] == ("When", "Kind", "File", "Rows read", "Rows kept")
-    assert receipt[1][2:] == ("honesty.csv", 18, 18)
-    totals_header = receipt.index(("KPI", "Months", "Actual total", "Budget total", "Rows"))
+    assert receipt[0][:5] == ("When", "Kind", "File", "Rows read", "Rows kept")
+    assert receipt[1][2:5] == ("honesty.csv", 18, 18)
+    totals_header = receipt.index(("KPI", "Periods", "Basis", "Actual", "Budget", "Forecast", "Source rows"))
     totals = {r[0]: r for r in receipt[totals_header + 1:]}
-    assert totals["Revenue"] == ("Revenue", 3, 3000, 2700, 6)
+    assert totals["Revenue"] == ("Revenue", 3, "Total", 3000, 2700, 3300, 6)
+    assert totals["Margin"] == ("Margin", 3, "As of 2025-12", 0.38, 0.40, None, 3)
 
 
 @pytest.mark.parametrize("granularity,period", [("quarter", "2025-Q4"), ("year", "2025")])

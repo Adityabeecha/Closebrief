@@ -13,14 +13,12 @@ const output=process.env.HOME_SCREENSHOTS||path.join(process.env.TEMP||'/tmp','c
    const context=await browser.newContext({viewport:{width,height:900},colorScheme,isMobile:width===375,hasTouch:width===375});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(url);await page.evaluate(()=>document.fonts.ready);
-   const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,bottom:document.querySelector('.ws').getBoundingClientRect().bottom,bg:getComputedStyle(document.body).backgroundColor}));
+   const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,bottom:document.querySelector('#example').getBoundingClientRect().bottom,bg:getComputedStyle(document.body).backgroundColor}));
    assert(layout.scroll<=width,`Horizontal overflow ${width} ${colorScheme}: ${JSON.stringify(layout)}`);
    if(width===1440)assert(layout.bottom<=900,`Preview below fold: ${layout.bottom}`);
-   assert.equal(await page.locator('.checklist li').count(),5);
-   assert.equal(await page.locator('.glance div').count(),4);
-   assert.equal(await page.locator('.flow li').count(),5);
-   assert.equal(await page.locator('[role=progressbar]').getAttribute('aria-valuenow'),'64');
-   assert.equal(await page.locator('[data-cta]').first().getAttribute('href'),'/app?demo=1');
+   assert.equal(await page.locator('#example [role=tab]').count(),3);
+   assert(await page.locator('#nav-signin').isVisible());
+   assert.equal(await page.locator('.v4-pitch-actions a').first().getAttribute('href'),'/app?demo=1');
    await page.keyboard.press('Tab');assert(await page.locator('.skip').evaluate(e=>e===document.activeElement));
    assert.equal(await page.locator('.skip').evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
    if(width===375){
@@ -30,7 +28,16 @@ const output=process.env.HOME_SCREENSHOTS||path.join(process.env.TEMP||'/tmp','c
    assert.deepEqual(errors,[]);
    await page.locator('#hero-title').click();
    await page.screenshot({path:path.join(output,`home-${width}-${colorScheme}.png`),fullPage:width===375});
-   await page.locator('.ws').screenshot({path:path.join(output,`workspace-${width}-${colorScheme}.png`)});
+   const panel=page.locator('#example'),height=(await panel.boundingBox()).height;
+   await panel.screenshot({path:path.join(output,`workspace-${width}-${colorScheme}.png`)});
+   await page.locator('#tab-variance').focus();
+   for(const name of ['note','draft','variance']){
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#tab-'+name).getAttribute('aria-selected'),'true');
+    assert(await page.locator('#pane-'+name).isVisible());
+    assert.equal((await panel.boundingBox()).height,height);
+   }
+   assert.deepEqual(errors,[]);
    console.log('PASS',width,colorScheme,JSON.stringify(layout));await context.close();
   }
   const cases=[
@@ -40,13 +47,15 @@ const output=process.env.HOME_SCREENSHOTS||path.join(process.env.TEMP||'/tmp','c
    {name:'no unfinished close',data:[{period:'2026-06',status:'shared'}],want:'Open your workspace'}
   ];
   for(const test of cases)for(const width of [1440,1024,375]){
-   const context=await browser.newContext({viewport:{width,height:900}});await context.addCookies([{name:'cb_signed_in',value:'1',url}]);await context.addInitScript(()=>{localStorage.setItem('cb-ws','7');});
+   const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(()=>{localStorage.setItem('cb-ws','7');});
+   await context.route('**/auth/session',route=>route.fulfill({json:{signed_in:true}}));
    const page=await context.newPage();
    await page.route('**/close/months',route=>{assert.equal(route.request().headers().authorization,undefined);assert.equal(route.request().headers()['x-closebrief-client'],'1');assert.equal(route.request().headers()['x-workspace-id'],'7');return route.fulfill({status:test.status||200,contentType:'application/json',body:JSON.stringify(test.data||{})});});
    const response=page.waitForResponse('**/close/months');
-   await page.goto(url);await response;await page.waitForFunction(want=>document.querySelector('[data-cta-label]').textContent===want,test.want);
-   assert.equal(await page.locator('#nav-signin').textContent(),test.want);
-   assert.equal(await page.locator('[data-cta]').first().getAttribute('href'),test.want.startsWith('Continue')?'/app#month=2026-06&tab=overview':'/app');
+   await page.goto(url);await response;
+   const want=test.want.startsWith('Continue')?test.want:'Open workspace';
+   await page.waitForFunction(text=>document.querySelector('#nav-signin').textContent.trim()===text,want);
+   assert.equal(await page.locator('#nav-signin').getAttribute('href'),want.startsWith('Continue')?'/app#month=2026-06&tab=overview':'/app');
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Returning user horizontal overflow');
    console.log('PASS CTA',test.name,width);await context.close();
   }

@@ -74,5 +74,8 @@ def test_home_page_tour_video_is_served(client):  # noqa: F811
     video = client.get("/media/closebrief-tour.mp4")
     assert video.status_code == 200 and video.headers["content-type"] == "video/mp4" and len(video.content) > 100_000
     assert client.get("/media/closebrief-tour.jpg").headers["content-type"] == "image/jpeg"
+    captions = client.get("/media/closebrief-tour.vtt")
+    assert captions.headers["content-type"].startswith("text/vtt")
+    assert captions.text.startswith("WEBVTT")
     assert client.get("/media/../app.py").status_code == 404
     assert client.get("/media/other.mp4").status_code == 404
