@@ -346,11 +346,12 @@ def list_facts(period: str, granularity: str = "month", include_charts: bool = T
         conn.close()
 
 
-def build_facts(conn, ds, period, granularity, user, include_charts=True):
+def build_facts(conn, ds, period, granularity, user, include_charts=True, *, metadata=None):
     """One source for dashboard and export figures, on the caller's connection."""
     if granularity != "month":
         return _aggregated_facts(conn, ds, period, granularity, include_charts)
-    metadata = dataset_metadata(conn, ds)
+    if metadata is None:
+        metadata = dataset_metadata(conn, ds)
     has_kpis = conn.execute(
         "SELECT 1 FROM kpi_configs WHERE dataset_id = ? LIMIT 1", (ds,)
     ).fetchone() is not None

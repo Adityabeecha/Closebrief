@@ -52,6 +52,40 @@ def _select_kpis(client, names):
     assert r.status_code == 200, r.text
 
 
+@pytest.mark.parametrize("unit", ["month", "quarter", "year"])
+def test_dashboard_start_matches_individual_reads(client, unit):
+    assert client.get("/dashboard/start").json()["facts"] == []
+    assert client.get("/dashboard/start?granularity=bogus").status_code == 422
+    ds = _ingest_csv(client, "one.csv", "period,metric,value,budget\n2025-01,A,5,4\n2025-12,A,10,11\n")
+    _select_kpis(client, ["A"])
+    _ingest_csv(client, "two.csv", "period,metric,value,budget\n2026-01,B,20,19\n")
+    headers = {"X-Dataset-Id": str(ds)}
+    periods = client.get(f"/periods?granularity={unit}", headers=headers).json()
+    assert periods
+    for requested in (periods[0], "missing"):
+        response = client.get(f"/dashboard/start?granularity={unit}&period={requested}", headers=headers)
+        assert response.status_code == 200 and "no-store" in response.headers["cache-control"]
+        data = response.json()
+        assert data["active_id"] == ds
+        assert data["datasets"] == client.get("/datasets", headers=headers).json()["datasets"]
+        assert data["domain_info"] == client.get("/domain", headers=headers).json()
+        assert data["periods"] == periods
+        chosen = requested if requested in periods else periods[-1]
+        assert data["period"] == chosen
+        assert data["facts"] == client.get(f"/facts?period={chosen}&granularity={unit}", headers=headers).json()
+
+
+def test_private_dashboard_start_reads_live_data(client):
+    _ingest_csv(client, "one.csv", "period,metric,value,budget\n2025-01,A,5,4\n2025-01,B,10,11\n")
+    _select_kpis(client, ["A"])
+    assert [f["metric"] for f in client.get("/dashboard/start").json()["facts"]] == ["A"]
+    # POST /kpis upserts each selection, preserving the previous metric.
+    _select_kpis(client, ["B"])
+    live = client.get("/facts?period=2025-01").json()
+    assert {f["metric"] for f in live} == {"A", "B"}
+    assert client.get("/dashboard/start").json()["facts"] == live
+
+
 def test_dashboard_scoped_to_active_dataset_selected_kpis(client):
     # Dataset A: metrics Alpha, Beta, Gamma — select only Alpha & Beta.
     csv_a = (

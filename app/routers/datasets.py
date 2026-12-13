@@ -1,9 +1,12 @@
 """HTTP routes moved from app.main: datasets."""
 
-from fastapi import APIRouter, Depends, HTTPException
+import threading
+import time
+
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.api import require_read, require_write  # noqa: E402
-from app.auth import CurrentUser
+from app.auth import DEMO_USER, CurrentUser
 from app.compute.aggregate import (
     GRANULARITIES,
     period_key,
@@ -15,13 +18,16 @@ from app.datasets import (
     active_dataset_id,
     dataset_metadata,
     delete_dataset,
+    display_metadata,
+    is_demo_scope,
     list_datasets,
     set_active,
 )
 from app.db import get_connection
 from app.deps import shared_cache
-from app.domains import registry
+from app.domains import get_domain, registry
 from app.import_receipts import list_receipts
+from app.routers.facts import build_facts
 
 router = APIRouter()
 
@@ -42,8 +48,9 @@ def get_datasets(_: CurrentUser = Depends(require_read)) -> dict:
     """All datasets + which is active, for the dashboard's dataset switcher."""
     conn = get_connection()
     try:
-        ds = active_dataset_id(conn)
-        return {"datasets": list_datasets(conn), "active_id": ds, **dataset_metadata(conn, ds)}
+        datasets = list_datasets(conn)
+        active = next((d for d in datasets if d["is_active"]), None)
+        return {"datasets": datasets, "active_id": active["id"] if active else None, **display_metadata(active)}
     finally:
         conn.close()
 
@@ -179,6 +186,19 @@ def remove_dataset(dataset_id: int, _: CurrentUser = Depends(require_write)) -> 
     shared_cache().bump_namespace()
 
 
+def _periods(conn, ds: int, granularity: str, fiscal_start: int) -> list[str]:
+    rows = conn.execute(
+        """
+        SELECT DISTINCT cf.period FROM computed_facts cf
+        JOIN metrics m ON m.id = cf.metric_id
+        WHERE m.dataset_id = ?
+        """,
+        (ds,),
+    ).fetchall()
+    keys = {period_key(r["period"], granularity, fiscal_start) for r in rows}
+    return sorted(keys, key=lambda key: sort_key(key, fiscal_start))
+
+
 @router.get("/periods")
 def list_periods(granularity: str = "month", _: CurrentUser = Depends(require_read)) -> list[str]:
     """Period keys the active dataset covers at the given granularity
@@ -190,16 +210,51 @@ def list_periods(granularity: str = "month", _: CurrentUser = Depends(require_re
         ds = active_dataset_id(conn)
         if ds is None:
             return []
-        rows = conn.execute(
-            """
-            SELECT DISTINCT cf.period FROM computed_facts cf
-            JOIN metrics m ON m.id = cf.metric_id
-            WHERE m.dataset_id = ?
-            """,
-            (ds,),
-        ).fetchall()
         fiscal_start = dataset_metadata(conn, ds)["fiscal_year_start"]
-        keys = {period_key(r["period"], granularity, fiscal_start) for r in rows}
-        return sorted(keys, key=lambda key: sort_key(key, fiscal_start))
+        return _periods(conn, ds, granularity, fiscal_start)
+    finally:
+        conn.close()
+
+
+# Only the read-only sample's latest month is reusable. Always authenticate
+# and resolve the scoped catalog first, even on a hit. No customer responses
+# enter this process-local cache. A reseed or a changed catalog row misses.
+_demo_starts: dict[int, tuple[float, dict, dict]] = {}
+_demo_lock = threading.Lock()
+
+
+@router.get("/dashboard/start")
+def dashboard_start(response: Response, granularity: str = "month", period: str | None = None,
+                    user: CurrentUser = Depends(require_read)) -> dict:
+    """One trip for the dataset switcher, domain, period options and initial cards."""
+    if granularity not in GRANULARITIES:
+        raise HTTPException(status_code=422, detail=f"granularity must be one of {GRANULARITIES}")
+    response.headers["Cache-Control"] = "private, no-store"
+    conn = get_connection()
+    try:
+        datasets = list_datasets(conn)
+        active = next((d for d in datasets if d["is_active"]), None)
+        ds = active["id"] if active else None
+        meta = display_metadata(active)
+        domain = get_domain(active["domain"] if active else "fpa")
+        catalog = {"datasets": datasets, "active_id": ds, **meta, "domain_info": {**domain.public(), **meta}}
+        if ds is None:
+            return {**catalog, "periods": [], "period": None, "facts": []}
+        reusable = user is DEMO_USER and is_demo_scope() and granularity == "month" and not period
+        if reusable:
+            with _demo_lock:
+                cached = _demo_starts.get(ds)
+                if cached and time.monotonic() < cached[0] and active == cached[1]:
+                    return {**catalog, **cached[2]}
+        periods = _periods(conn, ds, granularity, meta["fiscal_year_start"])
+        selected = period if period in periods else (periods[-1] if periods else None)
+        facts = build_facts(conn, ds, selected, granularity, user, metadata=meta) if selected else []
+        initial = {"periods": periods, "period": selected, "facts": facts}
+        if reusable and facts:
+            with _demo_lock:
+                if ds not in _demo_starts and len(_demo_starts) >= 4:
+                    _demo_starts.pop(next(iter(_demo_starts)))
+                _demo_starts[ds] = (time.monotonic() + 120, active, initial)
+        return {**catalog, **initial}
     finally:
         conn.close()

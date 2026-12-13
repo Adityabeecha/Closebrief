@@ -126,21 +126,18 @@ def list_datasets(conn) -> list[dict]:
         FROM datasets d WHERE {_scope_pred('d')} ORDER BY d.id DESC
         """
     ).fetchall()
-    active = active_dataset_id(conn)
+    # The scope-checked rows are already newest first. Resolve the same choice
+    # as active_dataset_id without querying the same table a second time.
+    active = _dataset_choice.get()
+    if not any(r["id"] == active for r in rows):
+        active = next((r["id"] for r in rows if r["is_active"]), rows[0]["id"] if rows else None)
     return [
         {
             "id": r["id"], "name": r["name"], "source_upload_id": r["source_upload_id"],
             "is_active": r["id"] == active, "created_at": str(r["created_at"]),
-            "domain": r["domain"] or "fpa", "currency": r["currency"],
-            "fiscal_year_start": r["fiscal_year_start"],
-            "reason_threshold_pct": float(r["reason_threshold_pct"]) if r["reason_threshold_pct"] is not None else 10.0,
-            "reason_threshold_abs": float(r["reason_threshold_abs"]) if r["reason_threshold_abs"] is not None else None,
-            "amount_scale": int(r["amount_scale"] or 1),
+            "domain": r["domain"] or "fpa", **display_metadata(r),
             "units_confirmed": bool(r["units_confirmed"]),
             "import_pending": bool(r["import_pending"]),
-            "budget_label": r["budget_label"] or "plan",
-            "forecast_label": r["forecast_label"] or "forecast",
-            "data_changed_at": timestamp_text(r["data_changed_at"]),
             "metric_count": r["metric_count"],
         }
         for r in rows
@@ -234,6 +231,11 @@ def dataset_metadata(conn, dataset_id: int | None) -> dict:
         "budget_label, forecast_label "
         "FROM datasets WHERE id = ?", (dataset_id,),
     ).fetchone() if dataset_id else None
+    return display_metadata(row)
+
+
+def display_metadata(row) -> dict:
+    """Normalize the shared columns of a scoped dataset or its switcher row."""
     return {"currency": row["currency"] if row else "USD", "fiscal_year_start": row["fiscal_year_start"] if row else 1,
             "reason_threshold_pct": float(row["reason_threshold_pct"]) if row and row["reason_threshold_pct"] is not None else 10.0,
             "reason_threshold_abs": (float(row["reason_threshold_abs"])

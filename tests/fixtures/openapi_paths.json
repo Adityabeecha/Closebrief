@@ -234,6 +234,65 @@
       }
     }
   },
+  "/dashboard/start": {
+    "get": {
+      "summary": "Dashboard Start",
+      "description": "One trip for the dataset switcher, domain, period options and initial cards.",
+      "operationId": "dashboard_start_dashboard_start_get",
+      "parameters": [
+        {
+          "name": "granularity",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "default": "month",
+            "title": "Granularity"
+          }
+        },
+        {
+          "name": "period",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful Response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Response Dashboard Start Dashboard Start Get"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "Validation Error",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HTTPValidationError"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/ingest": {
     "post": {
       "summary": "Ingest",

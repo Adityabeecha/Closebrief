@@ -18,15 +18,23 @@
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/schibsted-grotesk.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/redhat-mono.woff2" crossorigin>
 <script>
+// Start these reads while the browser fetches the bundles. The session check
+// is per navigation and is not reused after exchanging a legacy token.
+window.closebriefStartup = {
+  config: fetch("/auth/config").catch(()=>null),
+  session: new URLSearchParams(location.search).get("demo")==="1" ? null :
+    fetch("/auth/session",{cache:"no-store"}).catch(()=>null)
+};
 try {
   const theme = localStorage.getItem("cb-theme");
   document.documentElement.dataset.theme = theme==="light"||theme==="dark"?theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
 } catch {}
 </script>
 <link rel="stylesheet" href="/theme.css">
-<script src="/vendor/supabase.js"></script>
-<script src="/vendor/chart.min.js"></script>
-<script src="/vendor/sentry.min.js"></script>
+<script defer src="/vendor/supabase.js"></script>
+<script defer src="/vendor/chart.min.js"></script>
+<script defer src="/vendor/sentry.min.js"></script>
+<script defer src="/app.js?v=11"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   /* Legacy component aliases use the shared light and dark theme. */
@@ -2265,6 +2273,5 @@ try {
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/app.js?v=10"></script>
 </body>
 </html>

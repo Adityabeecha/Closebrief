@@ -7,14 +7,14 @@
     font-style:normal;
     font-weight:400;
     font-display:swap;
-    src:url(/vendor/fonts/Newsreader.ttf) format('truetype');
+    src:url(/vendor/fonts/Newsreader.woff2) format('woff2'), url(/vendor/fonts/Newsreader.ttf) format('truetype');
   }
   @font-face{
     font-family:'Newsreader';
     font-style:italic;
     font-weight:400;
     font-display:swap;
-    src:url(/vendor/fonts/NewsreaderItalic.ttf) format('truetype');
+    src:url(/vendor/fonts/NewsreaderItalic.woff2) format('woff2'), url(/vendor/fonts/NewsreaderItalic.ttf) format('truetype');
   }
 
 :root{

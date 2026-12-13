@@ -61,6 +61,37 @@ def test_demo_sees_only_demo_datasets(client):
     assert "REAL secret upload" not in names
 
 
+def test_startup_reuses_only_the_current_sample_and_still_checks_scope(client, monkeypatch):
+    from app.routers import datasets
+
+    monkeypatch.setattr(datasets, "_demo_starts", {})
+    build = datasets.build_facts
+    calls = []
+
+    def counting_build(conn, ds, *args, **kwargs):
+        calls.append(ds)
+        return build(conn, ds, *args, **kwargs)
+
+    monkeypatch.setattr(datasets, "build_facts", counting_build)
+    start = "/dashboard/start"
+    first = client.get(start, headers=DEMO)
+    assert first.status_code == 200
+    assert "no-store" in first.headers["cache-control"]
+    data = first.json()
+    assert data["facts"] and "REAL secret upload" not in first.text
+    assert client.get(start, headers=DEMO).json() == data
+    assert client.get(start, headers={**DEMO, "X-Dataset-Id": "1"}).json() == data
+    assert client.get(start).status_code == 401
+    assert calls == [data["active_id"]]
+    other = next(d for d in data["datasets"] if not d["is_active"])
+    headers = {**DEMO, "X-Dataset-Id": str(other["id"])}
+    switched = client.get(start, headers=headers).json()
+    assert switched["active_id"] == other["id"]
+    assert switched["domain_info"] == client.get("/domain", headers=headers).json()
+    assert calls == [data["active_id"], other["id"]]
+    assert client.get(start, headers=DEMO).json() == data
+
+
 def test_demo_can_switch_datasets_and_see_funnel(client):
     # A viewer may switch between demo datasets (read-only navigation)...
     ds = client.get("/datasets", headers=DEMO).json()["datasets"]

@@ -920,8 +920,14 @@ async function selectClose(p){
 }
 async function loadCloseMeta(){
   // Optional server summaries: per-close status (/close/months) and which closes have a digest.
-  try{const ms=await api(`/close/months?granularity=${granularity}`);closeMonths=Object.fromEntries(ms.map(m=>[m.period,m]));}catch{closeMonths={};}
-  try{const runs=await api("/digests/history");closeShared=new Set(runs.map(r=>r.period));}catch{closeShared=new Set();}
+  const dataset=activeDatasetId,unit=granularity;
+  const [months,runs]=await Promise.all([
+    api(`/close/months?granularity=${unit}`).catch(()=>[]),
+    api("/digests/history").catch(()=>[])
+  ]);
+  if(activeDatasetId!==dataset||granularity!==unit)return;
+  closeMonths=Object.fromEntries(months.map(m=>[m.period,m]));
+  closeShared=new Set(runs.map(r=>r.period));
   renderCloses();renderMonthHead();
   if(currentPeriod&&!currentPlace.place&&currentPlace.tab==="overview")setDocTitle(fmtPeriodTitle(currentPeriod));   // "2026 year to date" needs these
   if(currentPeriod&&$("ov-checklist"))paintOverview();   // a roll-up's checklist waits for these
@@ -1037,13 +1043,16 @@ async function renderOverview(){
   const p=currentPeriod;
   paintOverview();
   if(overviewFor!==p){overviewFor=p;overviewStatus=null;
-    const q=encodeURIComponent(p);
-    [overviewStatus,overviewChanges]=await Promise.all([
+    const q=encodeURIComponent(p),dataset=activeDatasetId,unit=granularity;
+    const [status,changes]=await Promise.all([
       api(`/close/status?period=${q}`).catch(()=>null),
       api(`/close/changes?period=${q}&granularity=${granularity}`).catch(()=>null)]);
-    if(currentPeriod===p){paintOverview();renderMonthHead();}}
-  if(granularity==="month"&&typeof loadReclassifications==="function")loadReclassifications(p);
-  else{const rb=$("ov-reclass");if(rb){rb.style.display="none";rb.innerHTML="";}}
+    if(currentPeriod!==p||dataset!==activeDatasetId||unit!==granularity)return;
+    overviewStatus=status;overviewChanges=changes;
+    paintOverview();renderMonthHead();
+    if(unit==="month"&&typeof loadReclassifications==="function")loadReclassifications(p);
+    else{const rb=$("ov-reclass");if(rb){rb.style.display="none";rb.innerHTML="";}}
+  }
 }
 // Use the facts already scoped to this dataset and close. Never connect missing observations.
 function overviewIcon(path){
@@ -1528,8 +1537,10 @@ function exitDemo(signup){
 }
 async function boot(){
   let cfg;
+  const startup=globalThis.closebriefStartup;
+  delete globalThis.closebriefStartup;
   try{
-    const r=await fetch("/auth/config");
+    const r=await (startup?.config||fetch("/auth/config"));
     if(r&&r.ok===false)throw new Error(`HTTP ${r.status}`);
     cfg=await r.json();
   }catch{
@@ -1565,7 +1576,10 @@ async function boot(){
   const legacy=takeLegacyToken();
   if(legacy)await startSession(legacy).catch(()=>{});
   let status={signed_in:false};
-  try{status=await fetch("/auth/session").then(r=>r.json());}catch{}
+  try{
+    const check=(!legacy&&startup?.session)||fetch("/auth/session",{cache:"no-store"});
+    status=await check.then(r=>r.json());
+  }catch{}
   if(status.signed_in){signedIn=true;hideLogin();appStarted=true;await startApp();return;}
   if(cfg.google_enabled)initGoogleSignIn(cfg.google_client_id);
   if(!window.supabase||!window.supabase.createClient){
@@ -1795,10 +1809,14 @@ async function signOut(){
 }
 async function startApp(){
   if(signedIn){
-    try{currentUser=await api("/me");}catch{currentUser={email:"user",role:"analyst"};}
-    applyRole(currentUser);
     try{activeWorkspaceId=+localStorage.getItem("cb-ws")||null;}catch{}
-    await loadWorkspaces();   // resolve tenant scope before loading any data
+    // Both reads resolve the same workspace on the server. Keep all data
+    // requests behind this barrier and any pending invitation.
+    [currentUser]=await Promise.all([
+      api("/me").catch(()=>({email:"user",role:"analyst"})),
+      loadWorkspaces()
+    ]);
+    applyRole(currentUser);
     if(typeof maybeAcceptInvite==="function")await maybeAcceptInvite();
   }else if(demoSession){currentUser={email:"demo@closebrief.app",role:"viewer"};applyRole(currentUser);}
   else if(guestSession){currentUser={email:"Guest",role:"viewer"};applyRole(currentUser);}
@@ -2379,8 +2397,22 @@ async function setUserRole(uid,role){
 const DOMAIN_LABEL={fpa:"FP&A",marketing:"Marketing",ops:"Ops"};
 let activeDatasetObj=null, activeDomain=null;
 function datasetCaption(ds){return ds.import_pending?"Import not finished · open Data and imports or delete it":plural(ds.metric_count||0,"KPI")+" · imported "+fmtDate(ds.created_at);}
-async function loadDatasets(){
-  const d=await api("/datasets");
+async function loadDatasets(withCards=false){
+  let d;
+  if(withCards){
+    const requested=activeDatasetId,unit=granularity;
+    const route=parseRoute(location.hash);
+    const query=new URLSearchParams({granularity});
+    if(route?.period)query.set("period",route.period);
+    try{d=await api("/dashboard/start?"+query);}
+    catch(error){
+      // During a rollout an older server may not have this endpoint. Retain
+      // the existing failure state for a slow or unavailable facts query.
+      if(error.status!==404 && !(error.status>=500))throw error;
+    }
+    if(requested!==activeDatasetId||unit!==granularity)return null;
+  }
+  if(!d)d=await api("/datasets");
   activeDatasetId=d.active_id;
   try{localStorage.setItem("cb-ds",String(activeDatasetId??""));}catch{}
   datasetsCache=d.datasets;                       // for id -> name lookups (no strings in onclick)
@@ -2388,7 +2420,7 @@ async function loadDatasets(){
   activeDatasetObj=active||null;
   displayCurrency=(active&&active.currency)||d.currency||"USD";
   // The active domain drives funnel rendering (marketing defines an ordered funnel).
-  try{activeDomain=await api("/domain");}catch{activeDomain=null;}
+  try{activeDomain=d.domain_info??await api("/domain");}catch{activeDomain=null;}
   $("ws-name").textContent=active?datasetDisplayName(active.name):"No dataset";
   const rows=d.datasets.map(ds=>`
     <div class="ws-item${ds.is_active?" is-active":""}">
@@ -2408,6 +2440,7 @@ async function loadDatasets(){
       </span>
     </div>`).join("")||'<div class="ws-item">No datasets</div>';
   $("ws-menu").innerHTML=`<div class="ws-heading">Datasets</div>${rows}<button class="ws-newbtn write-only" onclick="closeDatasetMenu();requestImportView('datahub')">+ Import new dataset</button>`;
+  return d;
 }
 function dsName(id){const d=(datasetsCache||[]).find(x=>x.id===id);return d?datasetDisplayName(d.name):"this dataset";}
 function toggleKebab(e,id){e.stopPropagation();
@@ -2770,15 +2803,18 @@ function groupPeriodsByYear(periods){
   return Object.keys(byYear).sort().map(y=>`<optgroup label="${y}">${byYear[y].map(periodOption).join("")}</optgroup>`).join("");
 }
 async function loadPeriods(){
-  await loadDatasets();
-  const periods=await api(`/periods?granularity=${granularity}`);
+  const initial=await loadDatasets(true);
+  if(initial===null)return;
+  const periods=initial?.periods??await api(`/periods?granularity=${granularity}`);
   allPeriods=periods;overviewFor=null;boardPackFor=null;
   const sel=$("period-select");
   sel.innerHTML=granularity==="month"?periods.map(periodOption).join(""):groupPeriodsByYear(periods);
   if(periods.length){
     // Keep the open close when it still exists (switching M/Q/Y or dataset), else open the newest.
     const want=parseRoute(location.hash),keep=want&&want.period&&periods.includes(want.period)?want.period:null;
-    sel.value=keep||periods[periods.length-1];currentPeriod=sel.value;renderCloses();await loadFacts();loadCloseMeta();}
+    sel.value=keep||periods[periods.length-1];currentPeriod=sel.value;renderCloses();
+    await loadFacts(initial?.period===currentPeriod?initial.facts:null);
+    loadCloseMeta();}
   else{
     // Empty workspace: show a centered import CTA on the dashboard, don't jump away.
     currentPeriod=null;currentFacts=[];shownFacts=[];detailFact=null;renderCloses();renderMonthHead();
@@ -2802,7 +2838,7 @@ function skeletonCards(n=6){
   return Array(n).fill(one).join("");
 }
 let _factsSlowT=null,_factsRequest=0;
-async function loadFacts(){
+async function loadFacts(initialFacts=null){
   const loadId=++_factsRequest;
   currentPeriod=$("period-select").value;syncStepButtons();
   if($("review-list"))$("review-list").innerHTML='<p role="status">Loading metrics…</p>';
@@ -2815,7 +2851,8 @@ async function loadFacts(){
   _factsSlowT=setTimeout(()=>{if(currentPeriod===slowFor&&$("dash-sub").textContent.startsWith("Loading"))
     $("dash-sub").textContent="Still computing KPIs — the first load of a large dataset can take up to a minute.";},4000);
   try{
-    const received=await api(`/facts?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}`);
+    const received=Array.isArray(initialFacts)?initialFacts:
+      await api(`/facts?period=${encodeURIComponent(currentPeriod)}&granularity=${granularity}`);
     if(loadId!==_factsRequest)return;
     currentFacts=received;
     clearTimeout(_factsSlowT);
@@ -4769,9 +4806,9 @@ async function loadReclassifications(period){
   const box=$("ov-reclass");if(!box||!period)return;
   const key=`${activeDatasetId||0}:${period}`;
   if(reclassDismissed.has(key)){box.style.display="none";return;}
-  try{
-    reclassItems=await api(`/insights/reclassifications?period=${encodeURIComponent(period)}`);
-  }catch{reclassItems=[];}
+  const items=await api(`/insights/reclassifications?period=${encodeURIComponent(period)}`).catch(()=>[]);
+  if(key!==`${activeDatasetId||0}:${currentPeriod}`||granularity!=="month")return;
+  reclassItems=items;
   renderReclassifications(period);
 }
 function renderReclassifications(period){

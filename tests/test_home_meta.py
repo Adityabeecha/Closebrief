@@ -46,3 +46,25 @@ def test_home_first_frame_is_self_contained(make_client):  # noqa: F811
     assert '<link rel="stylesheet"' not in home.text
     assert '<style media="screen">' in home.text
     assert "no-cache" in home.headers["cache-control"]
+
+
+def test_static_pages_revalidate_and_versioned_files_are_reusable(make_client):  # noqa: F811
+    client = make_client(auth_on=True)
+    for path in ("/", "/app", "/security", "/terms", "/privacy"):
+        page = client.get(path)
+        tag = page.headers["etag"]
+        assert "no-cache" in page.headers["cache-control"]
+        hit = client.get(path, headers={"If-None-Match": f'"earlier", {tag}'})
+        assert hit.status_code == 304 and not hit.content
+        assert client.get(path, headers={"If-None-Match": '"older"'}).status_code == 200
+    shell = client.get("/app").text
+    assets = re.findall(r'(?:href|src)="(/[^"]+\?rev=[a-f0-9]+)"', shell)
+    assert any(url.startswith("/app.js?") for url in assets)
+    assert any(url.startswith("/theme.css?") for url in assets)
+    for url in assets:
+        result = client.get(url)
+        assert result.status_code == 200 and "immutable" in result.headers["cache-control"]
+        plain = url.split("?")[0]
+        assert "no-cache" in client.get(plain + "?rev=old").headers["cache-control"]
+        assert result.content == client.get(plain).content
+    assert client.get("/dashboard/start").status_code == 401
