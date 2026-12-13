@@ -1253,25 +1253,28 @@ try {
 <link rel="stylesheet" href="/vendor/imports.css?v=6">
 <link rel="stylesheet" href="/vendor/reports-v4.css?v=7">
 <link rel="stylesheet" href="/vendor/account-v4.css?v=6">
-<link rel="stylesheet" href="/vendor/navigation.css?v=8">
+<link rel="stylesheet" href="/vendor/navigation.css?v=9">
 </head>
 <body class="v4-shell">
 <!-- ============ LOGIN GATE ============ -->
 <div id="login-gate">
   <div class="lg-left">
     <a class="brand" href="/" style="text-decoration:none;color:inherit" aria-label="Closebrief home page"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true"><path d="M47 22.5A20 20 0 1 1 37.5 10" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/><path d="M19 28.5l7 7L48 13" fill="none" stroke="var(--text)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="wordmark">close<span>brief</span></b></a>
-    <h2>From the numbers<br>to the <em>why.</em></h2>
-    <p>Review the biggest changes, capture the reasons and send one approved report to the board.</p>
+    <h2>From the numbers <wbr>to the <em>why.</em></h2>
+    <p>See what changed, explain why, and share an approved report with the board.</p>
     <figure class="login-example">
       <figcaption>Operating expenses <small>December · Sample close</small></figcaption>
-      <strong>$2.05M</strong> <span>4.5% below plan</span>
-      <svg viewBox="0 0 520 110" role="img" aria-label="Illustrative expense trend ending below plan">
+      <div class="example-summary">
+        <strong>$2.05M</strong><span>4.5% below plan</span>
+        <small class="example-key">Actual</small><small class="example-key plan">Plan</small>
+      </div>
+      <div class="example-plot"><svg viewBox="0 0 520 110" preserveAspectRatio="none" role="img" aria-label="Illustrative expense trend ending below plan">
         <path stroke="var(--line)" d="M0 20H520M0 55H520M0 90H520"/>
         <path fill="none" stroke="var(--text-3)" stroke-dasharray="5 5" d="M0 90L47 66 94 51 141 62 188 45 235 57 282 56 329 33 376 48 423 10 470 29 512 27"/>
         <path fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" d="M0 93L47 63 94 34 141 70 188 65 235 50 282 91 329 61 376 29 423 20 470 44 512 66"/>
-        <circle cx="512" cy="66" r="5" fill="var(--accent)"/>
-      </svg>
-      <div><b>Facilities</b> moved the office refit to January. The $97k difference is temporary.</div>
+      </svg></div>
+      <div class="example-months" aria-hidden="true"><small>Jan</small><small>Feb</small><small>Mar</small><small>Apr</small><small>May</small><small>Jun</small><small>Jul</small><small>Aug</small><small>Sep</small><small>Oct</small><small>Nov</small><small>Dec</small></div>
+      <div class="example-note"><b>Facilities</b> moved the office refit to January. The $97k difference is temporary.</div>
     </figure>
     <div class="lg-foot"><span>Read-only by architecture · Tenant-isolated workspace · Zero GL write-back</span><a href="/">← Back to home</a></div>
   </div>
