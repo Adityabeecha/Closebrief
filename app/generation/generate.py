@@ -2,6 +2,7 @@
 faithfulness guard. Never lets an unverified number leave the system."""
 
 import re
+import sqlite3
 import time
 
 from app.compute.availability import DEFAULT_REASON_THRESHOLD, needs_reason
@@ -42,6 +43,10 @@ def _confidence_from_context(context: list[ContextSnippet], fact: ComputedFact, 
             notes = dataset_notes(conn, active_dataset_id(conn))
             if any(d.id in doc_ids and reason_recorded(d, fact.metric, fact.period) for d in notes):
                 return "High"
+        except sqlite3.OperationalError:
+            # Standalone callers (e.g. eval harness) pass synthetic ctx_NNN IDs
+            # without an initialized app DB; fall back to Medium for cited sources.
+            pass
         finally:
             conn.close()
     if cited:

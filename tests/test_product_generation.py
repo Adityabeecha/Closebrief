@@ -90,3 +90,13 @@ def test_generation_receives_explicit_cause_and_upcoming_event_rules():
     assert "cited note names a specific upcoming event" in system
     assert 'Never say "next month"' in system
     assert result.prompt_version == "v9-close-commentary"
+
+
+def test_cited_ctx_id_without_initialized_db_falls_back_to_medium(tmp_path, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "db_path", str(tmp_path / "uninitialized.db"))
+    context = [ContextSnippet(id="ctx_001", title="Note", body="Enterprise deal slipped.", type="event_note")]
+    result = generate_insight(fact(), context, DraftClient("Revenue was $80.", ["ctx_001"]))
+    assert result.confidence == "Medium"
+    assert [s.id for s in result.sources] == ["ctx_001"]
